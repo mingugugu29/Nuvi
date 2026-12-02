@@ -1,0 +1,23 @@
+{
+  "name": "nutrimind-mvp-chatbot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "영양제도우미 RAG + A2UI 챗봇 MVP (로컬 서버 PoC)",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/flow.test.js && node test/guard.test.js",
+    "test:flow": "node test/flow.test.js",
+    "test:guard": "node test/guard.test.js",
+    "sync-data": "node scripts/sync-data.js",
+    "check-data": "node scripts/sync-data.js --check",
+    "check-publish": "node scripts/publish-check.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0"
+  }
+}

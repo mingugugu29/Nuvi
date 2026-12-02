@@ -1,0 +1,136 @@
+[
+  {
+    "id": "dg_warfarin",
+    "name": "와파린(항응고제)",
+    "aliases": [
+      "와파린",
+      "쿠마딘",
+      "warfarin",
+      "coumadin"
+    ],
+    "reviewStatus": "ai_drafted",
+    "s1MedCategoryHint": "항응고제·항혈소판제",
+    "matchRule": "alias_only"
+  },
+  {
+    "id": "dg_levothyroxine",
+    "name": "갑상선호르몬제(레보티록신)",
+    "aliases": [
+      "레보티록신",
+      "씬지로이드",
+      "신지록신",
+      "levothyroxine",
+      "synthroid"
+    ],
+    "reviewStatus": "ai_drafted",
+    "s1MedCategoryHint": "갑상선약",
+    "matchRule": "alias_only"
+  },
+  {
+    "id": "dg_antidiabetic",
+    "name": "당뇨약",
+    "aliases": [
+      "메트포르민",
+      "다이아벡스",
+      "글리메피리드",
+      "아마릴",
+      "인슐린",
+      "metformin",
+      "insulin"
+    ],
+    "reviewStatus": "ai_drafted",
+    "s1MedCategoryHint": "당뇨약",
+    "matchRule": "alias_only"
+  },
+  {
+    "id": "dg_quinolone_tetracycline",
+    "name": "퀴놀론·테트라사이클린 항생제",
+    "aliases": [
+      "시프로플록사신",
+      "레보플록사신",
+      "독시사이클린",
+      "미노사이클린",
+      "ciprofloxacin",
+      "levofloxacin",
+      "doxycycline",
+      "minocycline"
+    ],
+    "reviewStatus": "ai_drafted",
+    "s1MedCategoryHint": "항생제(최근 복용)",
+    "matchRule": "alias_only"
+  },
+  {
+    "id": "dg_bisphosphonate",
+    "name": "비스포스포네이트(골다공증약)",
+    "aliases": [
+      "알렌드로네이트",
+      "포사맥스",
+      "리세드로네이트",
+      "악토넬",
+      "alendronate",
+      "risedronate"
+    ],
+    "reviewStatus": "ai_drafted",
+    "s1MedCategoryHint": "골다공증약",
+    "matchRule": "alias_only"
+  },
+  {
+    "id": "dg_loop_diuretic",
+    "name": "루프 이뇨제",
+    "aliases": [
+      "푸로세미드",
+      "라식스",
+      "furosemide",
+      "lasix"
+    ],
+    "reviewStatus": "ai_drafted",
+    "s1MedCategoryHint": "이뇨제",
+    "matchRule": "alias_only"
+  },
+  {
+    "id": "dg_statin",
+    "name": "스타틴",
+    "aliases": [
+      "아토르바스타틴",
+      "리피토",
+      "로수바스타틴",
+      "크레스토",
+      "atorvastatin",
+      "rosuvastatin"
+    ],
+    "reviewStatus": "ai_drafted",
+    "s1MedCategoryHint": "콜레스테롤약(스타틴)",
+    "matchRule": "alias_only"
+  },
+  {
+    "id": "dg_ssri",
+    "name": "항우울제(SSRI 등)",
+    "aliases": [
+      "에스시탈로프람",
+      "렉사프로",
+      "설트랄린",
+      "졸로푸트",
+      "플루옥세틴",
+      "프로작",
+      "escitalopram",
+      "sertraline",
+      "fluoxetine"
+    ],
+    "reviewStatus": "ai_drafted",
+    "s1MedCategoryHint": "항우울제·정신과약",
+    "matchRule": "alias_only"
+  },
+  {
+    "id": "dg_immunosuppressant",
+    "name": "면역억제제",
+    "aliases": [
+      "타크롤리무스",
+      "사이클로스포린",
+      "tacrolimus",
+      "cyclosporine"
+    ],
+    "reviewStatus": "ai_drafted",
+    "s1MedCategoryHint": "면역억제제",
+    "matchRule": "alias_only"
+  }
+]

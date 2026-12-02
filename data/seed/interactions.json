@@ -1,0 +1,312 @@
+[
+  {
+    "id": "ix_warfarin_omega3",
+    "agentType": "drug_group",
+    "agentId": "dg_warfarin",
+    "supplementIds": [
+      "supp_004"
+    ],
+    "ingredient": "omega_3",
+    "type": "drug",
+    "severity": "high",
+    "action": "block",
+    "text": "고용량(>3g) 출혈 위험. INR 모니터링, 수술 전 중단",
+    "sourceIds": [
+      "src_ods_omega3"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_warfarin_vitk",
+    "agentType": "drug_group",
+    "agentId": "dg_warfarin",
+    "supplementIds": [],
+    "ingredient": "vitamin_k",
+    "type": "drug",
+    "severity": "high",
+    "action": "block",
+    "text": "와파린 효과 상쇄 — 비타민 K 섭취를 일정하게",
+    "sourceIds": [
+      "src_ods_vitk"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_warfarin_coq10",
+    "agentType": "drug_group",
+    "agentId": "dg_warfarin",
+    "supplementIds": [
+      "supp_010"
+    ],
+    "ingredient": "coq10",
+    "type": "drug",
+    "severity": "medium",
+    "action": "caution",
+    "text": "와파린 효과 감소 가능 — INR 확인",
+    "sourceIds": [
+      "src_ods_coq10"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_warfarin_glucosamine",
+    "agentType": "drug_group",
+    "agentId": "dg_warfarin",
+    "supplementIds": [
+      "supp_019"
+    ],
+    "ingredient": "glucosamine",
+    "type": "drug",
+    "severity": "medium",
+    "action": "caution",
+    "text": "출혈 위험 증가 보고",
+    "sourceIds": [
+      "src_nccih_glucosamine"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_warfarin_vite",
+    "agentType": "drug_group",
+    "agentId": "dg_warfarin",
+    "supplementIds": [],
+    "ingredient": "vitamin_e",
+    "type": "drug",
+    "severity": "medium",
+    "action": "caution",
+    "text": "고용량 비타민 E 출혈 경향",
+    "sourceIds": [
+      "src_ods_vite"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_levo_minerals",
+    "agentType": "drug_group",
+    "agentId": "dg_levothyroxine",
+    "supplementIds": [
+      "supp_009",
+      "supp_006",
+      "supp_003"
+    ],
+    "ingredient": "calcium,iron,magnesium",
+    "type": "drug",
+    "severity": "high",
+    "action": "separate_4h",
+    "text": "흡수 저해 — 4시간 이상 간격",
+    "sourceIds": [
+      "src_ods_calcium",
+      "src_ods_iron",
+      "src_ods_magnesium"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_diabetes_chromium",
+    "agentType": "drug_group",
+    "agentId": "dg_antidiabetic",
+    "supplementIds": [],
+    "ingredient": "chromium",
+    "type": "drug",
+    "severity": "medium",
+    "action": "caution",
+    "text": "크롬 병용 시 혈당 변동 가능 — 모니터링",
+    "sourceIds": [
+      "src_ods_chromium"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_diabetes_glucosamine",
+    "agentType": "drug_group",
+    "agentId": "dg_antidiabetic",
+    "supplementIds": [
+      "supp_019"
+    ],
+    "ingredient": "glucosamine",
+    "type": "drug",
+    "severity": "medium",
+    "action": "caution",
+    "text": "글루코사민 병용 시 혈당 영향 보고 — 모니터링",
+    "sourceIds": [
+      "src_nccih_glucosamine"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_antibiotic_minerals",
+    "agentType": "drug_group",
+    "agentId": "dg_quinolone_tetracycline",
+    "supplementIds": [
+      "supp_009",
+      "supp_006",
+      "supp_005",
+      "supp_003"
+    ],
+    "ingredient": "calcium,iron,zinc,magnesium",
+    "type": "drug",
+    "severity": "high",
+    "action": "separate_2_4h",
+    "text": "미네랄이 항생제 흡수 차단 — 2-4시간 간격",
+    "sourceIds": [
+      "src_ods_calcium",
+      "src_ods_iron",
+      "src_ods_zinc",
+      "src_ods_magnesium"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_bisphos_minerals",
+    "agentType": "drug_group",
+    "agentId": "dg_bisphosphonate",
+    "supplementIds": [
+      "supp_009",
+      "supp_006",
+      "supp_003"
+    ],
+    "ingredient": "calcium,minerals",
+    "type": "drug",
+    "severity": "high",
+    "action": "separate",
+    "text": "흡수 저해 — 시간 분리",
+    "sourceIds": [
+      "src_ods_calcium"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_loop_mg",
+    "agentType": "drug_group",
+    "agentId": "dg_loop_diuretic",
+    "supplementIds": [
+      "supp_003"
+    ],
+    "ingredient": "magnesium,potassium",
+    "type": "drug",
+    "severity": "medium",
+    "action": "caution",
+    "text": "전해질 손실",
+    "sourceIds": [
+      "src_ods_magnesium"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_statin_coq10",
+    "agentType": "drug_group",
+    "agentId": "dg_statin",
+    "supplementIds": [
+      "supp_010"
+    ],
+    "ingredient": "coq10",
+    "type": "drug",
+    "severity": "low",
+    "action": "info",
+    "text": "스타틴이 CoQ10 감소 — 보충 관심",
+    "sourceIds": [
+      "src_ods_coq10"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_ssri_sjw",
+    "agentType": "drug_group",
+    "agentId": "dg_ssri",
+    "supplementIds": [],
+    "ingredient": "st_johns_wort",
+    "type": "drug",
+    "severity": "high",
+    "action": "block",
+    "text": "세인트존스워트 병용 시 세로토닌 증후군 위험",
+    "sourceIds": [
+      "src_nccih_sjw"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_immuno_echinacea",
+    "agentType": "drug_group",
+    "agentId": "dg_immunosuppressant",
+    "supplementIds": [],
+    "ingredient": "echinacea",
+    "type": "drug",
+    "severity": "medium",
+    "action": "caution",
+    "text": "면역자극이 약효 방해",
+    "sourceIds": [
+      "src_nccih_echinacea"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_zinc_copper",
+    "agentType": "supplement",
+    "agentId": "supp_005",
+    "supplementIds": [],
+    "ingredient": "copper",
+    "type": "supplement",
+    "severity": "medium",
+    "action": "caution",
+    "text": "아연 UL 35 mg 초과 장기 복용 시 구리 결핍 (KDRI 2025 구리 UL 10 mg)",
+    "sourceIds": [
+      "src_ods_zinc",
+      "src_ods_copper",
+      "src_kdri2025"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_iron_calcium",
+    "agentType": "supplement",
+    "agentId": "supp_006",
+    "supplementIds": [
+      "supp_009"
+    ],
+    "ingredient": "calcium",
+    "type": "supplement",
+    "severity": "low",
+    "action": "separate_2h",
+    "text": "흡수 경쟁 — 2시간 간격",
+    "sourceIds": [
+      "src_ods_iron",
+      "src_ods_calcium"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  },
+  {
+    "id": "ix_zinc_iron_ca",
+    "agentType": "supplement",
+    "agentId": "supp_005",
+    "supplementIds": [
+      "supp_006",
+      "supp_009"
+    ],
+    "ingredient": "iron,calcium",
+    "type": "supplement",
+    "severity": "low",
+    "action": "separate",
+    "text": "흡수 경쟁 — 시간 분리",
+    "sourceIds": [
+      "src_ods_zinc"
+    ],
+    "rowSourceVerified": false,
+    "reviewStatus": "ai_drafted"
+  }
+]

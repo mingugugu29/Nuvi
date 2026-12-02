@@ -1,0 +1,278 @@
+// 클라이언트: 채팅 + A2UI v1.0 렌더러(앱 전용 카탈로그 urn:nutrimind:a2ui:catalog:v1)
+// 사용자 입력은 모두 textContent로 넣는다 (innerHTML 금지).
+const $ = (s) => document.querySelector(s);
+const chat = $("#chat"), quickEl = $("#quick"), input = $("#input"), devlog = $("#devlog");
+let sessionId = null;
+const surfaces = new Map(); // surfaceId → { comps, model, active, el, sendDataModel }
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+const scroll = () => { chat.scrollTop = chat.scrollHeight; };
+
+// ---------- 데이터 바인딩 ----------
+const getPath = (o, p) => p.split("/").filter(Boolean).reduce((a, k) => (a == null ? undefined : a[k]), o);
+function setPath(o, p, v) { const ks = p.split("/").filter(Boolean); let a = o; ks.slice(0, -1).forEach((k) => { if (a[k] == null || typeof a[k] !== "object") a[k] = {}; a = a[k]; }); a[ks[ks.length - 1]] = v; }
+function resolve(v, model) {
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    if (v["@path"]) return getPath(model, v["@path"]);
+    const o = {}; for (const k of Object.keys(v)) o[k] = resolve(v[k], model); return o;
+  }
+  return v;
+}
+function dataModels() { const o = {}; for (const [id, s] of surfaces) if (s.active && s.sendDataModel) o[id] = s.model; return o; }
+
+// ---------- 서버 호출 ----------
+let csrf = "";
+// 접근 코드(베타): 서버가 요구하면 한 번 물어보고 이 탭(세션 저장소)에만 기억한다.
+const getCode = () => { try { return sessionStorage.getItem("nv_code") || ""; } catch { return ""; } };
+const setCode = (c) => { try { sessionStorage.setItem("nv_code", c); } catch { /* 저장 불가 환경은 매번 묻는다 */ } };
+const ERR_TEXT = {
+  access_required: "접근 코드가 맞지 않아요. 새로고침해서 다시 입력해 주세요.",
+  too_many_attempts: "코드를 여러 번 틀렸어요. 잠시 후 다시 시도해 주세요.",
+  rate_limited: "요청이 너무 많아요. 1분쯤 뒤에 다시 시도해 주세요.",
+  photo_limit: "오늘 보낼 수 있는 사진 수를 넘었어요. 직접 입력으로 이어가 주세요.",
+  daily_cap: "오늘 베타 사용 한도에 도달했어요. 내일 다시 이용해 주세요.",
+  session_not_found: "대화가 만료되었어요. '대화 지우기'를 눌러 새로 시작해 주세요.",
+};
+async function api(method, path, payload, retried = false) {
+  const headers = { "Content-Type": "application/json" };
+  if (csrf && path.startsWith("/api/settings")) headers["X-CSRF-Token"] = csrf;
+  const code = getCode(); if (code) headers["X-Access-Code"] = code;
+  const r = await fetch(path, { method, headers, body: payload ? JSON.stringify(payload) : undefined });
+  if (!r.ok) {
+    const err = (await r.json().catch(() => ({}))).error || String(r.status);
+    if (err === "access_required" && !retried && !path.startsWith("/api/settings")) {
+      const c = window.prompt("베타 접근 코드를 입력해 주세요", ""); // 코드를 받은 사람만 사용할 수 있어요
+      if (c) { setCode(c.trim()); return api(method, path, payload, true); }
+    }
+    throw new Error(ERR_TEXT[err] || err);
+  }
+  return r.json();
+}
+async function start() {
+  chat.textContent = ""; surfaces.clear(); quickEl.textContent = ""; devlog.textContent = "";
+  const r = await api("POST", "/api/session");
+  sessionId = r.sessionId; setMode(r.mode); play(r.events);
+}
+function setMode(m) { const e = $("#mode"); e.textContent = m === "llm" ? "AI 연결됨" : "모의 모드 (API 키 없음)"; e.className = "mode " + (m === "llm" ? "llm" : ""); }
+async function withTyping(fn) {
+  const t = el("div", { class: "typing" }, "답을 준비하고 있어요…"); chat.append(t); scroll();
+  try { const r = await fn(); t.remove(); setMode(r.mode); play(r.events); }
+  catch (e) { t.remove(); chat.append(el("div", { class: "bubble agent" }, /[가-힣]/.test(e.message) ? e.message : "연결에 문제가 있어요. 잠시 후 다시 시도해 주세요. (" + e.message + ")")); }
+  scroll();
+}
+function sendText(text) {
+  const t = String(text || "").trim(); if (!t) return;
+  chat.append(el("div", { class: "bubble user" }, t)); input.value = ""; quickEl.textContent = "";
+  withTyping(() => api("POST", "/api/chat", { sessionId, text: t, dataModels: dataModels() }));
+}
+function sendAction(sid, comp) {
+  const s = surfaces.get(sid); if (!s || !s.active) return;
+  const ev = comp.action.event;
+  const action = { version: "1.0", action: { name: ev.name, surfaceId: sid, sourceComponentId: comp.id, timestamp: new Date().toISOString(), userMessage: ev.userMessage, context: resolve(ev.context || {}, s.model) } };
+  dev("앱 → 에이전트", "action", action);
+  if (ev.userMessage) chat.append(el("div", { class: "bubble user" }, ev.userMessage));
+  if (ev.name !== "openProduct") lockSurface(sid);
+  quickEl.textContent = "";
+  withTyping(() => api("POST", "/api/action", { sessionId, action, dataModels: dataModels() }));
+}
+async function sendPhoto(file) {
+  if (!file) return;
+  const { dataUrl, mediaType } = await shrink(file);
+  chat.append(el("img", { class: "userimg", src: dataUrl, alt: "보낸 라벨 사진" })); quickEl.textContent = "";
+  withTyping(() => api("POST", "/api/photo", { sessionId, imageBase64: dataUrl.split(",")[1], mediaType }));
+}
+// 사진은 긴 변 1600px JPEG로 줄여 보낸다 (전송량·처리시간 절약)
+function shrink(file) {
+  return new Promise((ok, fail) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok({ dataUrl: c.toDataURL("image/jpeg", 0.85), mediaType: "image/jpeg" }); };
+    img.onerror = fail; img.src = url;
+  });
+}
+
+// ---------- 이벤트 재생 ----------
+function play(events) {
+  for (const e of events) {
+    if (e.type === "text") chat.append(el("div", { class: "bubble agent" }, e.text));
+    else if (e.type === "quick") renderQuick(e.items);
+    else if (e.type === "lock") for (const id of surfaces.keys()) lockSurface(id);
+    else if (e.type === "server") dev("서버 내부", e.title, e.data);
+    else if (e.type === "a2ui") applyMessage(e.message);
+  }
+  input.placeholder = "편하게 말해 주세요 (예: 요즘 너무 피곤해요)";
+  scroll();
+}
+function renderQuick(items) { quickEl.textContent = ""; for (const q of items) quickEl.append(el("button", { type: "button", onclick: () => sendText(q) }, q)); }
+function lockSurface(id) { const s = surfaces.get(id); if (!s || !s.active) return; s.active = false; s.el.classList.add("locked"); render(id); }
+
+const CATALOG_ID = "urn:nutrimind:a2ui:catalog:v1";
+const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
+function applyMessage(m) {
+  dev("에이전트 → 앱", Object.keys(m).find((k) => k !== "version"), m);
+  if (m.version !== "1.0") return;
+  if (m.createSurface) {
+    const c = m.createSurface;
+    if (c.catalogId !== CATALOG_ID) { dev("앱", "거부: 모르는 catalogId", { catalogId: c.catalogId }); return; } const box = el("section", { class: "surface", "aria-label": "에이전트 카드" });
+    surfaces.set(c.surfaceId, { comps: {}, model: structuredClone(c.dataModel || {}), active: true, el: box, sendDataModel: !!c.sendDataModel });
+    chat.append(box);
+  } else if (m.updateComponents) {
+    const s = surfaces.get(m.updateComponents.surfaceId); if (!s) return;
+    for (const c of m.updateComponents.components) s.comps[c.id] = c;
+    render(m.updateComponents.surfaceId);
+  } else if (m.deleteSurface) {
+    const s = surfaces.get(m.deleteSurface.surfaceId); if (s) { s.el.remove(); surfaces.delete(m.deleteSurface.surfaceId); }
+  }
+}
+
+// ---------- 렌더러 ----------
+function render(sid) {
+  const s = surfaces.get(sid); const root = s.comps.root; if (!root) return;
+  const off = !s.active;
+  s.el.textContent = "";
+  s.el.append(el("div", { class: "meta" }, "A2UI · " + sid + (off ? "" : " · 입력 가능")));
+  for (const cid of root.children) { const c = s.comps[cid]; if (c && KNOWN.includes(c.component)) s.el.append(comp(sid, s, c, off)); else if (c) comp(sid, s, c, off); }
+}
+function comp(sid, s, c, off) {
+  const val = (v) => resolve(v, s.model);
+  switch (c.component) {
+    case "Text": return el("div", { class: "t-" + (c.variant || "body") }, val(c.text));
+    case "CheckBox": {
+      const box = el("input", { type: "checkbox", disabled: off });
+      box.checked = !!val(c.value);
+      box.addEventListener("change", () => { setPath(s.model, c.value["@path"], box.checked); });
+      return el("label", { class: "check" }, box, el("span", {}, c.label));
+    }
+    case "ChoicePicker": {
+      const cur = val(c.value) || [];
+      const chips = el("div", { class: "chips" });
+      for (const o of c.options) {
+        const b = el("button", { type: "button", class: "chip", "aria-pressed": String(cur.includes(o.value)), disabled: off }, o.label);
+        b.addEventListener("click", () => {
+          const now = getPath(s.model, c.value["@path"]) || [];
+          const on = now.includes(o.value);
+          setPath(s.model, c.value["@path"], c.variant === "mutuallyExclusive" ? (on ? [] : [o.value]) : on ? now.filter((x) => x !== o.value) : now.concat([o.value]));
+          render(sid);
+        });
+        chips.append(b);
+      }
+      return el("fieldset", {}, el("legend", {}, c.label), chips);
+    }
+    case "TextField": {
+      const id = sid + "_" + c.id;
+      const f = el("input", { id, type: c.variant === "number" ? "number" : "text", inputmode: c.variant === "number" ? "decimal" : null, disabled: off });
+      f.value = val(c.value) || "";
+      f.addEventListener("input", () => setPath(s.model, c.value["@path"], f.value));
+      return el("div", { class: "field" }, el("label", { for: id }, c.label), f);
+    }
+    case "Button": {
+      const lab = s.comps[c.child];
+      return el("button", { type: "button", class: "btn " + (c.variant === "primary" ? "" : "default"), disabled: off, onclick: () => sendAction(sid, c) }, lab ? val(lab.text) : "");
+    }
+    case "WarningBanner": return el("div", { class: "banner " + (c.severity || "info"), role: "alert" }, el("b", {}, c.title), el("p", {}, c.body));
+    case "NutrientCard": {
+      const card = el("article", { class: "card" }, el("div", { class: "head" }, el("h3", {}, c.name), el("span", { class: "grade " + c.evidenceLevel }, "근거 " + c.evidenceLevel)), el("div", { class: "why" }, c.reason));
+      if (c.hasDose) {
+        const dose = el("div", { class: "dose" }, el("div", { class: "lbl" }, c.bandLabel + " 기준 (2025 한국인 영양소 섭취기준)"),
+          el("dl", {}, el("dt", {}, c.kind), el("dd", {}, el("b", {}, c.ref)), el("dt", {}, "상한섭취량"), el("dd", {}, c.upperLimit), el("dt", {}, "지금 섭취"), el("dd", {}, c.existing)));
+        if (c.bandNote) dose.append(el("div", { class: "t-caption" }, c.bandNote));
+        card.append(dose);
+      } else card.append(el("div", { class: "hold" }, "용량은 위 확인이 끝난 뒤 알려드려요."));
+      card.append(el("div", { class: "src" }, "출처: " + (c.sourceIds || []).join(", ")));
+      return card;
+    }
+    case "TimingCard": return el("article", { class: "card" }, el("b", {}, "언제 먹으면 좋을까요"),
+      ...c.slots.map((x) => el("div", { class: "slot" }, el("div", { class: "tag" }, x.slot), el("div", {}, el("b", {}, x.items), el("span", {}, x.why)))),
+      ...c.notes.map((n) => el("div", { class: "note" }, "· " + n.text)));
+    case "PairCard": return el("article", { class: "card" }, el("b", {}, "같이 먹어도 될까요"),
+      ...c.rows.map((r) => el("div", { class: "pair" }, el("div", { class: "head" }, el("b", {}, r.pair), el("span", { class: "pchip " + r.type }, r.label)), el("p", {}, r.text))),
+      el("div", { class: "src" }, c.note));
+    case "PhotoCapture": {
+      const f = el("input", { type: "file", accept: "image/*", capture: "environment", class: "sr", disabled: off });
+      f.addEventListener("change", () => { if (f.files[0]) { lockSurface(sid); sendPhoto(f.files[0]); } });
+      return el("div", { class: "field" }, el("label", { class: "upload" }, c.label, f), el("div", { class: "t-caption" }, c.hint || ""));
+    }
+    case "LabelAnalysisCard": {
+      const t = el("div", { class: "tbl" }, el("div", { class: "h" }, "성분"), el("div", { class: "h" }, "1회분"), el("div", { class: "h" }, "하루 기준·상한"), el("div", { class: "h" }, "비교"));
+      for (const r of c.rows) t.append(el("div", {}, el("b", {}, r.name)), el("div", {}, r.amount), el("div", {}, r.ref), el("div", { class: r.level === "ok" ? "good" : "bad" }, r.status));
+      return el("article", { class: "card" }, c.sample ? el("div", { class: "tag-sample" }, "예시 라벨 · 실제 제품 아님") : null, el("b", {}, c.name), c.servingText ? el("div", { class: "t-caption" }, "섭취량 표기: " + c.servingText) : null,
+        el("div", { class: "t-caption" }, c.bandLabel + "의 하루 기준(식사 포함)에 1회분이 몇 %인지 참고로 보여드려요. 적정 여부 판정이 아니에요."), t,
+        el("div", { class: "t-caption" }, c.domestic), c.notes ? el("div", { class: "src" }, "판독 메모: " + c.notes) : null);
+    }
+    case "ProductCard": return el("article", { class: "card" }, el("div", { class: "tag-sample" }, "예시 제품 · 실제 판매 제품 아님"), el("b", {}, c.name), el("div", { class: "hold" }, c.check),
+      el("div", { class: "src" }, "앱이 제휴 링크로 수수료를 받을 수 있어요. 추천 순서에는 영향이 없어요."),
+      el("button", { type: "button", class: "btn", onclick: () => sendAction(sid, c) }, "iHerb에서 보기 (예시)"));
+    case "RedFlagBanner": return el("div", { class: "flag", role: "alert" }, el("b", {}, c.title), el("p", {}, c.body));
+    case "ConsultNotice": return el("div", { class: "consult" }, el("small", {}, "의사 상담 모드"), el("b", {}, c.title), el("p", {}, c.body));
+    case "ConsultSummaryCard": return el("article", { class: "card" }, el("div", { class: "head" }, el("b", {}, "진료용 요약"), el("span", { class: "src" }, c.date)),
+      el("dl", {}, el("dt", {}, "상태"), el("dd", {}, el("b", {}, c.status)), el("dt", {}, "영양제"), el("dd", {}, c.supp), el("dt", {}, "약"), el("dd", {}, c.drugs)));
+    case "Disclaimer": return el("div", { class: "disc" }, c.text);
+    default: dev("앱", "카탈로그에 없는 컴포넌트는 그리지 않음", { component: c.component }); return document.createTextNode("");
+  }
+}
+
+// ---------- 개발자 보기 ----------
+const DEV_MASK = ["medName", "drugNames", "text", "amount"];
+function scrubDev(v, k) {
+  if (Array.isArray(v)) return v.map((x) => scrubDev(x));
+  if (v && typeof v === "object") { const o = {}; for (const [kk, vv] of Object.entries(v)) o[kk] = scrubDev(vv, kk); return o; }
+  return k && ["medName", "drugNames"].includes(k) && v ? "[가림]" : v;
+}
+function dev(dir, title, obj) {
+  obj = scrubDev(obj);
+  const color = { "에이전트 → 앱": "#E4F0EC", "앱 → 에이전트": "#E8EEFD", "서버 내부": "#FFF4E0" }[dir] || "#EEF0EE";
+  devlog.append(el("div", { class: "e" }, el("span", { class: "k", style: "background:" + color }, dir), el("b", {}, title), el("pre", {}, JSON.stringify(obj, null, 2))));
+  devlog.scrollTop = devlog.scrollHeight;
+}
+
+// ---------- API 키 설정 ----------
+const dlg = $("#keys"), kMsg = $("#keysMsg");
+function showKeyStatus(st) {
+  const a = $("#sAnthropic"), f = $("#sFood");
+  a.textContent = st.anthropic.set ? "· 저장됨 " + st.anthropic.masked : "· 없음"; a.className = "kstat" + (st.anthropic.set ? " on" : "");
+  f.textContent = st.foodsafety.set ? "· 저장됨 " + st.foodsafety.masked : "· 없음"; f.className = "kstat" + (st.foodsafety.set ? " on" : "");
+}
+async function openKeys() {
+  kMsg.textContent = ""; $("#kAnthropic").value = ""; $("#kFood").value = "";
+  try { const st = await api("GET", "/api/settings"); csrf = st.csrf || ""; showKeyStatus(st); dlg.showModal(); }
+  catch (e) { alertInChat(e.message === "local_only" ? "API 키는 이 컴퓨터에서 http://localhost:8787 로 연 화면에서만 바꿀 수 있어요." : "설정을 불러오지 못했어요."); }
+}
+function alertInChat(t) { chat.append(el("div", { class: "bubble agent" }, t)); scroll(); }
+async function saveKeys(payload, done) {
+  kMsg.textContent = "저장하는 중…";
+  try {
+    const st = await api("POST", "/api/settings", payload);
+    showKeyStatus(st); $("#kAnthropic").value = ""; $("#kFood").value = "";
+    kMsg.textContent = done; const h = await api("GET", "/api/health"); setMode(h.mode);
+  } catch (e) { kMsg.textContent = e.message === "invalid_key_format" ? "키 형식이 올바르지 않아요(공백·한글 없이 붙여 넣어 주세요)." : "저장하지 못했어요: " + e.message; }
+}
+$("#keyBtn").addEventListener("click", openKeys);
+$("#keysClose").addEventListener("click", () => dlg.close());
+$("#keysSave").addEventListener("click", () => {
+  const a = $("#kAnthropic").value.trim(), f = $("#kFood").value.trim();
+  if (!a && !f) { kMsg.textContent = "넣을 키를 입력해 주세요."; return; }
+  saveKeys({ anthropicKey: a || null, foodsafetyKey: f || null }, "저장했어요. 바로 적용돼요. \"연결 확인\"으로 키가 맞는지 확인해 보세요.");
+});
+$("#clearA").addEventListener("click", () => saveKeys({ clear: ["anthropicKey"] }, "Anthropic 키를 지웠어요. 모의 모드로 바뀌어요."));
+$("#clearF").addEventListener("click", () => saveKeys({ clear: ["foodsafetyKey"] }, "식품안전나라 키를 지웠어요."));
+$("#keysTest").addEventListener("click", async () => {
+  kMsg.textContent = "확인하는 중…";
+  try {
+    const r = await api("POST", "/api/settings/test", {});
+    kMsg.textContent = "Anthropic: " + (r.anthropic.ok ? "연결됨 (" + r.anthropic.model + ")" : r.anthropic.reason) + " · 식품안전나라: " + (r.foodsafety.ok ? "연결됨" : r.foodsafety.reason);
+  } catch (e) { kMsg.textContent = "확인하지 못했어요: " + e.message; }
+});
+
+// ---------- 시작 ----------
+$("#form").addEventListener("submit", (e) => { e.preventDefault(); sendText(input.value); });
+$("#photo").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; sendPhoto(f); });
+$("#devBtn").addEventListener("click", (e) => { const d = $("#dev"); d.hidden = !d.hidden; e.currentTarget.setAttribute("aria-pressed", String(!d.hidden)); });
+$("#resetBtn").addEventListener("click", async () => { if (sessionId) await api("DELETE", "/api/session", { sessionId }).catch(() => {}); start(); });
+start().catch((e) => chat.append(el("div", { class: "bubble agent" }, "서버에 연결하지 못했어요: " + e.message)));

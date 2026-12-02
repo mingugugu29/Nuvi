@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영양제도우미</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4"></rect><path d="M12 8v8"></path></svg></div>
+    <div class="title">
+      <strong>영양제도우미</strong>
+      <span id="subtitle">대화하면서 영양소·제품·먹는 시간을 알려드려요</span>
+    </div>
+    <span id="mode" class="mode"></span>
+    <button id="keyBtn" class="ghost" type="button">API 키</button>
+    <button id="devBtn" class="ghost" type="button" aria-pressed="false">개발자 보기</button>
+    <button id="resetBtn" class="ghost" type="button">대화 지우기</button>
+  </header>
+  <main id="chat" class="chat" aria-live="polite"></main>
+  <footer class="composer">
+    <div id="quick" class="quick"></div>
+    <form id="form" class="row">
+      <label for="input" class="sr">메시지</label>
+      <input id="input" type="text" autocomplete="off" placeholder="먼저 위 동의 카드를 확인해 주세요">
+      <label class="iconbtn" title="라벨 사진 보내기"><span class="sr">라벨 사진 보내기</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+        <input id="photo" type="file" accept="image/*" capture="environment" class="sr">
+      </label>
+      <button class="send" type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></button>
+    </form>
+  </footer>
+</div>
+<dialog id="keys" class="keys" aria-labelledby="keysTitle">
+  <form id="keysForm" method="dialog">
+    <h2 id="keysTitle">API 키 설정</h2>
+    <p class="t-caption">키는 이 컴퓨터의 서버(.env 파일)에만 저장되고 화면에는 다시 보여주지 않아요. 비워 두면 기존 키를 그대로 써요.</p>
+    <div class="field">
+      <label for="kAnthropic">Anthropic API 키 <span id="sAnthropic" class="kstat"></span></label>
+      <input id="kAnthropic" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+      <span class="t-caption">대화 이해·답변 생성·라벨 사진 인식에 써요. 발급: Anthropic Console</span>
+    </div>
+    <div class="field">
+      <label for="kFood">식품안전나라 Open API 키 <span id="sFood" class="kstat"></span></label>
+      <input id="kFood" type="password" autocomplete="off" spellcheck="false" placeholder="인증키">
+      <span class="t-caption">사진에서 읽은 제품을 국내 건강기능식품 신고 정보에서 찾아요. 발급: 식품안전나라 Open API → I0030 이용 신청</span>
+    </div>
+    <div id="keysMsg" class="t-caption" role="status"></div>
+    <div class="keysbtns">
+      <button type="button" id="keysTest" class="btn default">연결 확인</button>
+      <button type="button" id="keysSave" class="btn">저장</button>
+      <button type="button" id="keysClose" class="btn default">닫기</button>
+    </div>
+    <details class="t-caption"><summary>저장된 키 지우기</summary>
+      <div class="keysbtns"><button type="button" id="clearA" class="btn default">Anthropic 키 지우기</button><button type="button" id="clearF" class="btn default">식품안전나라 키 지우기</button></div>
+    </details>
+  </form>
+</dialog>
+<aside id="dev" class="dev" hidden>
+  <div class="devhead"><strong>에이전트 ↔ 앱 메시지 (A2UI v1.0)</strong><span>채팅 원문·사진·약 이름은 여기에도 남기지 않아요</span></div>
+  <div id="devlog" class="devlog"></div>
+</aside>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

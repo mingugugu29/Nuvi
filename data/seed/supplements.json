@@ -1,0 +1,1421 @@
+[
+  {
+    "id": "supp_001",
+    "name": "비타민 D3",
+    "nameEn": "Vitamin D3 (Cholecalciferol)",
+    "category": "vitamin",
+    "nutrients": [
+      "vitamin_d"
+    ],
+    "benefits": {
+      "ko": [
+        "면역력 강화",
+        "뼈·치아 건강",
+        "기분 개선",
+        "근력 유지"
+      ],
+      "en": [
+        "Immune support",
+        "Bone & teeth health",
+        "Mood support",
+        "Muscle function"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "AI",
+        "adult_male": 400,
+        "adult_female": 400,
+        "elderly_male": 600,
+        "elderly_female": 600
+      },
+      "ul": 4000,
+      "unit": "IU",
+      "commonDose": "1000-2000 IU",
+      "timing": "after_meal",
+      "notes": {
+        "ko": "지용성 비타민. 지방이 포함된 식사 후 복용 시 흡수율 상승.",
+        "en": "Fat-soluble; absorption improves when taken with a meal containing fat."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "vitamin_d",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/vitamin_d.dri)",
+      "previousNih": {
+        "rda": 600,
+        "ul": 4000,
+        "unit": "IU"
+      }
+    },
+    "targetSymptoms": [
+      "fatigue",
+      "low_immunity",
+      "bone_pain",
+      "depression"
+    ],
+    "targetGoals": [
+      "immunity",
+      "energy",
+      "mood",
+      "bone"
+    ],
+    "warnings": {
+      "ko": [
+        "UL(4000 IU) 초과 장기 복용 시 고칼슘혈증 위험",
+        "신장질환·사르코이드증 환자 주의"
+      ],
+      "en": [
+        "Hypercalcemia risk with chronic intake above UL (4000 IU)",
+        "Caution in kidney disease/sarcoidosis"
+      ]
+    },
+    "suitableFor": [
+      "adults",
+      "elderly",
+      "indoor_workers"
+    ],
+    "notSuitableFor": [
+      "hypercalcemia"
+    ],
+    "popularity": 95,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_002",
+    "name": "비타민 B12",
+    "nameEn": "Vitamin B12 (Cobalamin)",
+    "category": "vitamin",
+    "nutrients": [
+      "vitamin_b12"
+    ],
+    "benefits": {
+      "ko": [
+        "에너지 대사",
+        "신경 기능",
+        "적혈구 생성(빈혈 예방)",
+        "집중력"
+      ],
+      "en": [
+        "Energy metabolism",
+        "Nerve function",
+        "Red blood cell formation",
+        "Focus"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "RDA",
+        "adult_male": 2.4,
+        "adult_female": 2.4,
+        "elderly_male": 2.4,
+        "elderly_female": 2.4
+      },
+      "ul": null,
+      "unit": "mcg",
+      "commonDose": "500-1000 mcg",
+      "timing": "morning",
+      "notes": {
+        "ko": "수용성. 상한섭취량(UL) 미설정(독성 낮음). 채식주의자·고령자·위장수술자 결핍 흔함.",
+        "en": "Water-soluble; no UL established. Deficiency common in vegans, elderly, GI-surgery patients."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "vitamin_b12",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/vitamin_b12.dri)",
+      "previousNih": {
+        "rda": 2.4,
+        "ul": null,
+        "unit": "mcg"
+      }
+    },
+    "targetSymptoms": [
+      "fatigue",
+      "poor_concentration",
+      "anemia",
+      "numbness"
+    ],
+    "targetGoals": [
+      "energy",
+      "focus"
+    ],
+    "warnings": {
+      "ko": [
+        "빈혈 원인 감별이 필요할 수 있음(엽산 결핍 가림 주의)"
+      ],
+      "en": [
+        "May mask folate-deficiency anemia; evaluate cause"
+      ]
+    },
+    "suitableFor": [
+      "vegetarians",
+      "vegans",
+      "elderly"
+    ],
+    "notSuitableFor": [],
+    "popularity": 88,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_003",
+    "name": "마그네슘",
+    "nameEn": "Magnesium",
+    "category": "mineral",
+    "nutrients": [
+      "magnesium"
+    ],
+    "benefits": {
+      "ko": [
+        "수면 질 개선",
+        "근육 이완·경련 완화",
+        "스트레스 완화",
+        "에너지 대사"
+      ],
+      "en": [
+        "Sleep quality",
+        "Muscle relaxation/cramp relief",
+        "Stress support",
+        "Energy metabolism"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "RDA",
+        "adult_male": 380,
+        "adult_female": 280,
+        "elderly_male": 380,
+        "elderly_female": 280
+      },
+      "ul": 350,
+      "unit": "mg",
+      "commonDose": "200-350 mg (보충제 기준)",
+      "timing": "bedtime",
+      "notes": {
+        "ko": "보충제 UL은 350mg(식품 제외). 글리시네이트가 위장 부담 적음. 산화마그네슘은 설사 유발 잘 함.",
+        "en": "Supplemental UL is 350 mg (excludes food). Glycinate is gentler; oxide often causes diarrhea."
+      },
+      "ulScope": "supplement_only (KDRI 2025 요약표: 식품 외 급원 상한섭취량)",
+      "nutrientRef": "magnesium",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/magnesium.dri)",
+      "previousNih": {
+        "rda": 400,
+        "ul": 350,
+        "unit": "mg"
+      }
+    },
+    "targetSymptoms": [
+      "insomnia",
+      "muscle_cramp",
+      "stress",
+      "fatigue"
+    ],
+    "targetGoals": [
+      "sleep",
+      "stress",
+      "muscle"
+    ],
+    "warnings": {
+      "ko": [
+        "과량 시 설사·복통",
+        "신장기능 저하자 축적 위험"
+      ],
+      "en": [
+        "Diarrhea/GI upset at high doses",
+        "Accumulation risk in renal impairment"
+      ]
+    },
+    "suitableFor": [
+      "adults",
+      "athletes"
+    ],
+    "notSuitableFor": [
+      "severe_renal_impairment"
+    ],
+    "popularity": 90,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_004",
+    "name": "오메가-3",
+    "nameEn": "Omega-3 (EPA/DHA)",
+    "category": "omega",
+    "nutrients": [
+      "omega_3"
+    ],
+    "benefits": {
+      "ko": [
+        "중성지방 감소·심혈관 건강",
+        "항염",
+        "두뇌·집중력",
+        "눈 건강"
+      ],
+      "en": [
+        "Triglyceride lowering / heart health",
+        "Anti-inflammatory",
+        "Brain & focus",
+        "Eye health"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "AI",
+        "adult_male": 250,
+        "adult_female": 250,
+        "elderly_male": 250,
+        "elderly_female": 250
+      },
+      "ul": null,
+      "unit": "mg",
+      "commonDose": "EPA+DHA 250-1000 mg",
+      "timing": "with_meal",
+      "notes": {
+        "ko": "공식 RDA 없음. FDA는 보충제 EPA+DHA 총 2g 이하 권고. 식사와 함께 복용 시 흡수·트림 감소.",
+        "en": "No formal RDA. FDA suggests ≤2 g/day EPA+DHA from supplements. Take with meals to aid absorption."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "omega_3",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/omega_3.dri)",
+      "previousNih": {
+        "rda": null,
+        "ul": 3000,
+        "unit": "mg"
+      },
+      "ulRef": {
+        "value": 3000,
+        "unit": "mg",
+        "note": "KDRI 2025에 EPA+DHA 상한섭취량 없음. 기존 값은 한국 기준이 아닌 참고값, 사용 전 검수 필요"
+      }
+    },
+    "targetSymptoms": [
+      "joint_pain",
+      "poor_concentration",
+      "dry_skin",
+      "inflammation"
+    ],
+    "targetGoals": [
+      "heart",
+      "focus",
+      "skin"
+    ],
+    "warnings": {
+      "ko": [
+        "고용량(>3g/일) + 항응고제(와파린) 병용 시 출혈 위험 — 의사 상담",
+        "수술 전 중단 고려"
+      ],
+      "en": [
+        "Bleeding risk with high dose (>3 g/day) + anticoagulants — consult doctor",
+        "Consider stopping before surgery"
+      ]
+    },
+    "suitableFor": [
+      "adults",
+      "elderly"
+    ],
+    "notSuitableFor": [
+      "fish_allergy"
+    ],
+    "popularity": 92,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_005",
+    "name": "아연",
+    "nameEn": "Zinc",
+    "category": "mineral",
+    "nutrients": [
+      "zinc"
+    ],
+    "benefits": {
+      "ko": [
+        "면역 기능",
+        "상처 회복·피부 건강",
+        "탈모 완화",
+        "남성 건강"
+      ],
+      "en": [
+        "Immune function",
+        "Wound healing/skin",
+        "Hair support",
+        "Male health"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "RDA",
+        "adult_male": 10,
+        "adult_female": 8,
+        "elderly_male": 9,
+        "elderly_female": 7
+      },
+      "ul": 35,
+      "unit": "mg",
+      "commonDose": "8-15 mg",
+      "timing": "after_meal",
+      "notes": {
+        "ko": "공복 복용 시 메스꺼움 흔함 → 식후 권장. 철분·칼슘과 시간 간격(2시간) 두기.",
+        "en": "Empty-stomach dosing often causes nausea → take with food. Separate from iron/calcium by ~2h."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "zinc",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/zinc.dri)",
+      "previousNih": {
+        "rda": 11,
+        "ul": 40,
+        "unit": "mg"
+      }
+    },
+    "targetSymptoms": [
+      "low_immunity",
+      "hair_loss",
+      "dry_skin",
+      "slow_healing"
+    ],
+    "targetGoals": [
+      "immunity",
+      "skin",
+      "hair"
+    ],
+    "warnings": {
+      "ko": [
+        "장기 고용량(>40mg) 시 구리 결핍 유발",
+        "항생제(퀴놀론·테트라사이클린) 흡수 저해"
+      ],
+      "en": [
+        "Chronic high dose (>40 mg) causes copper deficiency",
+        "Reduces absorption of some antibiotics"
+      ]
+    },
+    "suitableFor": [
+      "adults"
+    ],
+    "notSuitableFor": [],
+    "popularity": 80,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_006",
+    "name": "철분",
+    "nameEn": "Iron",
+    "category": "mineral",
+    "nutrients": [
+      "iron"
+    ],
+    "benefits": {
+      "ko": [
+        "빈혈 개선",
+        "피로 회복",
+        "산소 운반",
+        "탈모 완화(결핍 시)"
+      ],
+      "en": [
+        "Anemia correction",
+        "Fatigue relief",
+        "Oxygen transport",
+        "Hair (if deficient)"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "RDA",
+        "adult_male": 8,
+        "adult_female": 12,
+        "elderly_male": 8,
+        "elderly_female": 6
+      },
+      "ul": 45,
+      "unit": "mg",
+      "commonDose": "권장섭취량 남 8 / 여(19-49세) 12 mg (KDRI 2025). 보충은 결핍 확인 후 의사 지도. 상한 45 mg 초과 금지",
+      "timing": "empty_stomach",
+      "notes": {
+        "ko": "비타민C와 함께 흡수 ↑. 칼슘·커피·차와는 간격 두기. 위장 자극 시 식후 복용.",
+        "en": "Vitamin C boosts absorption; separate from calcium/coffee/tea. Take after food if GI upset."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "iron",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/iron.dri)",
+      "previousNih": {
+        "rda": 18,
+        "ul": 45,
+        "unit": "mg"
+      },
+      "doseReviewNote": "2026-12-01: 이전 값 18-65 mg은 미국 기준·치료 용량이 섞여 KDRI 상한 45 mg을 넘었음 → 수정"
+    },
+    "targetSymptoms": [
+      "anemia",
+      "fatigue",
+      "hair_loss",
+      "pale_skin"
+    ],
+    "targetGoals": [
+      "energy"
+    ],
+    "warnings": {
+      "ko": [
+        "결핍 확인 없이 임의 복용 금지(철 과부하 위험)",
+        "소아 과다 복용은 치명적",
+        "변비·흑색변"
+      ],
+      "en": [
+        "Do not self-supplement without confirmed deficiency (overload risk)",
+        "Pediatric overdose is lethal",
+        "Constipation/dark stools"
+      ]
+    },
+    "suitableFor": [
+      "menstruating_women",
+      "diagnosed_deficiency"
+    ],
+    "notSuitableFor": [
+      "hemochromatosis"
+    ],
+    "popularity": 78,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_007",
+    "name": "비타민 C",
+    "nameEn": "Vitamin C (Ascorbic acid)",
+    "category": "vitamin",
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "benefits": {
+      "ko": [
+        "면역 지원",
+        "콜라겐 합성·피부",
+        "항산화",
+        "철분 흡수 촉진"
+      ],
+      "en": [
+        "Immune support",
+        "Collagen/skin",
+        "Antioxidant",
+        "Enhances iron absorption"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "RDA",
+        "adult_male": 100,
+        "adult_female": 100,
+        "elderly_male": 100,
+        "elderly_female": 100
+      },
+      "ul": 2000,
+      "unit": "mg",
+      "commonDose": "200-1000 mg",
+      "timing": "after_meal",
+      "notes": {
+        "ko": "수용성. 흡연자는 +35mg 필요. 고용량(>2g) 시 설사·신장결석 위험.",
+        "en": "Water-soluble; smokers need +35 mg. High dose (>2 g) risks diarrhea/kidney stones."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "vitamin_c",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/vitamin_c.dri)",
+      "previousNih": {
+        "rda": 90,
+        "ul": 2000,
+        "unit": "mg"
+      }
+    },
+    "targetSymptoms": [
+      "low_immunity",
+      "dry_skin",
+      "slow_healing"
+    ],
+    "targetGoals": [
+      "immunity",
+      "skin"
+    ],
+    "warnings": {
+      "ko": [
+        "고용량 시 신장결석 병력자 주의",
+        "철 과부하 질환자 주의"
+      ],
+      "en": [
+        "Caution with kidney-stone history at high dose",
+        "Caution in iron-overload disorders"
+      ]
+    },
+    "suitableFor": [
+      "adults",
+      "smokers"
+    ],
+    "notSuitableFor": [],
+    "popularity": 85,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_008",
+    "name": "프로바이오틱스",
+    "nameEn": "Probiotics",
+    "category": "probiotic",
+    "nutrients": [],
+    "benefits": {
+      "ko": [
+        "장 건강·배변 개선",
+        "면역 조절",
+        "항생제 관련 설사 예방",
+        "피부"
+      ],
+      "en": [
+        "Gut health/regularity",
+        "Immune modulation",
+        "Antibiotic-associated diarrhea prevention",
+        "Skin"
+      ]
+    },
+    "dosageGuide": {
+      "rda": null,
+      "ul": null,
+      "unit": "CFU",
+      "commonDose": "1억-100억 CFU (식약처 현행 1일 섭취량. 2026-10 행정예고안은 1억 CFU 이상, 확정 전)",
+      "timing": "before_meal",
+      "notes": {
+        "ko": "균주별 효과 다름. 항생제 복용 시 2시간 간격. 냉장보관 제품 많음.",
+        "en": "Strain-specific effects. Separate from antibiotics by ~2h; many require refrigeration."
+      }
+    },
+    "targetSymptoms": [
+      "digestive_issues",
+      "low_immunity",
+      "bloating"
+    ],
+    "targetGoals": [
+      "gut",
+      "immunity",
+      "skin"
+    ],
+    "warnings": {
+      "ko": [
+        "중증 면역저하·중환자는 주의(드물게 균혈증)"
+      ],
+      "en": [
+        "Caution in severely immunocompromised/critically ill (rare bacteremia)"
+      ]
+    },
+    "suitableFor": [
+      "adults"
+    ],
+    "notSuitableFor": [
+      "severely_immunocompromised"
+    ],
+    "popularity": 82,
+    "evidenceLevel": "B",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_009",
+    "name": "칼슘+D3",
+    "nameEn": "Calcium + Vitamin D3",
+    "category": "mineral",
+    "nutrients": [
+      "calcium",
+      "vitamin_d"
+    ],
+    "benefits": {
+      "ko": [
+        "뼈 밀도 유지·골다공증 예방",
+        "치아 건강",
+        "근육·신경 기능"
+      ],
+      "en": [
+        "Bone density / osteoporosis prevention",
+        "Teeth health",
+        "Muscle & nerve function"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "RDA",
+        "adult_male": 800,
+        "adult_female": 650,
+        "elderly_male": 800,
+        "elderly_female": 750
+      },
+      "ul": 2000,
+      "unit": "mg",
+      "commonDose": "500-600 mg씩 분할",
+      "timing": "after_meal",
+      "notes": {
+        "ko": "1회 500mg 이하 분할 흡수 효율적. D3 동반 시 흡수 ↑. 철분·아연과 간격.",
+        "en": "Absorbed best in ≤500 mg splits; D3 boosts absorption. Separate from iron/zinc."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "calcium",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/calcium.dri)",
+      "previousNih": {
+        "rda": 1000,
+        "ul": 2500,
+        "unit": "mg"
+      }
+    },
+    "targetSymptoms": [
+      "bone_pain",
+      "osteoporosis_risk"
+    ],
+    "targetGoals": [
+      "bone"
+    ],
+    "warnings": {
+      "ko": [
+        "과량 시 신장결석·고칼슘혈증",
+        "일부 연구서 심혈관 위험 논쟁 — 식이 우선"
+      ],
+      "en": [
+        "Kidney stones/hypercalcemia at excess",
+        "Cardiovascular debate in some studies — prioritize diet"
+      ]
+    },
+    "suitableFor": [
+      "postmenopausal_women",
+      "elderly"
+    ],
+    "notSuitableFor": [
+      "hypercalcemia",
+      "kidney_stones"
+    ],
+    "popularity": 76,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_010",
+    "name": "코엔자임 Q10",
+    "nameEn": "Coenzyme Q10 (CoQ10)",
+    "category": "antioxidant",
+    "nutrients": [
+      "coq10"
+    ],
+    "benefits": {
+      "ko": [
+        "세포 에너지(ATP) 생성",
+        "심혈관 건강",
+        "항산화",
+        "스타틴 복용 시 근육통 완화 가능"
+      ],
+      "en": [
+        "Cellular energy (ATP)",
+        "Heart health",
+        "Antioxidant",
+        "May ease statin-related myalgia"
+      ]
+    },
+    "dosageGuide": {
+      "rda": null,
+      "ul": null,
+      "unit": "mg",
+      "commonDose": "100-200 mg",
+      "timing": "with_meal",
+      "notes": {
+        "ko": "지용성 → 지방과 함께. 유비퀴놀 형태가 흡수 좋음. 고령자·스타틴 복용자에 관심.",
+        "en": "Fat-soluble → take with fat. Ubiquinol form absorbs better. Of interest for elderly/statin users."
+      }
+    },
+    "targetSymptoms": [
+      "fatigue",
+      "muscle_pain"
+    ],
+    "targetGoals": [
+      "energy",
+      "heart"
+    ],
+    "warnings": {
+      "ko": [
+        "와파린 효과 감소 가능 — INR 모니터링",
+        "혈압약과 상승작용 가능"
+      ],
+      "en": [
+        "May reduce warfarin effect — monitor INR",
+        "Possible additive effect with BP meds"
+      ]
+    },
+    "suitableFor": [
+      "adults",
+      "elderly",
+      "statin_users"
+    ],
+    "notSuitableFor": [],
+    "popularity": 70,
+    "evidenceLevel": "B",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_011",
+    "name": "루테인",
+    "nameEn": "Lutein",
+    "category": "antioxidant",
+    "nutrients": [],
+    "benefits": {
+      "ko": [
+        "황반 건강·노화성 황반변성 위험 감소",
+        "블루라이트 보호",
+        "눈 피로"
+      ],
+      "en": [
+        "Macular health / reduced AMD risk",
+        "Blue-light protection",
+        "Eye fatigue"
+      ]
+    },
+    "dosageGuide": {
+      "rda": null,
+      "ul": null,
+      "unit": "mg",
+      "commonDose": "10-20 mg",
+      "timing": "with_meal",
+      "notes": {
+        "ko": "지용성 카로티노이드 → 식사와 함께. 제아잔틴 2mg 병용 흔함(AREDS2).",
+        "en": "Fat-soluble carotenoid → with meals. Often paired with zeaxanthin 2 mg (AREDS2)."
+      }
+    },
+    "targetSymptoms": [
+      "eye_fatigue",
+      "vision_decline"
+    ],
+    "targetGoals": [
+      "eye"
+    ],
+    "warnings": {
+      "ko": [
+        "과량 장기 복용 시 피부 황색화(무해, 가역적)"
+      ],
+      "en": [
+        "Carotenoid skin yellowing with chronic excess (harmless, reversible)"
+      ]
+    },
+    "suitableFor": [
+      "adults",
+      "elderly",
+      "screen_users"
+    ],
+    "notSuitableFor": [],
+    "popularity": 68,
+    "evidenceLevel": "B",
+    "activeIngredients": [
+      "lutein"
+    ],
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_012",
+    "name": "비오틴",
+    "nameEn": "Biotin (Vitamin B7)",
+    "category": "vitamin",
+    "nutrients": [
+      "biotin"
+    ],
+    "benefits": {
+      "ko": [
+        "모발·손발톱 건강",
+        "에너지 대사",
+        "피부"
+      ],
+      "en": [
+        "Hair & nail health",
+        "Energy metabolism",
+        "Skin"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "AI",
+        "adult_male": 30,
+        "adult_female": 30,
+        "elderly_male": 30,
+        "elderly_female": 30
+      },
+      "ul": null,
+      "unit": "mcg",
+      "commonDose": "30-100 mcg (보충 제품은 종종 고용량)",
+      "timing": "morning",
+      "notes": {
+        "ko": "결핍은 드묾. 적정섭취량(AI) 30mcg. UL 없음.",
+        "en": "Deficiency is rare. AI 30 mcg; no UL set."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "biotin",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/biotin.dri)",
+      "previousNih": {
+        "rda": 30,
+        "ul": null,
+        "unit": "mcg"
+      }
+    },
+    "targetSymptoms": [
+      "hair_loss",
+      "brittle_nails"
+    ],
+    "targetGoals": [
+      "hair",
+      "skin"
+    ],
+    "warnings": {
+      "ko": [
+        "⚠️ 고용량 비오틴은 갑상선·심장(트로포닌) 등 혈액검사 수치를 왜곡 — 검사 전 의료진에 고지"
+      ],
+      "en": [
+        "⚠️ High-dose biotin distorts lab tests (thyroid, troponin) — inform clinician before testing"
+      ]
+    },
+    "suitableFor": [
+      "adults"
+    ],
+    "notSuitableFor": [],
+    "popularity": 65,
+    "evidenceLevel": "C",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_013",
+    "name": "크레아틴",
+    "nameEn": "Creatine Monohydrate",
+    "category": "amino",
+    "nutrients": [],
+    "benefits": {
+      "ko": [
+        "근력·고강도 운동 수행능력",
+        "근육량 증가 보조",
+        "최근 인지 기능 연구"
+      ],
+      "en": [
+        "Strength & high-intensity performance",
+        "Supports lean mass",
+        "Emerging cognitive research"
+      ]
+    },
+    "dosageGuide": {
+      "rda": null,
+      "ul": null,
+      "unit": "g",
+      "commonDose": "3-5 g/일 (로딩 선택)",
+      "timing": "anytime",
+      "notes": {
+        "ko": "가장 근거 풍부한 운동 보충제 중 하나. 충분한 수분 섭취. 로딩 20g/일 5-7일 선택적.",
+        "en": "One of the most evidence-backed sports supplements. Stay hydrated. Optional loading 20 g/day 5-7d."
+      }
+    },
+    "targetSymptoms": [
+      "low_strength",
+      "muscle_loss"
+    ],
+    "targetGoals": [
+      "muscle",
+      "performance"
+    ],
+    "warnings": {
+      "ko": [
+        "신장질환자는 의사 상담",
+        "초기 수분저류로 체중 약간 증가 가능"
+      ],
+      "en": [
+        "Consult doctor if kidney disease",
+        "Minor weight gain from water retention initially"
+      ]
+    },
+    "suitableFor": [
+      "athletes",
+      "adults"
+    ],
+    "notSuitableFor": [
+      "kidney_disease"
+    ],
+    "popularity": 75,
+    "evidenceLevel": "A",
+    "activeIngredients": [
+      "creatine"
+    ],
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_014",
+    "name": "단백질(유청)",
+    "nameEn": "Whey Protein",
+    "category": "amino",
+    "nutrients": [],
+    "benefits": {
+      "ko": [
+        "근육 합성·회복",
+        "운동 후 단백질 보충",
+        "포만감"
+      ],
+      "en": [
+        "Muscle protein synthesis/recovery",
+        "Post-workout protein",
+        "Satiety"
+      ]
+    },
+    "dosageGuide": {
+      "rda": null,
+      "ul": null,
+      "unit": "g",
+      "commonDose": "20-40 g/회 (총 단백질 1.2-2.0 g/kg/일)",
+      "timing": "after_workout",
+      "notes": {
+        "ko": "식이 단백질 부족 보충용. 근비대 목표 시 총 단백질 1.6g/kg 전후 권장.",
+        "en": "Supplements dietary protein gaps; ~1.6 g/kg/day total protein for hypertrophy."
+      }
+    },
+    "targetSymptoms": [
+      "muscle_loss",
+      "slow_recovery"
+    ],
+    "targetGoals": [
+      "muscle",
+      "diet",
+      "performance"
+    ],
+    "warnings": {
+      "ko": [
+        "유당불내증은 분리유청(WPI)/식물성 고려",
+        "신장질환자는 총 단백질 관리 필요"
+      ],
+      "en": [
+        "Lactose intolerance → isolate/plant protein",
+        "Manage total protein in kidney disease"
+      ]
+    },
+    "suitableFor": [
+      "athletes",
+      "dieters",
+      "elderly"
+    ],
+    "notSuitableFor": [
+      "severe_renal_disease"
+    ],
+    "popularity": 80,
+    "evidenceLevel": "A",
+    "activeIngredients": [
+      "protein"
+    ],
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_015",
+    "name": "밀크씨슬",
+    "nameEn": "Milk Thistle (Silymarin)",
+    "category": "herb",
+    "nutrients": [],
+    "benefits": {
+      "ko": [
+        "간세포 보호(항산화)",
+        "음주·지방간 관련 간 건강 관심"
+      ],
+      "en": [
+        "Liver-cell protection (antioxidant)",
+        "Interest in alcohol/fatty-liver support"
+      ]
+    },
+    "dosageGuide": {
+      "rda": null,
+      "ul": null,
+      "unit": "mg",
+      "commonDose": "실리마린 200-400 mg",
+      "timing": "with_meal",
+      "notes": {
+        "ko": "근거는 중간 수준(연구 혼재). 표준화 실리마린 함량 확인.",
+        "en": "Moderate/mixed evidence. Check standardized silymarin content."
+      }
+    },
+    "targetSymptoms": [
+      "liver_concern",
+      "fatigue"
+    ],
+    "targetGoals": [
+      "liver"
+    ],
+    "warnings": {
+      "ko": [
+        "국화과 알레르기 주의",
+        "CYP450 약물대사 영향 가능 — 처방약 병용 시 상담"
+      ],
+      "en": [
+        "Asteraceae allergy caution",
+        "May affect CYP450 drug metabolism — consult if on prescriptions"
+      ]
+    },
+    "suitableFor": [
+      "adults"
+    ],
+    "notSuitableFor": [
+      "ragweed_allergy"
+    ],
+    "popularity": 55,
+    "evidenceLevel": "B",
+    "activeIngredients": [
+      "silymarin"
+    ],
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_016",
+    "name": "비타민 A",
+    "nameEn": "Vitamin A (Retinol)",
+    "category": "vitamin",
+    "nutrients": [
+      "vitamin_a"
+    ],
+    "benefits": {
+      "ko": [
+        "야간 시력·눈 건강",
+        "피부·점막",
+        "면역"
+      ],
+      "en": [
+        "Night vision/eye health",
+        "Skin & mucosa",
+        "Immunity"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "RDA",
+        "adult_male": 800,
+        "adult_female": 650,
+        "elderly_male": 700,
+        "elderly_female": 600
+      },
+      "ul": 3000,
+      "unit": "mcg RAE",
+      "commonDose": "700-900 mcg RAE",
+      "timing": "with_meal",
+      "notes": {
+        "ko": "지용성. UL 3000mcg RAE는 '레티놀(동물성)'에 적용. 베타카로틴은 별도.",
+        "en": "Fat-soluble. UL 3000 mcg RAE applies to preformed retinol; beta-carotene differs."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "vitamin_a",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/vitamin_a.dri)",
+      "previousNih": {
+        "rda": 900,
+        "ul": 3000,
+        "unit": "mcg RAE"
+      }
+    },
+    "targetSymptoms": [
+      "night_blindness",
+      "dry_skin",
+      "low_immunity"
+    ],
+    "targetGoals": [
+      "eye",
+      "skin",
+      "immunity"
+    ],
+    "warnings": {
+      "ko": [
+        "⚠️ 임신부 과량은 기형 유발(>3000mcg/10000IU 위험)",
+        "흡연자 베타카로틴 고용량은 폐암 위험 ↑",
+        "간독성"
+      ],
+      "en": [
+        "⚠️ Teratogenic in pregnancy at excess (>3000 mcg/10,000 IU)",
+        "High beta-carotene raises lung-cancer risk in smokers",
+        "Hepatotoxicity"
+      ]
+    },
+    "suitableFor": [
+      "adults"
+    ],
+    "notSuitableFor": [
+      "pregnancy",
+      "smokers_betacarotene"
+    ],
+    "popularity": 50,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_017",
+    "name": "엽산",
+    "nameEn": "Folate (Folic acid / B9)",
+    "category": "vitamin",
+    "nutrients": [
+      "folate"
+    ],
+    "benefits": {
+      "ko": [
+        "임신 전·중 태아 신경관결손 예방",
+        "적혈구 생성·빈혈 예방",
+        "DNA 합성"
+      ],
+      "en": [
+        "Neural-tube-defect prevention in pregnancy",
+        "Red blood cells/anemia",
+        "DNA synthesis"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "RDA",
+        "adult_male": 400,
+        "adult_female": 400,
+        "elderly_male": 400,
+        "elderly_female": 400
+      },
+      "ul": 1000,
+      "unit": "mcg DFE",
+      "commonDose": "400 mcg (KDRI: 가임기 여성 엽산 보충제 400 μg/일 권장. 임신 중 권장량은 약 620 μg DFE(400+부가 220, 식품 포함 총량) — 전문가 상담)",
+      "timing": "morning",
+      "notes": {
+        "ko": "UL 1000mcg는 '합성 엽산(folic acid)'에 적용. 가임기 여성 권장.",
+        "en": "UL 1000 mcg applies to synthetic folic acid. Recommended for women of childbearing age."
+      },
+      "ulScope": "fortified_food_and_supplement_folate (KDRI 2025 각주: 강화식품·보충제로 섭취한 엽산, 가임기 여성 400 μg/일 보충제 권장)",
+      "nutrientRef": "folate",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/folate.dri)",
+      "previousNih": {
+        "rda": 400,
+        "ul": 1000,
+        "unit": "mcg DFE"
+      }
+    },
+    "targetSymptoms": [
+      "anemia",
+      "fatigue"
+    ],
+    "targetGoals": [
+      "pregnancy",
+      "energy"
+    ],
+    "warnings": {
+      "ko": [
+        "고용량은 B12 결핍을 가릴 수 있음",
+        "항경련제와 상호작용"
+      ],
+      "en": [
+        "High dose can mask B12 deficiency",
+        "Interacts with some anticonvulsants"
+      ]
+    },
+    "suitableFor": [
+      "women_childbearing",
+      "pregnant"
+    ],
+    "notSuitableFor": [],
+    "popularity": 60,
+    "evidenceLevel": "A",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_018",
+    "name": "셀레늄",
+    "nameEn": "Selenium",
+    "category": "mineral",
+    "nutrients": [
+      "selenium"
+    ],
+    "benefits": {
+      "ko": [
+        "갑상선 호르몬 대사",
+        "항산화(글루타치온 과산화효소)",
+        "면역"
+      ],
+      "en": [
+        "Thyroid hormone metabolism",
+        "Antioxidant (glutathione peroxidase)",
+        "Immunity"
+      ]
+    },
+    "dosageGuide": {
+      "rda": {
+        "type": "RDA",
+        "adult_male": 60,
+        "adult_female": 60,
+        "elderly_male": 60,
+        "elderly_female": 60
+      },
+      "ul": 400,
+      "unit": "mcg",
+      "commonDose": "55-100 mcg",
+      "timing": "with_meal",
+      "notes": {
+        "ko": "치료역이 좁음 — UL(400mcg) 근접 주의. 브라질너트 1-2알로도 충분.",
+        "en": "Narrow therapeutic window — caution near UL (400 mcg). 1-2 Brazil nuts can suffice."
+      },
+      "ulScope": "unverified (책자 본문 확인 전)",
+      "nutrientRef": "selenium",
+      "basis": "KDRI 2025 (자세한 구간별 값은 nutrients/selenium.dri)",
+      "previousNih": {
+        "rda": 55,
+        "ul": 400,
+        "unit": "mcg"
+      }
+    },
+    "targetSymptoms": [
+      "thyroid_concern",
+      "low_immunity"
+    ],
+    "targetGoals": [
+      "thyroid",
+      "immunity"
+    ],
+    "warnings": {
+      "ko": [
+        "과량 시 셀레노시스(탈모·손발톱 약화·마늘냄새 호흡)"
+      ],
+      "en": [
+        "Selenosis at excess (hair loss, nail brittleness, garlic breath)"
+      ]
+    },
+    "suitableFor": [
+      "adults"
+    ],
+    "notSuitableFor": [],
+    "popularity": 48,
+    "evidenceLevel": "B",
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_019",
+    "name": "글루코사민",
+    "nameEn": "Glucosamine",
+    "category": "other",
+    "nutrients": [],
+    "benefits": {
+      "ko": [
+        "관절 연골 구성성분",
+        "무릎 골관절염 통증 완화 관심(근거 혼재)"
+      ],
+      "en": [
+        "Cartilage component",
+        "Interest in knee OA pain relief (mixed evidence)"
+      ]
+    },
+    "dosageGuide": {
+      "rda": null,
+      "ul": null,
+      "unit": "mg",
+      "commonDose": "1500 mg/일 (글루코사민 설페이트)",
+      "timing": "with_meal",
+      "notes": {
+        "ko": "효과는 개인차·연구 혼재. 콘드로이친과 병용 흔함. 8-12주 사용 후 평가.",
+        "en": "Effect varies; evidence mixed. Often combined with chondroitin. Reassess after 8-12 weeks."
+      }
+    },
+    "targetSymptoms": [
+      "joint_pain",
+      "stiffness"
+    ],
+    "targetGoals": [
+      "joint"
+    ],
+    "warnings": {
+      "ko": [
+        "갑각류 알레르기 주의(껍질 유래)",
+        "와파린 효과 증대 가능 — 모니터링",
+        "혈당 영향 가능"
+      ],
+      "en": [
+        "Shellfish-allergy caution",
+        "May potentiate warfarin — monitor",
+        "Possible blood-sugar effect"
+      ]
+    },
+    "suitableFor": [
+      "adults",
+      "elderly"
+    ],
+    "notSuitableFor": [
+      "shellfish_allergy"
+    ],
+    "popularity": 58,
+    "evidenceLevel": "B",
+    "activeIngredients": [
+      "glucosamine"
+    ],
+    "krRegulatoryStatus": "unverified",
+    "recommendable": true
+  },
+  {
+    "id": "supp_020",
+    "name": "멜라토닌",
+    "nameEn": "Melatonin",
+    "category": "hormone",
+    "nutrients": [],
+    "benefits": {
+      "ko": [
+        "입면 시간 단축",
+        "시차·교대근무 수면 리듬 조정",
+        "수면 위상 지연 개선"
+      ],
+      "en": [
+        "Shorter sleep onset",
+        "Jet-lag/shift-work circadian support",
+        "Delayed sleep-phase help"
+      ]
+    },
+    "dosageGuide": {
+      "rda": null,
+      "ul": null,
+      "unit": "mg",
+      "commonDose": "0.5-3 mg (최저 유효량부터)",
+      "timing": "bedtime",
+      "notes": {
+        "ko": "취침 30-60분 전. 저용량(0.5-1mg)부터. 3mg 이상은 추가 이득 적고 잔존 졸림↑.",
+        "en": "30-60 min before bed; start low (0.5-1 mg). >3 mg adds little benefit, more next-day grogginess."
+      }
+    },
+    "targetSymptoms": [
+      "insomnia",
+      "jet_lag",
+      "shift_work_sleep"
+    ],
+    "targetGoals": [
+      "sleep"
+    ],
+    "warnings": {
+      "ko": [
+        "다음 날 졸림·두통 가능",
+        "임신·수유부, 자가면역질환, 항응고제 복용자 상담",
+        "운전 직전 금지"
+      ],
+      "en": [
+        "Next-day drowsiness/headache",
+        "Consult if pregnant, autoimmune, on anticoagulants",
+        "Avoid before driving"
+      ]
+    },
+    "suitableFor": [
+      "adults",
+      "shift_workers",
+      "travelers"
+    ],
+    "notSuitableFor": [
+      "pregnancy"
+    ],
+    "popularity": 72,
+    "evidenceLevel": "A",
+    "activeIngredients": [
+      "melatonin"
+    ],
+    "krRegulatoryStatus": "drug_ingredient",
+    "recommendable": false,
+    "krRegulatoryNote": {
+      "ko": "국내에서는 전문의약품 성분이라 건강기능식품이 아님. 앱 추천·구매 연결 금지 (07_레퍼런스/01, 2026-12-01)",
+      "en": "Prescription drug ingredient in Korea; not a health functional food. Do not recommend or link to purchase."
+    }
+  }
+]

@@ -1,0 +1,305 @@
+[
+  {
+    "id": "fatigue",
+    "name": {
+      "ko": "만성 피로",
+      "en": "Chronic Fatigue"
+    },
+    "relatedNutrients": [
+      "vitamin_d",
+      "vitamin_b12",
+      "iron",
+      "magnesium",
+      "coq10"
+    ],
+    "recommendedSupplements": [
+      "supp_001",
+      "supp_002",
+      "supp_006",
+      "supp_003",
+      "supp_010"
+    ],
+    "priority": "high"
+  },
+  {
+    "id": "insomnia",
+    "name": {
+      "ko": "불면증",
+      "en": "Insomnia"
+    },
+    "relatedNutrients": [
+      "magnesium",
+      "vitamin_d"
+    ],
+    "recommendedSupplements": [
+      "supp_003",
+      "supp_001"
+    ],
+    "priority": "high",
+    "relatedIngredients": [
+      "melatonin"
+    ]
+  },
+  {
+    "id": "low_immunity",
+    "name": {
+      "ko": "면역 저하",
+      "en": "Low Immunity"
+    },
+    "relatedNutrients": [
+      "vitamin_c",
+      "vitamin_d",
+      "zinc",
+      "selenium"
+    ],
+    "recommendedSupplements": [
+      "supp_007",
+      "supp_001",
+      "supp_005",
+      "supp_008"
+    ],
+    "priority": "high"
+  },
+  {
+    "id": "hair_loss",
+    "name": {
+      "ko": "탈모",
+      "en": "Hair Loss"
+    },
+    "relatedNutrients": [
+      "biotin",
+      "zinc",
+      "iron",
+      "vitamin_d"
+    ],
+    "recommendedSupplements": [
+      "supp_012",
+      "supp_005",
+      "supp_006",
+      "supp_001"
+    ],
+    "priority": "medium"
+  },
+  {
+    "id": "dry_skin",
+    "name": {
+      "ko": "피부 건조",
+      "en": "Dry Skin"
+    },
+    "relatedNutrients": [
+      "vitamin_a",
+      "vitamin_c",
+      "omega_3",
+      "zinc"
+    ],
+    "recommendedSupplements": [
+      "supp_016",
+      "supp_007",
+      "supp_004",
+      "supp_005"
+    ],
+    "priority": "medium"
+  },
+  {
+    "id": "joint_pain",
+    "name": {
+      "ko": "관절통",
+      "en": "Joint Pain"
+    },
+    "relatedNutrients": [
+      "omega_3",
+      "vitamin_d",
+      "calcium"
+    ],
+    "recommendedSupplements": [
+      "supp_004",
+      "supp_019",
+      "supp_001",
+      "supp_009"
+    ],
+    "priority": "medium",
+    "relatedIngredients": [
+      "glucosamine"
+    ]
+  },
+  {
+    "id": "stress",
+    "name": {
+      "ko": "스트레스",
+      "en": "Stress"
+    },
+    "relatedNutrients": [
+      "magnesium",
+      "vitamin_b12",
+      "omega_3"
+    ],
+    "recommendedSupplements": [
+      "supp_003",
+      "supp_002",
+      "supp_004"
+    ],
+    "priority": "medium"
+  },
+  {
+    "id": "poor_concentration",
+    "name": {
+      "ko": "집중력 저하",
+      "en": "Poor Concentration"
+    },
+    "relatedNutrients": [
+      "omega_3",
+      "vitamin_b12",
+      "magnesium",
+      "iron"
+    ],
+    "recommendedSupplements": [
+      "supp_004",
+      "supp_002",
+      "supp_003",
+      "supp_006"
+    ],
+    "priority": "medium"
+  },
+  {
+    "id": "low_strength",
+    "name": {
+      "ko": "근력 저하 / 운동",
+      "en": "Low Strength / Training"
+    },
+    "relatedNutrients": [
+      "magnesium",
+      "zinc"
+    ],
+    "recommendedSupplements": [
+      "supp_013",
+      "supp_014",
+      "supp_003",
+      "supp_005"
+    ],
+    "priority": "medium",
+    "relatedIngredients": [
+      "creatine",
+      "protein"
+    ]
+  },
+  {
+    "id": "diet",
+    "name": {
+      "ko": "다이어트",
+      "en": "Weight Management"
+    },
+    "relatedNutrients": [
+      "vitamin_d"
+    ],
+    "recommendedSupplements": [
+      "supp_014",
+      "supp_001"
+    ],
+    "priority": "low",
+    "relatedIngredients": [
+      "protein"
+    ]
+  },
+  {
+    "id": "anemia",
+    "name": {
+      "ko": "빈혈",
+      "en": "Anemia"
+    },
+    "relatedNutrients": [
+      "iron",
+      "vitamin_b12",
+      "folate"
+    ],
+    "recommendedSupplements": [
+      "supp_006",
+      "supp_002",
+      "supp_017"
+    ],
+    "priority": "high"
+  },
+  {
+    "id": "eye_fatigue",
+    "name": {
+      "ko": "눈 피로 / 시력",
+      "en": "Eye Fatigue / Vision"
+    },
+    "relatedNutrients": [
+      "vitamin_a",
+      "omega_3"
+    ],
+    "recommendedSupplements": [
+      "supp_011",
+      "supp_016",
+      "supp_004"
+    ],
+    "priority": "low",
+    "relatedIngredients": [
+      "lutein"
+    ]
+  },
+  {
+    "id": "digestive_issues",
+    "name": {
+      "ko": "장 건강",
+      "en": "Digestive Health"
+    },
+    "relatedNutrients": [
+      "magnesium"
+    ],
+    "recommendedSupplements": [
+      "supp_008",
+      "supp_003"
+    ],
+    "priority": "medium"
+  },
+  {
+    "id": "bone_pain",
+    "name": {
+      "ko": "뼈 건강 / 골다공증",
+      "en": "Bone Health / Osteoporosis"
+    },
+    "relatedNutrients": [
+      "calcium",
+      "vitamin_d",
+      "magnesium"
+    ],
+    "recommendedSupplements": [
+      "supp_009",
+      "supp_001",
+      "supp_003"
+    ],
+    "priority": "medium"
+  },
+  {
+    "id": "liver_concern",
+    "name": {
+      "ko": "간 건강",
+      "en": "Liver Health"
+    },
+    "relatedNutrients": [],
+    "recommendedSupplements": [
+      "supp_015"
+    ],
+    "priority": "low",
+    "relatedIngredients": [
+      "silymarin"
+    ]
+  },
+  {
+    "id": "thyroid_concern",
+    "name": {
+      "ko": "갑상선 건강",
+      "en": "Thyroid Health"
+    },
+    "relatedNutrients": [
+      "selenium",
+      "zinc"
+    ],
+    "recommendedSupplements": [
+      "supp_018",
+      "supp_005"
+    ],
+    "priority": "low"
+  }
+]

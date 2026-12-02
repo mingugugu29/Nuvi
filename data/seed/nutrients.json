@@ -1,0 +1,1515 @@
+[
+  {
+    "id": "vitamin_d",
+    "name": "비타민 D",
+    "nameEn": "Vitamin D",
+    "category": "vitamin",
+    "solubility": "fat",
+    "rda": {
+      "type": "AI",
+      "adult_male": 400,
+      "adult_female": 400,
+      "elderly_male": 600,
+      "elderly_female": 600,
+      "unit": "IU",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 0,
+      "lactating_add": 0,
+      "note": "KDRI 충분섭취량(AI) 10 μg(19-64세)/15 μg(65세 이상) = 400/600 IU. 1 μg = 40 IU"
+    },
+    "ul": 4000,
+    "ulUnit": "IU",
+    "foodSources": {
+      "ko": [
+        "연어",
+        "고등어",
+        "달걀 노른자",
+        "표고버섯",
+        "강화우유"
+      ],
+      "en": [
+        "Salmon",
+        "Mackerel",
+        "Egg yolk",
+        "Shiitake",
+        "Fortified milk"
+      ]
+    },
+    "deficiencySymptoms": [
+      "fatigue",
+      "bone_pain",
+      "depression",
+      "low_immunity"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 600,
+        "adult_female": 600,
+        "elderly": 800,
+        "unit": "IU"
+      },
+      "ul": 4000,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 요약표 기준 19세 이상 성인 구간 중 최솟값(보수적 대표값). 구간별 값은 dri.UL 참고",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "μg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "AI": {
+        "M19-29": 10,
+        "M30-49": 10,
+        "M50-64": 10,
+        "M65-74": 15,
+        "M75+": 15,
+        "F19-29": 10,
+        "F30-49": 10,
+        "F50-64": 10,
+        "F65-74": 15,
+        "F75+": 15
+      },
+      "UL": {
+        "M19-29": 100,
+        "M30-49": 100,
+        "M50-64": 100,
+        "M65-74": 100,
+        "M75+": 100,
+        "F19-29": 100,
+        "F30-49": 100,
+        "F50-64": 100,
+        "F65-74": 100,
+        "F75+": 100
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "vitamin_b12",
+    "name": "비타민 B12",
+    "nameEn": "Vitamin B12",
+    "category": "vitamin",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 2.4,
+      "adult_female": 2.4,
+      "elderly_male": 2.4,
+      "elderly_female": 2.4,
+      "unit": "mcg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 0.2,
+      "lactating_add": 0.4
+    },
+    "ul": null,
+    "ulUnit": "mcg",
+    "foodSources": {
+      "ko": [
+        "소고기",
+        "조개",
+        "달걀",
+        "유제품",
+        "강화 시리얼"
+      ],
+      "en": [
+        "Beef",
+        "Clams",
+        "Eggs",
+        "Dairy",
+        "Fortified cereal"
+      ]
+    },
+    "deficiencySymptoms": [
+      "fatigue",
+      "anemia",
+      "numbness",
+      "poor_concentration"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 2.4,
+        "adult_female": 2.4,
+        "elderly": 2.4,
+        "unit": "mcg"
+      },
+      "ul": null,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 상한섭취량 미설정",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "μg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 2,
+        "M30-49": 2,
+        "M50-64": 2,
+        "M65-74": 2,
+        "M75+": 2,
+        "F19-29": 2,
+        "F30-49": 2,
+        "F50-64": 2,
+        "F65-74": 2,
+        "F75+": 2
+      },
+      "RDA": {
+        "M19-29": 2.4,
+        "M30-49": 2.4,
+        "M50-64": 2.4,
+        "M65-74": 2.4,
+        "M75+": 2.4,
+        "F19-29": 2.4,
+        "F30-49": 2.4,
+        "F50-64": 2.4,
+        "F65-74": 2.4,
+        "F75+": 2.4
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": false,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "magnesium",
+    "name": "마그네슘",
+    "nameEn": "Magnesium",
+    "category": "mineral",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 380,
+      "adult_female": 280,
+      "elderly_male": 380,
+      "elderly_female": 280,
+      "unit": "mg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 40,
+      "lactating_add": 0
+    },
+    "ul": 350,
+    "ulUnit": "mg (보충제 기준)",
+    "foodSources": {
+      "ko": [
+        "견과류",
+        "시금치",
+        "통곡물",
+        "두부",
+        "다크초콜릿"
+      ],
+      "en": [
+        "Nuts",
+        "Spinach",
+        "Whole grains",
+        "Tofu",
+        "Dark chocolate"
+      ]
+    },
+    "deficiencySymptoms": [
+      "insomnia",
+      "muscle_cramp",
+      "stress",
+      "fatigue"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 420,
+        "adult_female": 320,
+        "elderly": 420,
+        "unit": "mg"
+      },
+      "ul": 350,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 요약표 기준 19세 이상 성인 구간 중 최솟값(보수적 대표값). 구간별 값은 dri.UL 참고",
+    "ulScope": "supplement_only (KDRI 2025 요약표: 식품 외 급원 상한섭취량)",
+    "dri": {
+      "unit": "mg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 300,
+        "M30-49": 310,
+        "M50-64": 310,
+        "M65-74": 310,
+        "M75+": 310,
+        "F19-29": 240,
+        "F30-49": 240,
+        "F50-64": 240,
+        "F65-74": 240,
+        "F75+": 240
+      },
+      "RDA": {
+        "M19-29": 360,
+        "M30-49": 380,
+        "M50-64": 380,
+        "M65-74": 380,
+        "M75+": 380,
+        "F19-29": 280,
+        "F30-49": 280,
+        "F50-64": 280,
+        "F65-74": 280,
+        "F75+": 280
+      },
+      "UL_supp": {
+        "M19-29": 350,
+        "M30-49": 350,
+        "M50-64": 350,
+        "M65-74": 350,
+        "M75+": 350,
+        "F19-29": 350,
+        "F30-49": 350,
+        "F50-64": 350,
+        "F65-74": 350,
+        "F75+": 350
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "omega_3",
+    "name": "오메가-3",
+    "nameEn": "Omega-3 (EPA/DHA)",
+    "category": "fatty_acid",
+    "solubility": "fat",
+    "rda": {
+      "type": "AI",
+      "adult_male": 250,
+      "adult_female": 250,
+      "elderly_male": 250,
+      "elderly_female": 250,
+      "unit": "mg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": null,
+      "lactating_add": null,
+      "pregnant_total": 300,
+      "lactating_total": 300,
+      "pregnancy_note": "KDRI 2025: 임신부·수유부 EPA+DHA 300 mg(그중 DHA 200 mg)는 부가량이 아니라 총량. 원문 표기가 일부 깨져 추출됨 — 원문 대조 필요"
+    },
+    "ul": null,
+    "ulUnit": "mg (보충제 EPA+DHA)",
+    "foodSources": {
+      "ko": [
+        "연어",
+        "고등어",
+        "정어리",
+        "호두",
+        "들기름·아마씨"
+      ],
+      "en": [
+        "Salmon",
+        "Mackerel",
+        "Sardines",
+        "Walnuts",
+        "Flaxseed"
+      ]
+    },
+    "deficiencySymptoms": [
+      "dry_skin",
+      "joint_pain",
+      "poor_concentration"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": null,
+        "adult_female": null,
+        "elderly": null,
+        "unit": "mg"
+      },
+      "ul": 3000,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 상한섭취량 미설정",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "mg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "AI": {
+        "M19-29": 250,
+        "M30-49": 250,
+        "M50-64": 250,
+        "M65-74": 250,
+        "M75+": 250,
+        "F19-29": 250,
+        "F30-49": 250,
+        "F50-64": 250,
+        "F65-74": 250,
+        "F75+": 250
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    },
+    "ulRef": {
+      "value": 3000,
+      "unit": "mg",
+      "note": "KDRI 2025는 EPA+DHA 상한섭취량 미설정. 기존 값은 한국 기준이 아닌 참고값(미국 자료 기준)으로만 보존, 검수 필요"
+    }
+  },
+  {
+    "id": "zinc",
+    "name": "아연",
+    "nameEn": "Zinc",
+    "category": "mineral",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 10,
+      "adult_female": 8,
+      "elderly_male": 9,
+      "elderly_female": 7,
+      "unit": "mg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 2.5,
+      "lactating_add": 5
+    },
+    "ul": 35,
+    "ulUnit": "mg",
+    "foodSources": {
+      "ko": [
+        "굴",
+        "소고기",
+        "호박씨",
+        "병아리콩",
+        "캐슈넛"
+      ],
+      "en": [
+        "Oysters",
+        "Beef",
+        "Pumpkin seeds",
+        "Chickpeas",
+        "Cashews"
+      ]
+    },
+    "deficiencySymptoms": [
+      "low_immunity",
+      "hair_loss",
+      "slow_healing",
+      "dry_skin"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 11,
+        "adult_female": 8,
+        "elderly": 11,
+        "unit": "mg"
+      },
+      "ul": 40,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 요약표 기준 19세 이상 성인 구간 중 최솟값(보수적 대표값). 구간별 값은 dri.UL 참고",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "mg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 9,
+        "M30-49": 8,
+        "M50-64": 8,
+        "M65-74": 8,
+        "M75+": 7,
+        "F19-29": 7,
+        "F30-49": 7,
+        "F50-64": 6,
+        "F65-74": 6,
+        "F75+": 6
+      },
+      "RDA": {
+        "M19-29": 10,
+        "M30-49": 10,
+        "M50-64": 10,
+        "M65-74": 9,
+        "M75+": 9,
+        "F19-29": 8,
+        "F30-49": 8,
+        "F50-64": 8,
+        "F65-74": 7,
+        "F75+": 7
+      },
+      "UL": {
+        "M19-29": 35,
+        "M30-49": 35,
+        "M50-64": 35,
+        "M65-74": 35,
+        "M75+": 35,
+        "F19-29": 35,
+        "F30-49": 35,
+        "F50-64": 35,
+        "F65-74": 35,
+        "F75+": 35
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "iron",
+    "name": "철분",
+    "nameEn": "Iron",
+    "category": "mineral",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 8,
+      "adult_female": 12,
+      "elderly_male": 8,
+      "elderly_female": 6,
+      "unit": "mg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 9,
+      "lactating_add": 0
+    },
+    "ul": 45,
+    "ulUnit": "mg",
+    "foodSources": {
+      "ko": [
+        "소고기",
+        "간",
+        "시금치",
+        "렌틸콩",
+        "굴"
+      ],
+      "en": [
+        "Red meat",
+        "Liver",
+        "Spinach",
+        "Lentils",
+        "Oysters"
+      ]
+    },
+    "deficiencySymptoms": [
+      "anemia",
+      "fatigue",
+      "pale_skin",
+      "hair_loss"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 8,
+        "adult_female": 18,
+        "elderly": 8,
+        "unit": "mg"
+      },
+      "ul": 45,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 요약표 기준 19세 이상 성인 구간 중 최솟값(보수적 대표값). 구간별 값은 dri.UL 참고",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "mg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 6,
+        "M30-49": 6,
+        "M50-64": 6,
+        "M65-74": 6,
+        "M75+": 5,
+        "F19-29": 7,
+        "F30-49": 7,
+        "F50-64": 5,
+        "F65-74": 4,
+        "F75+": 4
+      },
+      "RDA": {
+        "M19-29": 8,
+        "M30-49": 8,
+        "M50-64": 8,
+        "M65-74": 8,
+        "M75+": 7,
+        "F19-29": 12,
+        "F30-49": 12,
+        "F50-64": 7,
+        "F65-74": 6,
+        "F75+": 6
+      },
+      "UL": {
+        "M19-29": 45,
+        "M30-49": 45,
+        "M50-64": 45,
+        "M65-74": 45,
+        "M75+": 45,
+        "F19-29": 45,
+        "F30-49": 45,
+        "F50-64": 45,
+        "F65-74": 45,
+        "F75+": 45
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "vitamin_c",
+    "name": "비타민 C",
+    "nameEn": "Vitamin C",
+    "category": "vitamin",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 100,
+      "adult_female": 100,
+      "elderly_male": 100,
+      "elderly_female": 100,
+      "unit": "mg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 10,
+      "lactating_add": 40
+    },
+    "ul": 2000,
+    "ulUnit": "mg",
+    "foodSources": {
+      "ko": [
+        "피망",
+        "키위",
+        "딸기",
+        "오렌지",
+        "브로콜리"
+      ],
+      "en": [
+        "Bell pepper",
+        "Kiwi",
+        "Strawberry",
+        "Orange",
+        "Broccoli"
+      ]
+    },
+    "deficiencySymptoms": [
+      "low_immunity",
+      "slow_healing",
+      "dry_skin"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 90,
+        "adult_female": 75,
+        "elderly": 90,
+        "unit": "mg"
+      },
+      "ul": 2000,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 요약표 기준 19세 이상 성인 구간 중 최솟값(보수적 대표값). 구간별 값은 dri.UL 참고",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "mg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 75,
+        "M30-49": 75,
+        "M50-64": 75,
+        "M65-74": 75,
+        "M75+": 75,
+        "F19-29": 75,
+        "F30-49": 75,
+        "F50-64": 75,
+        "F65-74": 75,
+        "F75+": 75
+      },
+      "RDA": {
+        "M19-29": 100,
+        "M30-49": 100,
+        "M50-64": 100,
+        "M65-74": 100,
+        "M75+": 100,
+        "F19-29": 100,
+        "F30-49": 100,
+        "F50-64": 100,
+        "F65-74": 100,
+        "F75+": 100
+      },
+      "UL": {
+        "M19-29": 2000,
+        "M30-49": 2000,
+        "M50-64": 2000,
+        "M65-74": 2000,
+        "M75+": 2000,
+        "F19-29": 2000,
+        "F30-49": 2000,
+        "F50-64": 2000,
+        "F65-74": 2000,
+        "F75+": 2000
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "calcium",
+    "name": "칼슘",
+    "nameEn": "Calcium",
+    "category": "mineral",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 800,
+      "adult_female": 650,
+      "elderly_male": 800,
+      "elderly_female": 750,
+      "unit": "mg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 0,
+      "lactating_add": 0
+    },
+    "ul": 2000,
+    "ulUnit": "mg",
+    "foodSources": {
+      "ko": [
+        "우유",
+        "치즈",
+        "요거트",
+        "두부",
+        "케일"
+      ],
+      "en": [
+        "Milk",
+        "Cheese",
+        "Yogurt",
+        "Tofu",
+        "Kale"
+      ]
+    },
+    "deficiencySymptoms": [
+      "bone_pain",
+      "muscle_cramp"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 1000,
+        "adult_female": 1000,
+        "elderly": 1200,
+        "unit": "mg"
+      },
+      "ul": 2500,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 요약표 기준 19세 이상 성인 구간 중 최솟값(보수적 대표값). 구간별 값은 dri.UL 참고",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "mg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 650,
+        "M30-49": 650,
+        "M50-64": 650,
+        "M65-74": 650,
+        "M75+": 650,
+        "F19-29": 500,
+        "F30-49": 500,
+        "F50-64": 650,
+        "F65-74": 600,
+        "F75+": 600
+      },
+      "RDA": {
+        "M19-29": 800,
+        "M30-49": 800,
+        "M50-64": 800,
+        "M65-74": 800,
+        "M75+": 800,
+        "F19-29": 650,
+        "F30-49": 650,
+        "F50-64": 750,
+        "F65-74": 750,
+        "F75+": 750
+      },
+      "UL": {
+        "M19-29": 3000,
+        "M30-49": 2500,
+        "M50-64": 2500,
+        "M65-74": 2500,
+        "M75+": 2500,
+        "F19-29": 2500,
+        "F30-49": 2000,
+        "F50-64": 2000,
+        "F65-74": 2000,
+        "F75+": 2000
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "folate",
+    "name": "엽산",
+    "nameEn": "Folate (B9)",
+    "category": "vitamin",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 400,
+      "adult_female": 400,
+      "elderly_male": 400,
+      "elderly_female": 400,
+      "unit": "mcg DFE",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 220,
+      "lactating_add": 150,
+      "pregnant": 620,
+      "pregnant_note": "= 성인 권장 400 + 임신부 부가량(+220). 계산값, 원문 대조 필요"
+    },
+    "ul": 1000,
+    "ulUnit": "mcg (합성 엽산)",
+    "foodSources": {
+      "ko": [
+        "시금치",
+        "아스파라거스",
+        "콩류",
+        "아보카도",
+        "강화 곡물"
+      ],
+      "en": [
+        "Spinach",
+        "Asparagus",
+        "Legumes",
+        "Avocado",
+        "Fortified grains"
+      ]
+    },
+    "deficiencySymptoms": [
+      "anemia",
+      "fatigue"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 400,
+        "adult_female": 400,
+        "pregnant": 600,
+        "unit": "mcg DFE"
+      },
+      "ul": 1000,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 요약표 기준 19세 이상 성인 구간 중 최솟값(보수적 대표값). 구간별 값은 dri.UL 참고",
+    "ulScope": "fortified_food_and_supplement_folate (KDRI 2025 각주: 강화식품·보충제로 섭취한 엽산, 가임기 여성 400 μg/일 보충제 권장)",
+    "dri": {
+      "unit": "μg DFE",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 320,
+        "M30-49": 320,
+        "M50-64": 320,
+        "M65-74": 320,
+        "M75+": 320,
+        "F19-29": 320,
+        "F30-49": 320,
+        "F50-64": 320,
+        "F65-74": 320,
+        "F75+": 320
+      },
+      "RDA": {
+        "M19-29": 400,
+        "M30-49": 400,
+        "M50-64": 400,
+        "M65-74": 400,
+        "M75+": 400,
+        "F19-29": 400,
+        "F30-49": 400,
+        "F50-64": 400,
+        "F65-74": 400,
+        "F75+": 400
+      },
+      "UL": {
+        "M19-29": 1000,
+        "M30-49": 1000,
+        "M50-64": 1000,
+        "M65-74": 1000,
+        "M75+": 1000,
+        "F19-29": 1000,
+        "F30-49": 1000,
+        "F50-64": 1000,
+        "F65-74": 1000,
+        "F75+": 1000
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": false,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "selenium",
+    "name": "셀레늄",
+    "nameEn": "Selenium",
+    "category": "mineral",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 60,
+      "adult_female": 60,
+      "elderly_male": 60,
+      "elderly_female": 60,
+      "unit": "mcg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 4,
+      "lactating_add": 10
+    },
+    "ul": 400,
+    "ulUnit": "mcg",
+    "foodSources": {
+      "ko": [
+        "브라질너트",
+        "참치",
+        "달걀",
+        "현미",
+        "해바라기씨"
+      ],
+      "en": [
+        "Brazil nuts",
+        "Tuna",
+        "Eggs",
+        "Brown rice",
+        "Sunflower seeds"
+      ]
+    },
+    "deficiencySymptoms": [
+      "thyroid_concern",
+      "low_immunity"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 55,
+        "adult_female": 55,
+        "elderly": 55,
+        "unit": "mcg"
+      },
+      "ul": 400,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 요약표 기준 19세 이상 성인 구간 중 최솟값(보수적 대표값). 구간별 값은 dri.UL 참고",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "μg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 50,
+        "M30-49": 50,
+        "M50-64": 50,
+        "M65-74": 50,
+        "M75+": 50,
+        "F19-29": 50,
+        "F30-49": 50,
+        "F50-64": 50,
+        "F65-74": 50,
+        "F75+": 50
+      },
+      "RDA": {
+        "M19-29": 60,
+        "M30-49": 60,
+        "M50-64": 60,
+        "M65-74": 60,
+        "M75+": 60,
+        "F19-29": 60,
+        "F30-49": 60,
+        "F50-64": 60,
+        "F65-74": 60,
+        "F75+": 60
+      },
+      "UL": {
+        "M19-29": 400,
+        "M30-49": 400,
+        "M50-64": 400,
+        "M65-74": 400,
+        "M75+": 400,
+        "F19-29": 400,
+        "F30-49": 400,
+        "F50-64": 400,
+        "F65-74": 400,
+        "F75+": 400
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "vitamin_a",
+    "name": "비타민 A",
+    "nameEn": "Vitamin A",
+    "category": "vitamin",
+    "solubility": "fat",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 800,
+      "adult_female": 650,
+      "elderly_male": 700,
+      "elderly_female": 600,
+      "unit": "mcg RAE",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 70,
+      "lactating_add": 490
+    },
+    "ul": 3000,
+    "ulUnit": "mcg RAE (레티놀)",
+    "foodSources": {
+      "ko": [
+        "간",
+        "당근",
+        "고구마",
+        "시금치",
+        "달걀 노른자"
+      ],
+      "en": [
+        "Liver",
+        "Carrot",
+        "Sweet potato",
+        "Spinach",
+        "Egg yolk"
+      ]
+    },
+    "deficiencySymptoms": [
+      "night_blindness",
+      "dry_skin",
+      "low_immunity"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 900,
+        "adult_female": 700,
+        "elderly": 900,
+        "unit": "mcg RAE"
+      },
+      "ul": 3000,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 요약표 기준 19세 이상 성인 구간 중 최솟값(보수적 대표값). 구간별 값은 dri.UL 참고",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "μg RAE",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 570,
+        "M30-49": 560,
+        "M50-64": 530,
+        "M65-74": 520,
+        "M75+": 500,
+        "F19-29": 460,
+        "F30-49": 450,
+        "F50-64": 430,
+        "F65-74": 410,
+        "F75+": 410
+      },
+      "RDA": {
+        "M19-29": 800,
+        "M30-49": 800,
+        "M50-64": 750,
+        "M65-74": 700,
+        "M75+": 700,
+        "F19-29": 650,
+        "F30-49": 650,
+        "F50-64": 600,
+        "F65-74": 600,
+        "F75+": 600
+      },
+      "UL": {
+        "M19-29": 3000,
+        "M30-49": 3000,
+        "M50-64": 3000,
+        "M65-74": 3000,
+        "M75+": 3000,
+        "F19-29": 3000,
+        "F30-49": 3000,
+        "F50-64": 3000,
+        "F65-74": 3000,
+        "F75+": 3000
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "biotin",
+    "name": "비오틴",
+    "nameEn": "Biotin (B7)",
+    "category": "vitamin",
+    "solubility": "water",
+    "rda": {
+      "type": "AI",
+      "adult_male": 30,
+      "adult_female": 30,
+      "elderly_male": 30,
+      "elderly_female": 30,
+      "unit": "mcg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값; 연령·성별 전체는 dri 참고)",
+      "pregnant_add": 0,
+      "lactating_add": 5
+    },
+    "ul": null,
+    "ulUnit": "mcg",
+    "foodSources": {
+      "ko": [
+        "달걀 노른자",
+        "견과류",
+        "연어",
+        "고구마",
+        "씨앗류"
+      ],
+      "en": [
+        "Egg yolk",
+        "Nuts",
+        "Salmon",
+        "Sweet potato",
+        "Seeds"
+      ]
+    },
+    "deficiencySymptoms": [
+      "hair_loss",
+      "brittle_nails",
+      "dry_skin"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 30,
+        "adult_female": 30,
+        "elderly": 30,
+        "unit": "mcg (AI)"
+      },
+      "ul": null,
+      "note": "이전(NIH/미국) 기준 값. 한국 서비스는 KDRI 2025 사용"
+    },
+    "ulBasis": "KDRI 2025 상한섭취량 미설정",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "μg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "AI": {
+        "M19-29": 30,
+        "M30-49": 30,
+        "M50-64": 30,
+        "M65-74": 30,
+        "M75+": 30,
+        "F19-29": 30,
+        "F30-49": 30,
+        "F50-64": 30,
+        "F65-74": 30,
+        "F75+": 30
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": false,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 (대비표 추출 + 국문요약본 1차 대조)",
+      "reviewStatus": "ai_drafted"
+    }
+  },
+  {
+    "id": "coq10",
+    "name": "코엔자임 Q10",
+    "nameEn": "Coenzyme Q10",
+    "category": "antioxidant",
+    "solubility": "fat",
+    "rda": {
+      "adult_male": null,
+      "adult_female": null,
+      "elderly": null,
+      "unit": "mg"
+    },
+    "ul": null,
+    "ulUnit": "mg",
+    "foodSources": {
+      "ko": [
+        "내장육",
+        "정어리",
+        "고등어",
+        "땅콩",
+        "시금치"
+      ],
+      "en": [
+        "Organ meats",
+        "Sardines",
+        "Mackerel",
+        "Peanuts",
+        "Spinach"
+      ]
+    },
+    "deficiencySymptoms": [
+      "fatigue",
+      "muscle_pain"
+    ],
+    "kdri2025": {
+      "status": "not_in_kdri2025",
+      "note": "KDRI 2025 기준 없음(영양소 아님/미설정). 기존 값 유지"
+    }
+  },
+  {
+    "id": "copper",
+    "name": "구리",
+    "nameEn": "Copper",
+    "category": "mineral",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 850,
+      "adult_female": 650,
+      "elderly_male": 800,
+      "elderly_female": 600,
+      "unit": "μg",
+      "basis": "KDRI 2025 (adult=30-49세, elderly=65-74세 대표값)",
+      "pregnant_add": 130,
+      "lactating_add": 480
+    },
+    "ul": 10000,
+    "ulUnit": "μg",
+    "foodSources": {
+      "ko": [
+        "굴",
+        "간",
+        "견과류",
+        "콩류"
+      ],
+      "en": [
+        "Oysters",
+        "Liver",
+        "Nuts",
+        "Legumes"
+      ]
+    },
+    "deficiencySymptoms": [
+      "fatigue",
+      "anemia"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 900,
+        "adult_female": 900,
+        "unit": "μg"
+      },
+      "ul": 10000,
+      "note": "이전(NIH/미국) 기준 값"
+    },
+    "ulBasis": "KDRI 2025 성인 UL",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "μg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 650,
+        "M30-49": 650,
+        "M50-64": 650,
+        "M65-74": 600,
+        "M75+": 600,
+        "F19-29": 500,
+        "F30-49": 500,
+        "F50-64": 500,
+        "F65-74": 460,
+        "F75+": 460
+      },
+      "RDA": {
+        "M19-29": 850,
+        "M30-49": 850,
+        "M50-64": 850,
+        "M65-74": 800,
+        "M75+": 800,
+        "F19-29": 650,
+        "F30-49": 650,
+        "F50-64": 650,
+        "F65-74": 600,
+        "F75+": 600
+      },
+      "UL": {
+        "M19-29": 10000,
+        "M30-49": 10000,
+        "M50-64": 10000,
+        "M65-74": 10000,
+        "M75+": 10000,
+        "F19-29": 10000,
+        "F30-49": 10000,
+        "F50-64": 10000,
+        "F65-74": 10000,
+        "F75+": 10000
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 요약표 xvii-xviii쪽 (Codex 재검증 일치, 2026-12-01)",
+      "reviewStatus": "ai_drafted"
+    },
+    "note": "추천 대상 아님. 고용량 아연 장기 복용 시 구리 결핍 판단 기준"
+  },
+  {
+    "id": "iodine",
+    "name": "요오드",
+    "nameEn": "Iodine",
+    "category": "mineral",
+    "solubility": "water",
+    "rda": {
+      "type": "RDA",
+      "adult_male": 150,
+      "adult_female": 150,
+      "elderly_male": 150,
+      "elderly_female": 150,
+      "unit": "μg",
+      "basis": "KDRI 2025",
+      "pregnant_add": 90,
+      "lactating_add": 190
+    },
+    "ul": 2400,
+    "ulUnit": "μg",
+    "foodSources": {
+      "ko": [
+        "미역",
+        "다시마",
+        "김",
+        "해산물"
+      ],
+      "en": [
+        "Seaweed",
+        "Kelp",
+        "Laver",
+        "Seafood"
+      ]
+    },
+    "deficiencySymptoms": [
+      "fatigue"
+    ],
+    "nihRef": {
+      "rda": {
+        "adult_male": 150,
+        "adult_female": 150,
+        "unit": "μg"
+      },
+      "ul": 1100,
+      "note": "이전(NIH/미국) 기준 값"
+    },
+    "ulBasis": "KDRI 2025 성인 UL (임신·수유부는 미설정)",
+    "ulScope": "unverified (책자 본문 확인 전)",
+    "dri": {
+      "unit": "μg",
+      "adultGroups": [
+        "M19-29",
+        "M30-49",
+        "M50-64",
+        "M65-74",
+        "M75+",
+        "F19-29",
+        "F30-49",
+        "F50-64",
+        "F65-74",
+        "F75+"
+      ],
+      "EAR": {
+        "M19-29": 100,
+        "M30-49": 100,
+        "M50-64": 100,
+        "M65-74": 100,
+        "M75+": 100,
+        "F19-29": 100,
+        "F30-49": 100,
+        "F50-64": 100,
+        "F65-74": 100,
+        "F75+": 100
+      },
+      "RDA": {
+        "M19-29": 150,
+        "M30-49": 150,
+        "M50-64": 150,
+        "M65-74": 150,
+        "M75+": 150,
+        "F19-29": 150,
+        "F30-49": 150,
+        "F50-64": 150,
+        "F65-74": 150,
+        "F75+": 150
+      },
+      "UL": {
+        "M19-29": 2400,
+        "M30-49": 2400,
+        "M50-64": 2400,
+        "M65-74": 2400,
+        "M75+": 2400,
+        "F19-29": 2400,
+        "F30-49": 2400,
+        "F50-64": 2400,
+        "F65-74": 2400,
+        "F75+": 2400
+      }
+    },
+    "kdri2025": {
+      "status": "applied",
+      "conflictWithPrevious": true,
+      "source": "보건복지부·한국영양학회, 2025 한국인 영양소 섭취기준 요약표 xvii-xviii쪽 (Codex 재검증 일치, 2026-12-01)",
+      "reviewStatus": "ai_drafted"
+    },
+    "note": "추천 대상 아님. 한국은 해조류로 과잉 쪽이 문제. 갑상선질환자 보충제 경고용"
+  }
+]

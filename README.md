@@ -1,0 +1,69 @@
+# 영양제도우미 — RAG + A2UI 챗봇 MVP
+
+대화하면서 필요한 영양소, 먹는 시간, 같이 먹어도 되는지, 제품까지 알려주는 챗봇의 첫 동작 버전(로컬 서버 PoC, 설계안 옵션 C).
+
+## 실행
+
+```bash
+cd MR_project/03_개발/mvp_chatbot
+npm install
+cp .env.example .env     # 키를 넣을 파일 (Windows: copy .env.example .env)
+npm start                # http://localhost:8787
+npm test                 # 모의 모드 대화 흐름 테스트
+```
+
+## API 키 (`.env`에 직접 넣기)
+
+| 키 | 쓰는 곳 | 없으면 |
+|----|---------|--------|
+| `ANTHROPIC_API_KEY` | 대화 이해(구조화 추출), 답변 문장 생성, **라벨 사진 인식** | 모의 모드: 키워드 규칙 + 고정 문구, 사진 인식 불가(예시 라벨·직접 입력만) |
+| `FOODSAFETY_API_KEY` | 사진에서 읽은 제품명으로 **국내 건강기능식품 신고 정보** 조회 (식품안전나라 Open API, 서비스 I0030) | 국내 DB 조회를 건너뜀 |
+
+- `ANTHROPIC_API_KEY`: Anthropic Console에서 발급. 모델은 `LLM_MODEL`(기본 `claude-opus-5-5`).
+- `FOODSAFETY_API_KEY`: 식품안전나라 회원가입 → Open API에서 I0030 이용 신청. 응답 필드(PRDLST_NM·BSSH_NM·PRIMARY_FNCLTY·NTK_MTHD·IFTKN_ATNT_MATR_CN)는 공개 샘플로 확인했지만, **제품명 검색 파라미터(`/PRDLST_NM=…`)는 키를 넣은 뒤 실제 응답으로 확인이 필요**합니다.
+- `.env`는 git과 앱 번들에 넣지 않습니다(`.gitignore`). 키는 서버에만 있고 브라우저로 내려가지 않습니다.
+
+## 구조
+
+```
+public/            웹 클라이언트: 채팅 + A2UI v1.0 렌더러(앱 전용 카탈로그) + 사진 업로드
+server/index.js    HTTP 서버 (A2UI 요청-응답 전송)
+server/agent.js    대화 흐름: 동의 → 증상 → 프로필 카드 → 현재 복용(사진/직접) → 결과(영양소·시간표·병용) → 제품
+server/rules.js    안전 규칙 엔진: KDRI 2025 연령·성별별 기준·상한, 약물 상호작용, 병용, 레드플래그, 임신 상담 모드
+server/kb.js       RAG: 07_레퍼런스 근거 문서 + 시드 데이터 → 청크 → BM25 검색
+server/llm.js      Claude: 추출(구조화 출력), 답변 생성(근거·확정 사실만), 라벨 판독(비전)
+server/products.js 국내 제품 조회(I0030) + 예시 제품·예시 라벨
+```
+
+- **안전 판단은 규칙 엔진이 결정**하고 LLM은 이해와 말투만 맡습니다. 차단·경고·용량은 LLM이 바꿀 수 없습니다.
+- 응급 증상은 규칙으로도 항상 검사합니다(동의 전에도).
+- 카드는 A2UI v1.0 메시지(`createSurface`·`updateComponents`, `sendDataModel: true`)로 내려가고, 버튼은 `action`으로 올라옵니다. 화면 오른쪽 위 "개발자 보기"에서 메시지를 볼 수 있습니다.
+
+## 개인정보 (PRD FR-34 v1.0)
+
+- 별도 동의를 받은 뒤에만 대화 원문과 라벨 사진을 Anthropic(국외)으로 보냅니다. 보내기 전에 전화번호·이메일·주민번호를 가립니다.
+- 서버는 대화 원문·사진을 디스크에 저장하지 않고(세션 메모리만), 콘솔 로그에는 단계와 이벤트 종류만 남깁니다.
+- "대화 지우기"를 누르면 세션 메모리를 지웁니다.
+
+## 배포 (비공개 베타)
+
+일반 공개 서비스가 아니라 **접근 코드가 있는 비공개 베타**입니다. PRD 출시 게이트(전문가 검수, 법규·표시광고 확인, 개인정보 처리방침, Codex 검증)가 아직 끝나지 않았습니다.
+
+- **데이터 번들**: `data/refs`(근거 문서)와 `data/seed`(시드 JSON)를 서버가 읽습니다. 원본(MR_project)이 바뀌면 `npm run sync-data`로 갱신하고, `npm run check-data`로 원본과 같은지 확인합니다.
+- **보호 장치**(`server/guard.js`, 환경변수는 `.env.example` 참고):
+  - `ACCESS_CODE` — 코드를 모르면 대화할 수 없습니다. 틀리게 8번 입력하면 15분 잠깁니다.
+  - IP별 분당·시간당·사진 한도, 서버 전체 하루 상한(`DAILY_CAP`) — **API 비용이 끝없이 나가지 않게 하는 장치**입니다. Anthropic Console에서도 월 지출 한도를 반드시 설정하세요.
+  - HTTPS 프록시 뒤에서도 출처 검사가 동작합니다(`TRUST_PROXY=1`).
+  - API 키 설정 화면(`/api/settings`)은 이 컴퓨터(localhost)에서만 열립니다. 배포 서버에서는 키를 **호스팅 환경변수로만** 넣습니다.
+- **인스턴스는 1개**: 대화(세션)가 서버 메모리에 있습니다. 서버를 재시작하면 대화가 사라집니다.
+- **Render 예시**: `render.yaml` (미검증). 환경변수 `ACCESS_CODE`, `ANTHROPIC_API_KEY`, `FOODSAFETY_API_KEY`는 대시보드에서 직접 입력합니다.
+- **중지·키 교체**: 호스팅 대시보드에서 서비스를 중지하거나 환경변수를 바꾸고 다시 배포합니다. 키가 노출된 것 같으면 Anthropic Console에서 즉시 키를 폐기하세요.
+- **테스트**: `npm test` — 대화 흐름 26건(모의 모드) + 배포 보호 장치 13건.
+- **공개 저장소 점검**: 이 저장소는 공개입니다. 푸시할 때마다 `scripts/publish-check.js`가 자동으로 돌아 API 키·비밀·이메일·전화번호·PC 경로, 그리고 개인 식별 문구를 찾고 있으면 푸시를 막습니다(`.git/hooks/pre-push`). 개인 식별 문구 목록은 커밋하지 않는 `.publish-denylist`에 있습니다. 수동 실행: `npm run check-publish`. 훅은 로컬 설정이라 새로 clone하면 `.git/hooks/pre-push`를 다시 만들어야 합니다.
+
+## 아직 아닌 것 (MVP 한계)
+
+- 제품은 **예시 데이터**입니다(실제 카탈로그·iHerb 제휴 링크는 R3).
+- 상호작용·병용 표는 근거 문서 초안이며 **전문가 검수 전**입니다. 화면에 "예시·검수 전"으로 표시합니다.
+- 세션은 메모리에만 있어 서버를 끄면 사라집니다. 로그인·DB 저장·Flutter 앱 연결은 다음 단계입니다.
+- API 키를 넣은 실제 LLM·사진 인식 동작은 키를 넣은 뒤 확인이 필요합니다(자동 테스트는 모의 모드만 검증).

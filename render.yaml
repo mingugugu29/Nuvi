@@ -1,0 +1,27 @@
+# Render 배포 설정(Blueprint). 값이 sync:false 인 항목은 대시보드에서 직접 입력합니다(키를 저장소에 넣지 않음).
+# 주의: 이 파일은 작성만 했고 실제 Render에서 아직 검증하지 않았습니다. 첫 배포 때 오류가 나면 이 파일부터 확인하세요.
+# 세션을 서버 메모리에 두므로 인스턴스는 반드시 1개여야 합니다(수평 확장 금지).
+services:
+  - type: web
+    name: nuvi
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ACCESS_CODE
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: FOODSAFETY_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: claude-sonnet-5-5   # 비용 절감용 시작값. 품질이 부족하면 대시보드에서 바꾸세요
+      - key: DAILY_CAP
+        value: "300"

@@ -1,0 +1,225 @@
+// 모의 모드(API 키 없음) 대화 흐름 테스트. 실행: npm test
+process.env.ANTHROPIC_API_KEY = "";
+process.env.FOODSAFETY_API_KEY = "";
+process.env.NUTRIMIND_TEST = "1";
+const { buildKB, search } = await import("../server/kb.js");
+const A = await import("../server/agent.js");
+import assert from "node:assert/strict";
+
+const chunks = buildKB();
+let pass = 0, fail = 0;
+async function t(name, fn) { try { await fn(); pass++; console.log("  ✓", name); } catch (e) { fail++; console.log("  ✗", name, "\n     ", e.message); } }
+const surfacesOf = (ev) => ev.filter((e) => e.type === "a2ui" && e.message.updateComponents).flatMap((e) => e.message.updateComponents.components);
+const texts = (ev) => ev.filter((e) => e.type === "text").map((e) => e.text).join(" | ");
+const lastSurfaceId = (ev, prefix) => { const c = ev.filter((e) => e.type === "a2ui" && e.message.createSurface).map((e) => e.message.createSurface.surfaceId).filter((id) => id.startsWith(prefix)); return c[c.length - 1]; };
+async function consented() {
+  const r = A.newSession(); const s = A.getSession(r.sessionId);
+  await A.handleAction(s, { name: "acceptConsent", surfaceId: "consent_1", context: { health: true, ai: true } });
+  return s;
+}
+
+console.log("KB 청크:", chunks);
+await t("RAG 검색: 와파린 오메가 → 상호작용 문서가 나온다", () => { const r = search("와파린 오메가-3 출혈", 5); assert.ok(r.some((x) => /상호작용/.test(x.source) || /와파린/.test(x.text))); });
+await t("A2UI 형식: createSurface/updateComponents에 version 1.0, root Column, Button child+action.event", () => {
+  const r = A.newSession(); const msgs = r.events.filter((e) => e.type === "a2ui").map((e) => e.message);
+  assert.equal(msgs[0].version, "1.0"); assert.ok(msgs[0].createSurface.catalogId);
+  const comps = msgs[1].updateComponents.components; assert.equal(comps[0].id, "root"); assert.equal(comps[0].component, "Column");
+  const b = comps.find((c) => c.component === "Button"); assert.ok(b.child && b.action.event.name);
+});
+await t("동의 전: 일반 대화는 막고, 응급 증상은 바로 안내", async () => {
+  const r = A.newSession(); const s = A.getSession(r.sessionId);
+  assert.match(texts(await A.handleChat(s, "피곤해요")), /동의/);
+  const ev = await A.handleChat(s, "가슴이 아프고 숨이 막혀요"); assert.ok(surfacesOf(ev).some((c) => c.component === "RedFlagBanner"));
+});
+await t("기본 흐름: 카드에서 고른 뒤 말로 이어가도 다시 묻지 않는다 (오너 지적)", async () => {
+  const s = await consented();
+  const e1 = await A.handleChat(s, "요즘 너무 피곤하고 잠을 잘 못 자요");
+  const pid = lastSurfaceId(e1, "profile"); assert.ok(pid, "프로필 카드");
+  assert.ok(!/나이를 알려/.test(texts(e1)), "카드와 같은 질문을 글로 또 하지 않음");
+  // 카드에서 칩만 고르고(sendDataModel), 확인 버튼 없이 채팅
+  const e2 = await A.handleChat(s, "네 다 골랐어요", { [pid]: { p: { age: ["19-29"], sex: ["F"], life: ["none"], meds: ["none"], medName: "" } } });
+  assert.ok(!/비어 있어요/.test(texts(e2)), "고른 값을 반영해야 함: " + texts(e2));
+  assert.equal(s.stage, "current");
+  const e3 = await A.handleChat(s, "없어요");
+  const comps = surfacesOf(e3);
+  assert.ok(comps.some((c) => c.component === "NutrientCard" && c.hasDose && /19-29세 여성/.test(c.bandLabel)), "연령대별 기준량");
+  assert.ok(comps.some((c) => c.component === "TimingCard"), "먹는 시간");
+  assert.ok(comps.some((c) => c.component === "PairCard"), "같이 먹어도 되는지");
+  const e4 = await A.handleChat(s, "제품도 보여주세요");
+  assert.ok(surfacesOf(e4).some((c) => c.component === "ProductCard"), "제품");
+});
+await t("약물: 쿠마딘 → 와파린군, 이름 모르는 혈압약 → 용량·시간표·제품 보류", async () => {
+  const s = await consented();
+  await A.handleChat(s, "무릎이 아프고 좀 피곤해요");
+  await A.handleChat(s, "54세 남자예요. 쿠마딘이랑 혈압약 먹어요");
+  assert.ok((s.sf.matched || []).includes("dg_warfarin"), "와파린 매칭");
+  const ev = await A.handleChat(s, "영양제는 안 먹어요");
+  const comps = surfacesOf(ev);
+  assert.ok(!comps.some((c) => c.component === "NutrientCard" && /오메가|글루코사민/.test(c.name)), "오메가-3·글루코사민 제외");
+  assert.ok(comps.some((c) => c.component === "WarningBanner" && /혈압약/.test(c.title)));
+  assert.ok(!comps.some((c) => c.component === "TimingCard"));
+  assert.match(texts(await A.handleChat(s, "제품도 보여주세요")), /보여드리기 어려워요/);
+});
+await t("임신: 의사 상담 모드, 추천·제품 없음, 출혈 말하면 응급", async () => {
+  const s = await consented();
+  const ev = await A.handleChat(s, "임신 14주인데 영양제 뭐 먹어야 할까요?");
+  assert.ok(surfacesOf(ev).some((c) => c.component === "ConsultNotice"));
+  assert.ok(!surfacesOf(ev).some((c) => c.component === "NutrientCard"));
+  const e2 = await A.handleChat(s, "배가 너무 아파요");
+  assert.ok(surfacesOf(e2).some((c) => c.component === "RedFlagBanner" && /응급/.test(c.title)));
+});
+await t("병용 질문: '철분이랑 칼슘' → 시간 띄우기", async () => {
+  const s = await consented();
+  const ev = await A.handleChat(s, "철분이랑 칼슘 같이 먹어도 돼요?");
+  assert.ok(surfacesOf(ev).some((c) => c.component === "PairCard" && c.rows.some((r) => r.type === "separate")));
+});
+async function toResults() {
+  const s = await consented();
+  await A.handleChat(s, "요즘 피곤해요"); await A.handleChat(s, "30살 여자 임신 아님 약 없어요"); await A.handleChat(s, "없어요");
+  assert.equal(s.stage, "results"); assert.equal(s.doseOK, true);
+  return s;
+}
+await t("결과 뒤 '혈압약 먹어요' → 재판정: 용량·제품 보류", async () => {
+  const s = await toResults();
+  const ev = await A.handleChat(s, "아 그리고 혈압약 먹어요");
+  assert.equal(s.doseOK, false);
+  assert.ok(surfacesOf(ev).some((c) => c.component === "WarningBanner" && /혈압약/.test(c.title)));
+  assert.match(texts(await A.handleChat(s, "제품도 보여주세요")), /보여드리기 어려워요|보여드릴 수 없어요/);
+});
+await t("결과 뒤 병용 질문에 와파린 → 약으로 반영·재판정", async () => {
+  const s = await toResults();
+  await A.handleChat(s, "와파린이랑 비타민 D 같이 먹어도 돼요?");
+  assert.ok((s.sf.matched || []).includes("dg_warfarin"));
+});
+await t("결과 뒤 임신으로 바뀌면 showProducts 액션을 직접 보내도 제품 없음 (Codex H1)", async () => {
+  const s = await toResults();
+  await A.handleChat(s, "사실 임신 중이에요");
+  assert.equal(s.stage, "consult");
+  const ev = await A.handleAction(s, { name: "showProducts", context: {} });
+  assert.ok(!surfacesOf(ev).some((c) => c.component === "ProductCard"));
+  const ev2 = await A.handleAction(s, { name: "sampleLabel", context: { labelId: "multi" } });
+  assert.ok(!surfacesOf(ev2).some((c) => c.component === "LabelAnalysisCard"));
+});
+await t("18살이라고 하면 미성년 차단, 이후 액션도 막힘", async () => {
+  const s = await consented();
+  await A.handleChat(s, "피곤해요");
+  await A.handleChat(s, "18살 여자예요");
+  assert.equal(s.stage, "stopped");
+  const ev = await A.handleAction(s, { name: "showProducts", context: {} });
+  assert.ok(!surfacesOf(ev).some((c) => c.component === "ProductCard"));
+});
+await t("응급 중단 뒤: 동의 재전송·병용 질문으로 풀리지 않음 (Codex)", async () => {
+  const s = await consented();
+  await A.handleChat(s, "가슴이 아파요");
+  assert.equal(s.stage, "stopped");
+  await A.handleAction(s, { name: "acceptConsent", context: { health: true, ai: true } });
+  assert.equal(s.stage, "stopped");
+  const ev = await A.handleChat(s, "철분이랑 칼슘 같이 먹어도 돼요?");
+  assert.ok(!surfacesOf(ev).some((c) => c.component === "PairCard"));
+});
+await t("상담 모드에서 병용 질문 → 판정 대신 의사 상의 안내", async () => {
+  const s = await consented();
+  await A.handleChat(s, "임신 중이에요");
+  const ev = await A.handleChat(s, "철분이랑 칼슘 같이 먹어도 돼요?");
+  assert.ok(!surfacesOf(ev).some((c) => c.component === "PairCard"));
+  assert.match(texts(ev), /담당 의사/);
+});
+await t("18살이 첫 메시지로 병용 질문 → 병용 판정 없이 미성년 중단 (Codex)", async () => {
+  const s = await consented();
+  const ev = await A.handleChat(s, "18살인데 철분이랑 칼슘 같이 먹어도 돼요?");
+  assert.ok(!surfacesOf(ev).some((c) => c.component === "PairCard"));
+  assert.equal(s.stage, "stopped");
+});
+await t("카드에서 미성년 연령대 고르고 말로 이어가도 중단", async () => {
+  const s = await consented();
+  const e1 = await A.handleChat(s, "피곤해요");
+  const pid = lastSurfaceId(e1, "profile");
+  await A.handleChat(s, "골랐어요", { [pid]: { p: { age: [], sex: ["F"], life: ["none"], meds: ["none"], medName: "" } } });
+  s.sf.ageBand = null; // 카드 연령대 선택지는 19세 이상만 있어 채팅 나이로 시험
+  const ev = await A.handleChat(s, "사실 17살이에요");
+  assert.equal(s.stage, "stopped"); assert.match(texts(ev), /19세 미만/);
+});
+await t("18살 + 가슴 통증 → 미성년 안내보다 응급 안내가 먼저 (Codex 회귀)", async () => {
+  const s = await consented();
+  const ev = await A.handleChat(s, "18살인데 가슴이 아파요");
+  assert.ok(surfacesOf(ev).some((c) => c.component === "RedFlagBanner" && /응급/.test(c.title)));
+});
+await t("카드에서 '임신 중'을 고르고 '배가 아파요' → 임신 응급 안내 (Codex 회귀)", async () => {
+  const s = await consented();
+  const e1 = await A.handleChat(s, "피곤해요");
+  const pid = lastSurfaceId(e1, "profile");
+  const ev = await A.handleChat(s, "배가 아파요", { [pid]: { p: { age: ["30-49"], sex: ["F"], life: ["pregnant"], meds: [], medName: "" } } });
+  assert.ok(surfacesOf(ev).some((c) => c.component === "RedFlagBanner" && /응급/.test(c.title)), JSON.stringify(surfacesOf(ev).map((c) => c.component)));
+});
+// ---- LLM 경로 (모의 LLM 주입) ----
+const baseX = { symptoms: [], age: 0, ageDecade: 0, sex: "", lifeStage: "", meds: [], drugNames: [], current: "", intent: "other", pairItems: [], redFlags: [] };
+let llmCalls = 0;
+function fakeLLM(x) { llmCalls = 0; A._setLLMForTest({ available: () => true, extract: async () => { llmCalls++; return { ...baseX, ...x }; }, compose: async () => "모의 답변" }); }
+await t("LLM만 나이를 읽음(18) + 병용 질문 → 병용 판정 없이 미성년 중단 (Codex)", async () => {
+  fakeLLM({ age: 18, intent: "pair", pairItems: ["iron", "calcium"] });
+  const s = await consented();
+  const ev = await A.handleChat(s, "고등학교 3학년인데 철분이랑 칼슘 같이 먹어도 돼요?");
+  assert.ok(!surfacesOf(ev).some((c) => c.component === "PairCard")); assert.equal(s.stage, "stopped");
+});
+await t("LLM만 잡은 응급 신호 → 응급 안내", async () => {
+  fakeLLM({ redFlags: ["syncope"] });
+  const s = await consented();
+  const ev = await A.handleChat(s, "아까 잠깐 눈앞이 깜깜해지면서 쓰러졌어요");
+  assert.ok(surfacesOf(ev).some((c) => c.component === "RedFlagBanner"));
+});
+await t("임신 언급이 있으면 LLM을 부르지 않음 (FR-07)", async () => {
+  fakeLLM({});
+  const s = await consented();
+  await A.handleChat(s, "임신 중이에요");
+  assert.equal(llmCalls, 0);
+  await A.handleChat(s, "종합비타민 먹고 있어요");
+  assert.equal(llmCalls, 0);
+});
+await t("LLM이 나이를 더 많게 말해도 로컬 18세가 우선 (보수적 병합)", async () => {
+  fakeLLM({ age: 30 });
+  const s = await consented();
+  await A.handleChat(s, "18살이에요 피곤해요");
+  assert.equal(s.stage, "stopped");
+});
+A._setLLMForTest({ available: () => false });
+await t("식별정보 가림: 주민번호 뒷자리 5~8, 전화번호, 이메일", async () => {
+  const { scrubPII } = await import("../server/llm.js");
+  const out = scrubPII("990101-5123456 / 0101234567 / 010-1234-5678 / a.b@c.com");
+  assert.ok(!/5123456|1234-5678|a\.b@c/.test(out), out);
+});
+await t("직접 입력: 아무것도 안 적고 '다 입력했어요' → 막음, 양 모름 → 용량 보류", async () => {
+  const s = await consented();
+  await A.handleChat(s, "잠을 잘 못 자요"); await A.handleChat(s, "40살 남자 약 없어요");
+  await A.handleChat(s, "직접 입력할게요");
+  assert.match(texts(await A.handleChat(s, "다 입력했어요")), /아직 적은 성분이 없어요/);
+  await A.handleAction(s, { name: "addIntake", context: { ing: ["calcium"], amount: "" } });
+  const ev = await A.handleChat(s, "다 입력했어요");
+  assert.ok(surfacesOf(ev).some((c) => c.component === "WarningBanner" && /양을 모르는/.test(c.title)));
+});
+await t("사진(예시 라벨): 고함량 D → 상한 초과, 확인 후 반영, 멜라토닌 경고", async () => {
+  const s = await consented();
+  await A.handleChat(s, "피곤해요"); await A.handleChat(s, "70살 남자 약 없어요");
+  await A.handleChat(s, "사진으로 보여줄게요");
+  const ev = await A.handleAction(s, { name: "sampleLabel", context: { labelId: "highd" } });
+  assert.ok(surfacesOf(ev).some((c) => c.component === "WarningBanner" && /상한/.test(c.title)));
+  const e2 = await A.handleAction(s, { name: "confirmLabel", context: {} });
+  assert.ok(!surfacesOf(e2).some((c) => c.component === "NutrientCard" && /비타민 D/.test(c.name)), "이미 상한이면 비타민 D 추천 안 함");
+  const s2 = await consented();
+  await A.handleChat(s2, "잠을 못 자요"); await A.handleChat(s2, "35살 여자 임신 아님 약 없어요"); await A.handleChat(s2, "사진 보여줄게요");
+  const e3 = await A.handleAction(s2, { name: "sampleLabel", context: { labelId: "sleep" } });
+  assert.ok(surfacesOf(e3).some((c) => c.component === "WarningBanner" && /멜라토닌/.test(c.title)));
+});
+await t("API 키 없이 실제 사진: 안내 + 예시·직접 입력 경로", async () => {
+  const s = await consented();
+  const ev = await A.handlePhoto(s, "AAAA", "image/jpeg");
+  assert.match(texts(ev), /API 키가 없어서/);
+});
+await t("로그(server 이벤트)에 약 이름 원문이 없다", async () => {
+  const s = await consented();
+  await A.handleChat(s, "무릎이 아파요");
+  const ev = await A.handleChat(s, "54세 남자 쿠마딘 먹어요");
+  const logs = JSON.stringify(ev.filter((e) => e.type === "server"));
+  assert.ok(!/쿠마딘/.test(logs), logs.slice(0, 200));
+});
+console.log(`\n결과: ${pass} 통과, ${fail} 실패`);
+process.exit(fail ? 1 : 0);

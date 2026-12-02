@@ -1,0 +1,110 @@
+[
+  {
+    "id": "src_kdri2025",
+    "title": "2025 한국인 영양소 섭취기준 (보건복지부·한국영양학회)",
+    "url": "https://www.kns.or.kr/fileroom/fileroom_view.asp?idx=167&BoardID=Kdr",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_omega3",
+    "title": "NIH ODS Omega-3 Fatty Acids",
+    "url": "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_vitk",
+    "title": "NIH ODS Vitamin K",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_vite",
+    "title": "NIH ODS Vitamin E",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_calcium",
+    "title": "NIH ODS Calcium",
+    "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_iron",
+    "title": "NIH ODS Iron",
+    "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_magnesium",
+    "title": "NIH ODS Magnesium",
+    "url": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_zinc",
+    "title": "NIH ODS Zinc",
+    "url": "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_copper",
+    "title": "NIH ODS Copper",
+    "url": "https://ods.od.nih.gov/factsheets/Copper-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_vitd",
+    "title": "NIH ODS Vitamin D",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_vitc",
+    "title": "NIH ODS Vitamin C",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_chromium",
+    "title": "NIH ODS Chromium",
+    "url": "https://ods.od.nih.gov/factsheets/Chromium-HealthProfessional/",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_ods_coq10",
+    "title": "NCCIH Coenzyme Q10",
+    "url": "https://www.nccih.nih.gov/health/coenzyme-q10",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_nccih_glucosamine",
+    "title": "NCCIH Glucosamine and Chondroitin",
+    "url": "https://www.nccih.nih.gov/health/glucosamine-and-chondroitin-for-osteoarthritis",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_nccih_sjw",
+    "title": "NCCIH St. John’s Wort",
+    "url": "https://www.nccih.nih.gov/health/st-johns-wort",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_nccih_echinacea",
+    "title": "NCCIH Echinacea",
+    "url": "https://www.nccih.nih.gov/health/echinacea",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_mfds_hff",
+    "title": "식약처 건강기능식품의 기준 및 규격 (고시 제2026-43호)",
+    "url": "https://www.mfds.go.kr/law/board/boardDetail.do?brdId=data0009&menuKey=33&seq=44303",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "src_nedrug_melatonin",
+    "title": "의약품안전나라 멜라토닌 제품(전문의약품)",
+    "url": "https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetailCache?cacheSeq=202006555aupdateTs2026-09-17+14%3A48%3A44.947b",
+    "checkedAt": "2026-12-01"
+  }
+]
