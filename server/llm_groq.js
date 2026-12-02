@@ -22,7 +22,11 @@ async function http(method, path, body, timeoutMs = 45000) {
     res = await fetch(BASE + path, { method, headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, signal: ctrl.signal });
   } catch { throw new Error("groq_network"); } finally { clearTimeout(timer); }
   if (res.status === 401 || res.status === 403) throw new Error("groq_auth");
-  if (res.status === 429) { const e = new Error("groq_rate_limited"); e.retryAfter = Number(res.headers.get("retry-after")) || 0; throw e; }
+  if (res.status === 429) {
+    const e = new Error("groq_rate_limited"); e.retryAfter = Number(res.headers.get("retry-after")) || 0;
+    e.limits = { tokensLimit: res.headers.get("x-ratelimit-limit-tokens"), tokensLeft: res.headers.get("x-ratelimit-remaining-tokens"), requestsLimit: res.headers.get("x-ratelimit-limit-requests"), requestsLeft: res.headers.get("x-ratelimit-remaining-requests") };
+    throw e;
+  }
   if (!res.ok) { const j = await res.json().catch(() => null); const e = new Error("groq_" + res.status); e.detail = String((j && j.error && j.error.message) || "").slice(0, 200); throw e; }
   return res.json();
 }
@@ -33,7 +37,13 @@ async function chat(params, { fallbacks = [] } = {}) {
   let last;
   for (const p of attempts) {
     try {
-      const j = await http("POST", "/chat/completions", p);
+      let j;
+      try { j = await http("POST", "/chat/completions", p); }
+      catch (e) {
+        // 분당 한도에 걸리면 안내된 시간(최대 20초)만 기다렸다가 한 번만 다시 시도한다
+        if (e.message === "groq_rate_limited" && e.retryAfter > 0 && e.retryAfter <= 20) { await new Promise((r) => setTimeout(r, e.retryAfter * 1000 + 300)); j = await http("POST", "/chat/completions", p); }
+        else throw e;
+      }
       const ch = j.choices && j.choices[0];
       const out = ch && ch.message && ch.message.content;
       if (!out) throw new Error("groq_empty");
@@ -93,7 +103,7 @@ export async function extract(text, stageHint) {
   const out = await chat({
     model: config().groqModel,
     temperature: 0,
-    max_completion_tokens: 2000,
+    max_completion_tokens: 1000,
     reasoning_effort: "low",
     response_format: { type: "json_schema", json_schema: { name: "extract", strict: true, schema: EXTRACT_SCHEMA } },
     messages: [{ role: "system", content: sys }, { role: "user", content: scrubPII(text) }],
@@ -112,7 +122,7 @@ export async function compose({ stage, profileText, facts, chunks, userText, ins
   const out = await chat({
     model: config().groqModel,
     temperature: 0.3,
-    max_completion_tokens: 1200,
+    max_completion_tokens: 600,
     reasoning_effort: "low",
     messages: [{ role: "system", content: sys }, { role: "user", content: ctx + "\n\n[사용자 메시지]\n" + scrubPII(userText || "") }],
   }, { fallbacks: [dropReasoning] });
@@ -138,7 +148,7 @@ export async function readLabel(base64, mediaType) {
   const out = await chat({
     model: config().groqVisionModel,
     temperature: 0,
-    max_completion_tokens: 3000,
+    max_completion_tokens: 1500,
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: sys },

@@ -71,3 +71,16 @@ dl{margin:0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 8px;fo
 .bubble.agent{border-color:var(--line2)}
 .send{background:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.hero{animation:nvIn .5s ease-out both}@keyframes nvIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+/* ── 그림 요소 ── */
+.arow{display:flex;align-items:flex-end;gap:8px;max-width:94%;align-self:flex-start}
+.arow .bubble.agent{max-width:none}
+.av{width:32px;height:32px;border-radius:50%;border:2px solid var(--accentInk);background:var(--accentSoft);flex:0 0 auto}
+.card .ttl{display:flex;align-items:center;gap:10px;min-width:0}
+.nico{width:40px;height:40px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto;box-shadow:inset 0 0 0 1.5px rgba(8,77,156,.12)}
+.grade{cursor:help;white-space:nowrap}.grade.B{background:#FFF4E0;color:var(--mid)}.grade.C{background:#EEF0EE;color:#33403A}
+.ctitle{font-size:15px}
+.slot .tag{white-space:nowrap}
+.chat{background-image:radial-gradient(circle at 92% 6%,rgba(51,194,253,.16) 0 110px,transparent 111px),radial-gradient(circle at 4% 52%,rgba(11,91,211,.07) 0 80px,transparent 81px),radial-gradient(circle at 96% 88%,rgba(134,212,254,.22) 0 90px,transparent 91px);background-attachment:local}
+.card{box-shadow:0 2px 10px rgba(11,91,211,.07)}
+.surface{box-shadow:0 2px 14px rgba(11,91,211,.10)}

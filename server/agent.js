@@ -292,6 +292,10 @@ export async function handlePhoto(s, base64, mediaType) {
     const label = await L.readLabel(base64, mediaType);
     return [log("라벨 인식 (사진은 저장하지 않음)", { readable: label.readable, ingredients: (label.ingredients || []).length })].concat(await analyzeLabel(s, label, false));
   } catch (e) {
+    if (e.message === "groq_rate_limited") {
+      const sec = e.retryAfter > 0 ? e.retryAfter : 60;
+      return [log("라벨 인식 한도", { error: e.message, retryAfter: e.retryAfter || null, limits: e.limits || null }), text("지금 AI 사용량 한도에 잠시 걸렸어요. 사진은 읽지 못했어요. 약 " + sec + "초 뒤에 같은 사진을 다시 보내 주시거나, 바로 직접 입력해 주세요.")].concat(manualAsk(s));
+    }
     return [log("라벨 인식 실패", { error: e.message }), text("사진을 읽지 못했어요. 성분표가 잘 보이게 다시 찍어 주시거나 직접 입력해 주세요.")].concat(manualAsk(s));
   }
 }
