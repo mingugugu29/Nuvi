@@ -87,7 +87,7 @@ addPair("dg_warfarin", "vitamin_k", "caution", "비타민 K는 와파린 효과�
 for (const n of ["calcium", "iron", "magnesium"]) addPair("dg_levothyroxine", n, "separate", "갑상선약 흡수를 방해해요. 4시간 이상 간격을 두세요.");
 for (const n of ["calcium", "iron", "magnesium", "zinc"]) addPair("dg_quinolone_tetracycline", n, "separate", "항생제 흡수를 막아요. 2~4시간 간격을 두세요.");
 export const PAIR_NAMES = { vitamin_d: "비타민 D", vitamin_b12: "비타민 B12", magnesium: "마그네슘", omega_3: "오메가-3", glucosamine: "글루코사민", calcium: "칼슘", iron: "철분", zinc: "아연", vitamin_c: "비타민 C", folate: "엽산", copper: "구리", vitamin_k: "비타민 K", vitamin_a: "비타민 A", selenium: "셀레늄", biotin: "비오틴", coq10: "CoQ10", lutein: "루테인", creatine: "크레아틴", protein: "단백질", silymarin: "밀크씨슬", probiotic: "유산균", dg_warfarin: "와파린", dg_levothyroxine: "갑상선약", dg_quinolone_tetracycline: "항생제", drug_unknown: "확인 안 된 약" };
-export function pairCheck(items) {
+export function pairCheck(items, { explicit = false } = {}) {
   const rows = []; const seen = new Set();
   for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
     const a = items[i], b = items[j];
@@ -96,7 +96,7 @@ export function pairCheck(items) {
     const name = (x) => PAIR_NAMES[x.id] || x.id;
     if (a.id === "drug_unknown" || b.id === "drug_unknown") rows.push({ pair: name(a) + " + " + name(b), type: "unknown", label: "확인 필요", text: "약 이름을 알 수 없어 상호작용을 확인할 수 없어요. 약사에게 확인하세요." });
     else if (PAIRS[k]) rows.push({ pair: name(a) + " + " + name(b), type: PAIRS[k].type, label: "예시: " + { synergy: "함께 좋아요", separate: "시간 띄우기", caution: "주의", avoid: "피하세요" }[PAIRS[k].type], text: PAIRS[k].text + " (검수 전 초안)" });
-    else if (!(a.from && a.from === b.from)) rows.push({ pair: name(a) + " + " + name(b), type: "unknown", label: "정보 없음", text: "확인된 상호작용 정보가 없어요. 안전하다는 뜻은 아니에요." });
+    else if (explicit || !(a.from && a.from === b.from)) rows.push({ pair: name(a) + " + " + name(b), type: "unknown", label: "정보 없음", text: "확인된 상호작용 정보가 없어요. 안전하다는 뜻은 아니에요." });
   }
   const ORDER = { avoid: 0, duplicate: 1, separate: 2, caution: 3, unknown: 4, synergy: 5 };
   return rows.sort((x, y) => ORDER[x.type] - ORDER[y.type]);

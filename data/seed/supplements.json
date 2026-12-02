@@ -32,9 +32,9 @@
       "ul": 4000,
       "unit": "IU",
       "commonDose": "1000-2000 IU",
-      "timing": "after_meal",
+      "timing": "with_fat",
       "notes": {
-        "ko": "지용성 비타민. 지방이 포함된 식사 후 복용 시 흡수율 상승.",
+        "ko": "지용성 비타민. 지방이 포함된 식사와 함께 복용하면 흡수에 도움이 됨.",
         "en": "Fat-soluble; absorption improves when taken with a meal containing fat."
       },
       "ulScope": "unverified (책자 본문 확인 전)",
@@ -458,7 +458,7 @@
     ],
     "warnings": {
       "ko": [
-        "결핍 확인 없이 임의 복용 금지(철 과부하 위험)",
+        "빈혈 같아도 검사로 철이 부족한지 먼저 확인하고 드세요",
         "소아 과다 복용은 치명적",
         "변비·흑색변"
       ],
@@ -513,7 +513,7 @@
       "ul": 2000,
       "unit": "mg",
       "commonDose": "200-1000 mg",
-      "timing": "after_meal",
+      "timing": "water_soluble",
       "notes": {
         "ko": "수용성. 흡연자는 +35mg 필요. 고용량(>2g) 시 설사·신장결석 위험.",
         "en": "Water-soluble; smokers need +35 mg. High dose (>2 g) risks diarrhea/kidney stones."
@@ -539,7 +539,7 @@
     "warnings": {
       "ko": [
         "고용량 시 신장결석 병력자 주의",
-        "철 과부하 질환자 주의"
+        "몸에 철이 쌓이는 병이 있다면 먹기 전에 의사와 상의하세요"
       ],
       "en": [
         "Caution with kidney-stone history at high dose",
@@ -648,7 +648,7 @@
       "ul": 2000,
       "unit": "mg",
       "commonDose": "500-600 mg씩 분할",
-      "timing": "after_meal",
+      "timing": "with_fat",
       "notes": {
         "ko": "1회 500mg 이하 분할 흡수 효율적. D3 동반 시 흡수 ↑. 철분·아연과 간격.",
         "en": "Absorbed best in ≤500 mg splits; D3 boosts absorption. Separate from iron/zinc."

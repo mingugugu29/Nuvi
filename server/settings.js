@@ -1,10 +1,11 @@
 // API 키 설정 (화면에서 입력 → 서버 .env에 저장). 키 값은 다시 내려보내지 않고 가린 형태만 보여준다.
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, config } from "./env.js";
+import { ROOT, config, activeProvider } from "./env.js";
 
 const ENV_FILE = path.join(ROOT, ".env");
-const KEYS = { groqKey: "GROQ_API_KEY", foodsafetyKey: "FOODSAFETY_API_KEY" };
+const KEYS = { groqKey: "GROQ_API_KEY", deepseekKey: "DEEPSEEK_API_KEY", foodsafetyKey: "FOODSAFETY_API_KEY", llmProvider: "LLM_PROVIDER" };
+const PROVIDERS = ["", "groq", "deepseek"]; // LLM_PROVIDER 로 허용하는 값(비우면 자동)
 
 import crypto from "node:crypto";
 export const CSRF_TOKEN = crypto.randomBytes(24).toString("hex");
@@ -24,7 +25,7 @@ export const mask = (v) => (!v ? "" : v.length <= 10 ? "••••" : v.slice(
 
 export function status() {
   const c = config();
-  return { groq: { set: !!c.groqKey, masked: mask(c.groqKey) }, foodsafety: { set: !!c.foodsafetyKey, masked: mask(c.foodsafetyKey) } };
+  return { provider: activeProvider(), choice: PROVIDERS.includes((c.llmProvider || "").toLowerCase()) ? (c.llmProvider || "").toLowerCase() : "", groq: { set: !!c.groqKey, masked: mask(c.groqKey) }, deepseek: { set: !!c.deepseekKey, masked: mask(c.deepseekKey) }, foodsafety: { set: !!c.foodsafetyKey, masked: mask(c.foodsafetyKey) } };
 }
 
 // 이 컴퓨터(localhost)에서 연 화면에서만 키를 바꿀 수 있다. 터널·외부 주소로 들어온 요청은 거부.
@@ -42,6 +43,10 @@ const valid = (v) => typeof v === "string" && v.length <= 300 && /^[\x21-\x7e]+$
 export function save(body) {
   const updates = {};
   for (const [field, envName] of Object.entries(KEYS)) {
+    if (field === "llmProvider") {
+      if (body.llmProvider != null) { const v = String(body.llmProvider).trim().toLowerCase(); if (!PROVIDERS.includes(v)) throw new Error("invalid_provider"); updates[envName] = v; }
+      continue;
+    }
     if (body.clear && body.clear.includes(field)) updates[envName] = "";
     else if (body[field] != null && body[field] !== "") {
       const v = String(body[field]).trim();

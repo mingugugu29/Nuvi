@@ -6,21 +6,30 @@
 //   openai/gpt-oss-120b 등은 json_schema strict 지원, 이미지 입력 모델(qwen/qwen3.8-27b, 프리뷰)은 json_object 모드와 함께 사용.
 //   이미지+json_schema 동시 사용은 문서에 없어서 json_object로 받고 코드에서 검증한다.
 import { COMPOSE_SYSTEM } from "./prompts.js";
-import { config } from "./env.js";
+import { config, activeProvider } from "./env.js";
 import { scrubPII } from "./pii.js";
 import { SYMPTOMS } from "./rules.js";
 
-const BASE = "https://api.groq.com/openai/v1";
-export const llmAvailable = () => !!config().groqKey;
+// 현재 공급자(Groq 또는 DeepSeek)의 주소·키·모델. 둘 다 OpenAI 호환 chat completions 라서 같은 코드로 부른다.
+// 오류 이름은 기존 그대로 groq_* 를 쓴다(agent.js 가 그 이름으로 분기).
+// DeepSeek 근거(2026-12-02 공식 문서 확인): 주소 https://api.deepseek.com/chat/completions, Bearer 인증, 응답 형식은 json_object 만 문서화(json_schema 없음, 프롬프트에 "json" 단어 필요),
+//   텍스트 모델 deepseek-flash(이미지 입력은 문서상 가능하나 요청 형식 미확인 → 라벨 사진 인식은 Groq 에서만 지원).
+const P = () => {
+  const c = config();
+  return activeProvider() === "deepseek"
+    ? { name: "deepseek", base: c.deepseekBase, key: c.deepseekKey, model: c.deepseekModel, vision: "" }
+    : { name: "groq", base: "https://api.groq.com/openai/v1", key: c.groqKey, model: c.groqModel, vision: c.groqVisionModel };
+};
+export const llmAvailable = () => !!P().key;
 export function resetClient() { /* 상태 없음 */ }
 
 async function http(method, path, body, timeoutMs = 45000) {
-  const key = config().groqKey;
+  const { base, key } = P();
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let res;
   try {
-    res = await fetch(BASE + path, { method, headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, signal: ctrl.signal });
+    res = await fetch(base + path, { method, headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, signal: ctrl.signal });
   } catch { throw new Error("groq_network"); } finally { clearTimeout(timer); }
   if (res.status === 401 || res.status === 403) throw new Error("groq_auth");
   if (res.status === 429) {
@@ -33,8 +42,14 @@ async function http(method, path, body, timeoutMs = 45000) {
 }
 
 // 일부 모델이 모르는 선택 파라미터(reasoning_effort)나 형식 때문에 400이 나면 한 단계씩 줄여서 다시 시도한다.
+// DeepSeek 는 max_tokens 를 쓰고 json_schema 를 지원하지 않는다 → 보내기 직전에 맞춰 준다.
+function adapt(p) {
+  if (P().name !== "deepseek") return p;
+  const { max_completion_tokens, ...rest } = p;
+  return max_completion_tokens != null ? { ...rest, max_tokens: max_completion_tokens } : rest;
+}
 async function chat(params, { fallbacks = [] } = {}) {
-  const attempts = [params, ...fallbacks.map((f) => f(params))];
+  const attempts = [params, ...fallbacks.map((f) => f(params))].map(adapt);
   let last;
   for (const p of attempts) {
     try {
@@ -47,7 +62,7 @@ async function chat(params, { fallbacks = [] } = {}) {
       }
       const ch = j.choices && j.choices[0];
       const out = ch && ch.message && ch.message.content;
-      if (!out) throw new Error("groq_empty");
+      if (!out || !String(out).trim()) throw new Error("groq_empty"); // DeepSeek 는 JSON 이 아니면 공백만 돌려줄 수 있다
       return String(out);
     } catch (e) {
       last = e;
@@ -57,8 +72,8 @@ async function chat(params, { fallbacks = [] } = {}) {
   throw last;
 }
 const dropReasoning = (p) => { const { reasoning_effort, ...rest } = p; return rest; };
-const toJsonObject = (schemaHint) => (p) => {
-  const rest = dropReasoning(p);
+const toJsonObject = (schemaHint, keepReasoning = false) => (p) => {
+  const rest = keepReasoning ? p : dropReasoning(p);
   return { ...rest, response_format: { type: "json_object" }, messages: rest.messages.map((m, i) => (i === 0 && m.role === "system" ? { ...m, content: m.content + "\n반드시 다음 JSON 형식만 출력: " + schemaHint } : m)) };
 };
 
@@ -67,10 +82,11 @@ export async function testKey() {
   try {
     const j = await http("GET", "/models", null, 10000);
     const ids = (j.data || []).map((m) => m.id);
-    const c = config();
-    const missing = [c.groqModel, c.groqVisionModel].filter((m) => !ids.includes(m));
-    if (missing.length) return { ok: true, model: c.groqModel, reason: "연결됨 · 이 계정에서 보이지 않는 모델: " + missing.join(", ") };
-    return { ok: true, model: c.groqModel + " / " + c.groqVisionModel };
+    const p = P();
+    const wanted = p.name === "deepseek" ? [p.model] : [p.model, p.vision];
+    const missing = wanted.filter((m) => !ids.includes(m));
+    if (missing.length) return { ok: true, model: p.model, reason: "연결됨 · 이 계정에서 보이지 않는 모델: " + missing.join(", ") + (p.name === "deepseek" ? " (DEEPSEEK_MODEL 로 바꿀 수 있어요)" : "") };
+    return { ok: true, model: wanted.join(" / ") };
   } catch (e) {
     if (e.message === "groq_auth") return { ok: false, reason: "키가 올바르지 않아요" };
     if (e.message === "groq_rate_limited") return { ok: false, reason: "사용 한도에 걸렸어요(잠시 후 다시)" };
@@ -101,14 +117,18 @@ const EXTRACT_HINT = '{"symptoms":[],"age":0,"ageDecade":0,"sex":"","lifeStage":
 
 export async function extract(text, stageHint) {
   const sys = "너는 영양제 상담 앱의 입력 해석기다. 사용자의 한국어 메시지에서 정보를 뽑아 스키마에 맞춰 JSON만 낸다. 말하지 않은 정보는 비우거나 0으로 둔다. 추측하지 말 것. 증상 id 목록: " + SYMPTOMS.map((s) => s.id + "=" + s.name).join(", ") + ". 현재 대화 단계: " + stageHint;
-  const out = await chat({
-    model: config().groqModel,
+  const base = {
+    model: P().model,
     temperature: 0,
     max_completion_tokens: 1000,
     reasoning_effort: "low",
     response_format: { type: "json_schema", json_schema: { name: "extract", strict: true, schema: EXTRACT_SCHEMA } },
     messages: [{ role: "system", content: sys }, { role: "user", content: scrubPII(text) }],
-  }, { fallbacks: [dropReasoning, toJsonObject(EXTRACT_HINT)] });
+  };
+  // DeepSeek 는 json_schema 가 없어서 처음부터 json_object + 형식 안내문으로 보낸다(400 재시도를 줄이려고).
+  const out = P().name === "deepseek"
+    ? await chat(toJsonObject(EXTRACT_HINT, true)(base), { fallbacks: [dropReasoning] })
+    : await chat(base, { fallbacks: [dropReasoning, toJsonObject(EXTRACT_HINT)] });
   const j = JSON.parse(out);
   if (!j || typeof j !== "object") throw new Error("groq_bad_json");
   return j;
@@ -118,7 +138,7 @@ export async function compose({ stage, profileText, facts, chunks, userText, ins
   const sys = COMPOSE_SYSTEM;
   const ctx = `[대화 단계] ${stage}\n[사용자 기준] ${profileText || "미확인"}\n[이번에 할 일] ${instruction}\n[확정 사실]\n${facts || "없음"}\n[근거]\n${(chunks || []).map((c, i) => `(${i + 1}) ${c.title}: ${c.text.replace(/\s+/g, " ").slice(0, 400)}`).join("\n") || "없음"}`;
   const out = await chat({
-    model: config().groqModel,
+    model: P().model,
     temperature: 0.3,
     max_completion_tokens: 600,
     reasoning_effort: "low",
@@ -142,9 +162,10 @@ function normalizeLabel(j) {
 }
 
 export async function readLabel(base64, mediaType) {
+  if (P().name === "deepseek") throw new Error("vision_unsupported"); // 라벨 사진 인식은 Groq 이미지 모델로만 구현돼 있다
   const sys = "너는 영양제 라벨 판독기다. 사진에 실제로 보이는 글자만 옮긴다. 안 보이거나 확실하지 않은 숫자는 0으로 두고 notes에 적는다. 추측 금지. 사람 이름·얼굴·주소·전화번호·처방 정보 같은 개인정보는 읽거나 옮기지 않는다(출력 필드는 제품 정보만). readable은 성분표를 읽을 수 있었으면 true. 반드시 JSON만 출력: " + LABEL_HINT;
   const out = await chat({
-    model: config().groqVisionModel,
+    model: P().vision,
     temperature: 0,
     max_completion_tokens: 1500,
     response_format: { type: "json_object" },

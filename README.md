@@ -19,6 +19,7 @@ npm test                 # 모의 모드 대화 흐름 테스트
 | `GROQ_API_KEY` (현재 기본) | 대화 이해(구조화 추출), 답변 문장 생성, **라벨 사진 인식** | 모의 모드: 키워드 규칙 + 고정 문구, 사진 인식 불가(예시 라벨·직접 입력만) |
 | `FOODSAFETY_API_KEY` | 사진에서 읽은 제품명으로 **국내 건강기능식품 신고 정보** 조회 (식품안전나라 Open API, 서비스 I0030) | 국내 DB 조회를 건너뜀 |
 
+- `DEEPSEEK_API_KEY` + `LLM_PROVIDER=deepseek`: Groq 한도가 다 됐을 때 대신 쓰는 선택지(모델 `DEEPSEEK_MODEL`, 기본 `deepseek-flash`). 대화 이해·답변 생성만 되고 **라벨 사진 인식은 안 됩니다**(켜져 있어도 자동으로 꺼짐). DeepSeek 서버는 중국에 있어 동의 화면에도 "DeepSeek, 중국"으로 표시되며, 건강정보를 해외로 보내는 점을 개인정보 안내에도 반영해야 합니다. 화면 메뉴 → "API 키"에서도 설정할 수 있어요.
 - `GROQ_API_KEY`: Groq Console에서 발급. 텍스트 모델 `GROQ_MODEL`(기본 `openai/gpt-oss-120b`), 이미지 모델 `GROQ_VISION_MODEL`(기본 `qwen/qwen3.8-27b`, **프리뷰라 갑자기 사라질 수 있음**). 무료·개발자 플랜은 분당·하루 토큰 한도가 낮아(문서에 상충하는 수치 있음) 한도에 걸리면 서버가 규칙·고정 문구로 자동 대체합니다. Groq 문서 기준 입력·출력은 기본적으로 보관하지 않지만 신뢰성·악용 조사용 임시 로그가 최대 30일 남을 수 있어, 계정의 Data Controls에서 Zero Data Retention을 켜는 것을 권합니다.
 - `FOODSAFETY_API_KEY`: 식품안전나라 회원가입 → Open API에서 I0030 이용 신청. 응답 필드(PRDLST_NM·BSSH_NM·PRIMARY_FNCLTY·NTK_MTHD·IFTKN_ATNT_MATR_CN)는 공개 샘플로 확인했지만, **제품명 검색 파라미터(`/PRDLST_NM=…`)는 키를 넣은 뒤 실제 응답으로 확인이 필요**합니다.
 - `.env`는 git과 앱 번들에 넣지 않습니다(`.gitignore`). 키는 서버에만 있고 브라우저로 내려가지 않습니다.

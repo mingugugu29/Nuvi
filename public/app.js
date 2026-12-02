@@ -60,7 +60,6 @@ async function api(method, path, payload, retried = false) {
 }
 async function start() {
   chat.textContent = ""; surfaces.clear(); basket.clear(); quickEl.textContent = ""; devlog.textContent = "";
-  $("#editProfileBtn").hidden = true;
   const r = await api("POST", "/api/session");
   try { const h = await api("GET", "/api/health"); const cam = document.querySelector("label.iconbtn"); if (cam) cam.hidden = !h.photo; } catch { /* 표시 실패는 무시 */ }
   sessionId = r.sessionId; setMode(r.mode); play(r.events);
@@ -82,15 +81,20 @@ function sendText(text) {
   chat.append(el("div", { class: "bubble user" }, t)); input.value = ""; quickEl.textContent = "";
   withTyping(() => api("POST", "/api/chat", { sessionId, text: t, dataModels: dataModels() }));
 }
+// 필수 동의 두 개를 모두 체크해야 "동의하고 시작하기"가 눌린다.
+function consentReady(s, c) { const cx = resolve(c.action.event.context || {}, s.model); return !!(cx.health && cx.ai); }
+function syncGate(s) { const b = s.el.querySelector("button[data-gate]"); const btn = Object.values(s.comps).find((x) => x.component === "Button" && x.action?.event?.name === "acceptConsent"); if (b && btn && s.active) b.disabled = !consentReady(s, btn); }
 function sendAction(sid, comp) {
   const s = surfaces.get(sid); if (!s || !s.active) return;
   const ev = comp.action.event;
+  if (s.submitting) return;
+  if (ev.name === "acceptConsent") { const cx = resolve(ev.context || {}, s.model); if (!(cx.health && cx.ai)) return; }
   const action = { version: "1.0", action: { name: ev.name, surfaceId: sid, sourceComponentId: comp.id, timestamp: new Date().toISOString(), userMessage: ev.userMessage, context: resolve(ev.context || {}, s.model) } };
   dev("앱 → 에이전트", "action", action);
   if (ev.userMessage) chat.append(el("div", { class: "bubble user" }, ev.userMessage));
-  lockSurface(sid);
+  if (ev.name === "submitProfile") { s.submitting = true; s.sendDataModel = false; } else lockSurface(sid);
   quickEl.textContent = "";
-  withTyping(() => api("POST", "/api/action", { sessionId, action, dataModels: dataModels() }));
+  withTyping(() => api("POST", "/api/action", { sessionId, action, dataModels: dataModels() })).finally(() => { s.submitting = false; if (s.active) render(sid); });
 }
 // 사진은 한 번에 최대 5장. 서버 한도·전송량 때문에 한 장씩 차례로 보내고, 서버가 확인 전 제품을 합쳐 준다.
 const MAX_PHOTOS = 5;
@@ -118,7 +122,7 @@ function play(events) {
   for (const e of events) {
     if (e.type === "text") chat.append(el("div", { class: "arow" }, el("img", { class: "av", src: "/assets/nuvi-avatar.png", alt: "", width: 32, height: 32 }), el("div", { class: "bubble agent" }, e.text)));
     else if (e.type === "quick") renderQuick(e.items);
-    else if (e.type === "lock") for (const id of surfaces.keys()) lockSurface(id);
+    else if (e.type === "lock") for (const id of surfaces.keys()) lockSurface(id, e.force);
     else if (e.type === "invalidateResults") { basket.clear(); for (const [id, s] of surfaces) if (/^(results|products|timing|pair)_/.test(id)) { s.el.remove(); surfaces.delete(id); } }
     else if (e.type === "server") dev("서버 내부", e.title, e.data);
     else if (e.type === "a2ui") applyMessage(e.message);
@@ -127,16 +131,15 @@ function play(events) {
   scroll();
 }
 function renderQuick(items) { quickEl.textContent = ""; for (const q of items) quickEl.append(el("button", { type: "button", onclick: () => sendText(q) }, q)); }
-function lockSurface(id) { const s = surfaces.get(id); if (!s || !s.active) return; s.active = false; s.el.classList.add("locked"); render(id); if (id.startsWith("profile_")) $("#editProfileBtn").hidden = false; }
+function lockSurface(id, force = false) { const s = surfaces.get(id); if (!s || !s.active) return; if (id.startsWith("profile_") && !force) { s.sendDataModel = false; return; } s.active = false; s.el.classList.add("locked"); render(id); }
 
 const CATALOG_ID = "urn:nutrimind:a2ui:catalog:v1";
-const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "ResultsOverview", "IntakeCautionCard", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "EvidenceCard", "Disclaimer"];
+const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "ResultsOverview", "IntakeCautionCard", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
 function applyMessage(m) {
   dev("에이전트 → 앱", Object.keys(m).find((k) => k !== "version"), m);
   if (m.version !== "1.0") return;
   if (m.createSurface) {
     const c = m.createSurface;
-    if (c.surfaceId.startsWith("profile_")) $("#editProfileBtn").hidden = true;
     if (c.catalogId !== CATALOG_ID) { dev("앱", "거부: 모르는 catalogId", { catalogId: c.catalogId }); return; } const box = el("section", { class: "surface", "aria-label": "에이전트 카드" });
     surfaces.set(c.surfaceId, { comps: {}, model: structuredClone(c.dataModel || {}), active: true, el: box, sendDataModel: !!c.sendDataModel });
     chat.append(box);
@@ -171,30 +174,54 @@ function nutrientIcon(name) {
 }
 const SLOT_ICONS = { "아침": "sunrise", "식사 후": "utensils", "식사 전": "utensils", "공복": "glass-water", "자기 전": "moon", "운동 후": "activity", "아무 때나": "clock" };
 const titled = (ic, text, cls) => el("b", { class: "icb " + (cls || "") }, icon(ic, 18), el("span", {}, text));
+
 const GRADE_TEXT = { A: "강함", B: "보통", C: "약함" };
 const GRADE_HELP = { A: "여러 임상시험·메타분석이 뒷받침해요", B: "근거가 중간이거나 연구 결과가 엇갈려요", C: "근거가 제한적이에요" };
+function productGauge(c) {
+  if (!c || !Number.isFinite(c.refAmount) || c.refAmount <= 0) return null;
+  const pct = Math.round(c.total / c.refAmount * 100);
+  const over = c.ulAmount != null && c.total > c.ulAmount;
+  const max = Math.max(c.refAmount, c.ulAmount || 0);
+  const gap = (n) => Math.round(n * 10) / 10 + c.unit;
+  const head = over ? "상한을 " + gap(c.total - c.ulAmount) + " 넘었어요"
+    : (pct >= 100 ? "기준량 이상" : "기준량 미만") + (c.ulAmount != null ? " · 상한까지 " + gap(c.ulAmount - c.total) + " 남음" : "");
+  return el("div", { class: "product-gauge" }, el("div", { class: "gauge-head" }, el("b", {}, head), el("span", {}, c.total + " / " + c.refAmount + " " + c.unit + " · " + pct + "%")),
+    el("div", { class: "gauge-wrap" },
+      el("progress", { class: over ? "gauge over" : "gauge", max: max, value: Math.min(c.total, max), "aria-label": c.name + "의 추정 섭취량" }),
+      el("span", { class: "gauge-tick", style: "left:" + (c.refAmount / max * 100) + "%", "aria-hidden": "true" })),
+    el("div", { class: "gauge-scale", "aria-hidden": "true" }, el("span", { style: "left:" + (c.refAmount / max * 100) + "%" }, "기준 " + c.refAmount + c.unit), c.ulAmount != null ? el("span", { class: "end" }, "상한 " + c.ulAmount + c.unit) : null),
+    el("div", { class: "t-caption" }, "담은 제품의 엑셀 추정 하루량과 입력한 보충제만 합산했어요. 식사량은 몰라 실제 충족·초과 여부를 확정할 수 없어요."));
+}
 
 // ---------- 렌더러 ----------
 function render(sid) {
   const s = surfaces.get(sid); const root = s.comps.root; if (!root) return;
   const off = !s.active;
   s.el.textContent = "";
-  let productSlides = false;
+  let productsRendered = false;
   for (const cid of root.children) {
     const c = s.comps[cid];
-    if (sid.startsWith("products_") && c?.component === "ProductCard") {
-      if (productSlides) continue;
-      productSlides = true;
-      const cards = root.children.map((id) => s.comps[id]).filter((item) => item?.component === "ProductCard");
-      const track = el("div", { class: "product-track" }, cards.map((item) => el("div", { class: "product-slide" }, comp(sid, s, item, off))));
-      const status = el("span", { class: "product-count", "aria-live": "polite" });
-      const prev = el("button", { type: "button", "aria-label": "이전 제품" }, "←");
-      const next = el("button", { type: "button", "aria-label": "다음 제품" }, "→");
-      const show = (index, smooth = true) => { s.slideIndex = Math.max(0, Math.min(index, cards.length - 1)); status.textContent = (s.slideIndex + 1) + " / " + cards.length; prev.disabled = s.slideIndex === 0; next.disabled = s.slideIndex === cards.length - 1; track.scrollTo({ left: track.children[s.slideIndex].offsetLeft - track.children[0].offsetLeft, behavior: smooth ? "smooth" : "instant" }); };
-      prev.addEventListener("click", () => show((s.slideIndex || 0) - 1)); next.addEventListener("click", () => show((s.slideIndex || 0) + 1));
-      track.addEventListener("scroll", () => { const index = Math.round(track.scrollLeft / (track.firstElementChild?.offsetWidth + 10 || 1)); if (index !== s.slideIndex) { s.slideIndex = index; status.textContent = (index + 1) + " / " + cards.length; prev.disabled = index <= 0; next.disabled = index >= cards.length - 1; } });
-      s.el.append(el("div", { class: "product-carousel", role: "region", "aria-label": "제품 후보, 좌우로 넘기기" }, track, el("div", { class: "product-nav" }, prev, status, next)));
-      requestAnimationFrame(() => show(s.slideIndex || 0, false));
+    if (sid.startsWith("consent_") && cid === "c_title") {
+      s.el.append(el("div", { class: "consent-notice" }, comp(sid, s, c, off), comp(sid, s, s.comps.c_body, off)));
+    } else if (sid.startsWith("consent_") && cid === "c_body") continue;
+    else if (sid.startsWith("products_") && c?.component === "ProductCard") {
+      if (productsRendered) continue;
+      productsRendered = true;
+      const groups = new Map();
+      for (const item of root.children.map((id) => s.comps[id]).filter((item) => item?.component === "ProductCard")) groups.set(item.nutrientId, [...(groups.get(item.nutrientId) || []), item]);
+      for (const cards of groups.values()) {
+        if (cards.length === 1) { s.el.append(comp(sid, s, cards[0], off)); continue; }
+        const [a, b] = cards;
+        const row = (label, x, y) => el("tr", { class: x === y ? "same" : "different" }, el("th", { scope: "row" }, label), el("td", {}, x), el("td", {}, y));
+        s.el.append(el("section", { class: "product-compare", "aria-label": cards[0].nutrientName + " 제품 비교" },
+          el("div", { class: "compare-intro" }, el("b", {}, cards[0].nutrientName + " · 두 제품 비교"), el("p", {}, cards[0].reason)),
+          el("div", { class: "compare-grid" }, ...cards.map((item, i) => comp(sid, s, { ...item, compact: true, choiceLabel: i ? "B" : "A" }, off))),
+          el("div", { class: "compare-summary" }, a.amount === b.amount ? "하루 추정량은 같아요. 포장 수량을 비교해 보세요." : "하루 추정량이 달라요. 기존 보충제와 합친 양을 확인해 주세요."),
+          el("table", { class: "compare-table" }, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "비교"), el("th", { scope: "col" }, "A"), el("th", { scope: "col" }, "B"))),
+            el("tbody", {}, row("하루 추정량", a.amount + " " + a.unit, b.amount + " " + b.unit), row("1회분", a.serving, b.serving), row("포장 수량", a.packageCount, b.packageCount))),
+          productGauge(cards.find((item) => basket.get(item.nutrientId) === item.productId)),
+          el("small", { class: "src" }, "엑셀에서 추정한 섭취량이에요. 식사량·실제 라벨은 반영되지 않았어요.")));
+      }
     } else if (c && KNOWN.includes(c.component)) s.el.append(comp(sid, s, c, off)); else if (c) comp(sid, s, c, off);
   }
 }
@@ -205,7 +232,7 @@ function comp(sid, s, c, off) {
     case "CheckBox": {
       const box = el("input", { type: "checkbox", disabled: off });
       box.checked = !!val(c.value);
-      box.addEventListener("change", () => { setPath(s.model, c.value["@path"], box.checked); });
+      box.addEventListener("change", () => { setPath(s.model, c.value["@path"], box.checked); syncGate(s); });
       return el("label", { class: "check" }, box, el("span", {}, c.label));
     }
     case "ChoicePicker": {
@@ -232,7 +259,10 @@ function comp(sid, s, c, off) {
     }
     case "Button": {
       const lab = s.comps[c.child];
-      return el("button", { type: "button", class: "btn " + (c.variant === "primary" ? "" : "default"), disabled: off, onclick: () => sendAction(sid, c) }, lab ? val(lab.text) : "");
+      const gated = c.action.event.name === "acceptConsent";
+      const btn = el("button", { type: "button", class: "btn " + (c.variant === "primary" ? "" : "default"), disabled: off || (gated && !consentReady(s, c)), onclick: () => sendAction(sid, c) }, lab ? val(lab.text) : "");
+      if (gated) btn.dataset.gate = "1";
+      return btn;
     }
     case "WarningBanner": return el("div", { class: "banner " + (c.severity || "info"), role: "alert" }, el("b", { class: "icb" }, icon(c.severity === "info" ? "info" : "triangle-alert", 18), el("span", {}, c.title)), el("p", {}, c.body));
     case "ResultsOverview": return el("section", { class: "card results-overview", "aria-label": "결과 요약" }, titled("sparkles", "살펴볼 영양소", "ctitle"),
@@ -248,18 +278,16 @@ function comp(sid, s, c, off) {
     case "NutrientCard": {
       const grade = el("details", { class: "grade-help" }, el("summary", { "aria-label": c.name + " 근거 등급 설명" }, "ⓘ"),
         el("div", { class: "grade-tip" }, el("b", {}, "근거 " + c.evidenceLevel + " · " + (GRADE_TEXT[c.evidenceLevel] || "확인 중")), el("span", {}, GRADE_HELP[c.evidenceLevel] || "근거 설명을 확인 중이에요.")));
-      const card = el("article", { class: "card" + (c.pick ? " pick" : "") }, c.pick ? el("span", { class: "pick-tag" }, "가장 먼저 추천") : null, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("h3", {}, c.name)), grade), el("div", { class: "why" }, c.reason));
+      const card = el("article", { class: "card" + (c.pick ? " pick" : "") }, c.pick ? el("span", { class: "pick-tag" }, "가장 먼저 추천") : null, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("div", { class: "ttlText" }, el("h3", {}, c.name), (c.mainFunction || (c.otherFunctions || []).length) ? el("p", { class: "func" }, [c.mainFunction, ...(c.otherFunctions || [])].filter(Boolean).join(" · ")) : null)), grade), el("div", { class: "why" }, c.reason));
       if (c.hasDose) {
         const dose = el("div", { class: "dose" }, el("div", { class: "lbl" }, c.bandLabel + " 기준 (2025 한국인 영양소 섭취기준)"),
           el("dl", {}, el("dt", {}, c.kind), el("dd", {}, el("b", {}, c.ref)), el("dt", {}, "상한섭취량"), el("dd", {}, c.upperLimit), el("dt", {}, "지금 섭취"), el("dd", {}, c.existing)));
         if (c.bandNote) dose.append(el("div", { class: "t-caption" }, c.bandNote));
         card.append(dose);
-      } else card.append(el("div", { class: "hold" }, "용량은 위 확인이 끝난 뒤 알려드려요."));
+      } else card.append(el("div", { class: "hold" }, c.noStandard ? "이 성분은 한국인 영양소 섭취기준에 없어요. 제품 표시의 섭취량을 따르세요." : "용량은 위 확인이 끝난 뒤 알려드려요."));
       card.append(el("div", { class: "src" }, "출처: " + (c.sourceIds || []).join(", ")));
       return card;
     }
-    case "EvidenceCard": return el("section", { class: "card evidence", "aria-label": "근거 자료" }, titled("book-open", "찾아본 근거 자료", "ctitle"),
-      ...c.items.map((x) => el("div", { class: "ev" }, el("b", {}, x.title), el("span", {}, x.text), el("small", {}, "출처: " + x.source))));
     case "TimingCard": return el("article", { class: "card" }, titled("clock", "언제 먹으면 좋을까요", "ctitle"),
       ...c.slots.map((x) => el("div", { class: "slot" }, el("div", { class: "tag icb" }, icon(SLOT_ICONS[x.slot] || "clock", 14), el("span", {}, x.slot)), el("div", {}, el("b", {}, x.items), el("span", {}, x.why)))),
       ...c.notes.map((n) => el("div", { class: "note" }, "· " + n.text)));
@@ -285,21 +313,16 @@ function comp(sid, s, c, off) {
       const selected = basket.get(c.nutrientId) === c.productId;
       const photo = image ? el("img", { class: "product-photo", src: image, alt: c.name + " 제품 사진", loading: "lazy" }) : el("div", { class: "product-photo missing" }, "제품 이미지 준비 중");
       photo.addEventListener("error", () => { photo.replaceWith(el("div", { class: "product-photo missing" }, "제품 이미지 준비 중")); });
-      const card = el("article", { class: "card" }, photo, el("h3", { class: "product-title" }, c.name), el("div", { class: "t-caption" }, "엑셀 1회분: " + c.serving),
-        el("div", { class: "product-why" }, el("b", {}, "추천한 이유"), el("span", {}, c.reason)),
-        el("div", { class: "product-why" }, el("b", {}, "다른 후보와 차이"), el("span", {}, c.difference)), el("div", { class: "hold" }, c.check),
-        el("div", { class: "src" }, "엑셀의 하루 섭취량은 사용법에서 추정한 값이에요. 실제 라벨·복용 약·건강 상태를 확인해 주세요."),
-        url ? el("a", { class: "btn product-link", href: url, target: "_blank", rel: "noopener noreferrer" }, "iHerb에서 확인하기") : null);
-      const toggle = el("button", { class: "btn default", type: "button", "aria-pressed": String(selected) }, selected ? "담기 취소" : basket.has(c.nutrientId) ? "이 제품으로 바꾸기" : "이 제품 담기");
+      const card = c.compact
+        ? el("article", { class: "card product-compact" + (selected ? " selected" : "") }, el("span", { class: "compare-label" }, "후보 " + c.choiceLabel), photo, el("div", { class: "product-brand" }, c.brand), el("h3", {}, c.packageCount), el("div", { class: "product-dose" }, "하루 " + c.amount + " " + c.unit))
+        : el("article", { class: "card" }, photo, el("h3", { class: "product-title" }, c.name), el("div", { class: "t-caption" }, "엑셀 1회분: " + c.serving),
+          el("div", { class: "product-why" }, el("b", {}, "추천한 이유"), el("span", {}, c.reason)), el("div", { class: "hold" }, c.check),
+          el("div", { class: "src" }, "엑셀의 하루 섭취량은 사용법에서 추정한 값이에요. 실제 라벨·복용 약·건강 상태를 확인해 주세요."));
+      const toggle = el("button", { class: "btn " + (selected ? "default" : ""), type: "button", "aria-label": c.name + (selected ? " 담기 취소" : " 담기"), "aria-pressed": String(selected) }, selected ? "담기 취소" : basket.has(c.nutrientId) ? "이 제품으로 바꾸기" : "이 제품 담기");
       toggle.addEventListener("click", () => { if (selected) basket.delete(c.nutrientId); else basket.set(c.nutrientId, c.productId); for (const [id] of surfaces) if (id.startsWith("products_")) render(id); });
       card.append(toggle);
-      if (selected && Number.isFinite(c.refAmount) && c.refAmount > 0) {
-        const pct = Math.round(c.total / c.refAmount * 100);
-        const over = c.ulAmount != null && c.total > c.ulAmount;
-        card.append(el("div", { class: "gauge-head" }, el("b", {}, over ? "상한 초과" : pct >= 100 ? "입력한 양은 기준량 이상" : "입력한 양은 기준량 미만"), el("span", {}, c.total + " / " + c.refAmount + " " + c.unit + " · " + pct + "%")));
-        card.append(el("progress", { class: over ? "gauge over" : "gauge", max: Math.max(c.refAmount, c.ulAmount || 0), value: Math.min(c.total, Math.max(c.refAmount, c.ulAmount || 0)), "aria-label": c.name + "의 추정 섭취량" }));
-        card.append(el("div", { class: "t-caption" }, "엑셀 추정 하루량과 입력한 보충제만 합산했어요. 식사량은 몰라 실제 충족·초과 여부를 확정할 수 없어요."));
-      }
+      if (url) card.append(el("a", { class: "btn product-link" + (c.compact ? " default" : ""), href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": c.name + " iHerb에서 확인하기" }, c.compact ? "제품 보기" : "iHerb에서 확인하기"));
+      if (selected && !c.compact) card.append(productGauge(c));
       return card;
     }
     case "RedFlagBanner": return el("div", { class: "flag", role: "alert" }, el("b", { class: "icb" }, icon("siren", 20), el("span", {}, c.title)), el("p", {}, c.body));
@@ -328,12 +351,15 @@ function dev(dir, title, obj) {
 // ---------- API 키 설정 ----------
 const dlg = $("#keys"), kMsg = $("#keysMsg");
 function showKeyStatus(st) {
-  const g = $("#sGroq"), f = $("#sFood");
+  const g = $("#sGroq"), f = $("#sFood"), d = $("#sDeep");
+  d.textContent = st.deepseek.set ? "· 저장됨 " + st.deepseek.masked : "· 없음"; d.className = "kstat" + (st.deepseek.set ? " on" : "");
+  $("#kProv").value = st.choice || "";
+  $("#sProv").textContent = "지금 쓰는 AI: " + ({ groq: "Groq", deepseek: "DeepSeek", mock: "없음(모의 모드)" }[st.provider] || "-");
   g.textContent = st.groq.set ? "· 저장됨 " + st.groq.masked : "· 없음"; g.className = "kstat" + (st.groq.set ? " on" : "");
   f.textContent = st.foodsafety.set ? "· 저장됨 " + st.foodsafety.masked : "· 없음"; f.className = "kstat" + (st.foodsafety.set ? " on" : "");
 }
 async function openKeys() {
-  kMsg.textContent = ""; $("#kGroq").value = ""; $("#kFood").value = "";
+  kMsg.textContent = ""; $("#kGroq").value = ""; $("#kDeep").value = ""; $("#kFood").value = "";
   try { const st = await api("GET", "/api/settings"); csrf = st.csrf || ""; showKeyStatus(st); dlg.showModal(); }
   catch (e) { alertInChat(e.message === "local_only" ? "API 키는 이 컴퓨터에서 http://localhost:8787 로 연 화면에서만 바꿀 수 있어요." : "설정을 불러오지 못했어요."); }
 }
@@ -342,18 +368,20 @@ async function saveKeys(payload, done) {
   kMsg.textContent = "저장하는 중…";
   try {
     const st = await api("POST", "/api/settings", payload);
-    showKeyStatus(st); $("#kGroq").value = ""; $("#kFood").value = "";
+    showKeyStatus(st); $("#kGroq").value = ""; $("#kDeep").value = ""; $("#kFood").value = "";
     kMsg.textContent = done; const h = await api("GET", "/api/health"); setMode(h.mode);
   } catch (e) { kMsg.textContent = e.message === "invalid_key_format" ? "키 형식이 올바르지 않아요(공백·한글 없이 붙여 넣어 주세요)." : "저장하지 못했어요: " + e.message; }
 }
 $("#keyBtn").addEventListener("click", openKeys);
 $("#keysClose").addEventListener("click", () => dlg.close());
 $("#keysSave").addEventListener("click", () => {
-  const g = $("#kGroq").value.trim(), f = $("#kFood").value.trim();
-  if (!g && !f) { kMsg.textContent = "넣을 키를 입력해 주세요."; return; }
-  saveKeys({ groqKey: g || null, foodsafetyKey: f || null }, "저장했어요. 바로 적용돼요. \"연결 확인\"으로 키가 맞는지 확인해 보세요.");
+  const g = $("#kGroq").value.trim(), d = $("#kDeep").value.trim(), f = $("#kFood").value.trim(), prov = $("#kProv").value;
+  // 새 DeepSeek 키만 넣었고 사용할 AI를 건드리지 않았다면 DeepSeek 로 바꾼다(Groq 한도가 다 돼서 갈아타는 경우가 대부분이라서)
+  const choice = d && !g && !prov ? "deepseek" : prov;
+  saveKeys({ groqKey: g || null, deepseekKey: d || null, foodsafetyKey: f || null, llmProvider: choice }, "저장했어요. 바로 적용돼요. \"연결 확인\"으로 키가 맞는지 확인해 보세요.");
 });
 $("#clearG").addEventListener("click", () => saveKeys({ clear: ["groqKey"] }, "Groq 키를 지웠어요. 다른 AI 키가 없으면 모의 모드로 바뀌어요."));
+$("#clearD").addEventListener("click", () => saveKeys({ clear: ["deepseekKey"] }, "DeepSeek 키를 지웠어요. 다른 AI 키가 없으면 모의 모드로 바뀌어요."));
 $("#clearF").addEventListener("click", () => saveKeys({ clear: ["foodsafetyKey"] }, "식품안전나라 키를 지웠어요."));
 $("#keysTest").addEventListener("click", async () => {
   kMsg.textContent = "확인하는 중…";
@@ -390,5 +418,4 @@ $("#devBtn").addEventListener("click", (e) => { const d = $("#dev"); d.hidden = 
 $("#menu nav").addEventListener("click", (e) => { if (e.target.closest("button")) $("#menu").open = false; });
 document.addEventListener("click", (e) => { if (!e.target.closest("#menu")) $("#menu").open = false; });
 $("#resetBtn").addEventListener("click", async () => { if (sessionId) await api("DELETE", "/api/session", { sessionId }).catch(() => {}); start(); });
-$("#editProfileBtn").addEventListener("click", () => withTyping(() => api("POST", "/api/action", { sessionId, action: { version: "1.0", action: { name: "editProfile", timestamp: new Date().toISOString(), context: {} } } })));
 start().catch((e) => chat.append(el("div", { class: "bubble agent" }, "서버에 연결하지 못했어요: " + e.message)));

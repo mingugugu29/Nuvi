@@ -44,7 +44,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST" && !SET.sameOriginWrite(req)) return send(res, 403, { error: "csrf" });
       if (req.method === "POST" && url.pathname === "/api/settings") {
         const b = await body(req, 10 * 1024);
-        try { const st = SET.save(b); resetClient(); console.log(new Date().toISOString(), "settings updated", "groq:", st.groq.set, "foodsafety:", st.foodsafety.set); return send(res, 200, { ...st, canEdit: true }); }
+        try { const st = SET.save(b); resetClient(); console.log(new Date().toISOString(), "settings updated", "groq:", st.groq.set, "deepseek:", st.deepseek.set, "provider:", st.provider, "foodsafety:", st.foodsafety.set); return send(res, 200, { ...st, canEdit: true }); }
         catch (e) { return send(res, 400, { error: e.message }); }
       }
       if (req.method === "POST" && url.pathname === "/api/settings/test") {
@@ -103,5 +103,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(cfg.port, () => {
   console.log(`Nuvi(영양제 추천) MVP: http://localhost:${cfg.port}`);
-  console.log(`모드: ${llmAvailable() ? "LLM " + provider() + " (" + modelName() + ")" : "모의 (GROQ_API_KEY 없음)"} · 지식 청크 ${n}개 · 국내 제품 DB 키 ${cfg.foodsafetyKey ? "있음" : "없음"}`);
+  console.log(`모드: ${llmAvailable() ? "LLM " + provider() + " (" + modelName() + ")" : "모의 (GROQ_API_KEY·DEEPSEEK_API_KEY 없음)"} · 지식 청크 ${n}개 · 국내 제품 DB 키 ${cfg.foodsafetyKey ? "있음" : "없음"}`);
 });

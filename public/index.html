@@ -27,7 +27,6 @@
       <summary aria-label="메뉴 열기">☰</summary>
       <nav aria-label="앱 메뉴">
         <span id="mode" class="mode"></span>
-        <button id="editProfileBtn" class="ghost" type="button" hidden>선택 수정</button>
         <button id="keyBtn" class="ghost" type="button">API 키</button>
         <button id="devBtn" class="ghost" type="button" aria-pressed="false">개발자 보기</button>
         <button id="resetBtn" class="ghost" type="button">대화 지우기</button>
@@ -61,6 +60,16 @@
       <span class="t-caption">대화 이해·답변 생성·라벨 사진 인식에 써요(현재 기본). 발급: Groq Console</span>
     </div>
     <div class="field">
+      <label for="kDeep">DeepSeek API 키 <span id="sDeep" class="kstat"></span></label>
+      <input id="kDeep" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+      <span class="t-caption">대화 이해·답변 생성에 써요(사진 인식은 지원하지 않아요). 서버가 중국에 있어 동의 화면에도 "DeepSeek, 중국"으로 표시돼요.</span>
+    </div>
+    <div class="field">
+      <label for="kProv">사용할 AI</label>
+      <select id="kProv"><option value="">자동 (Groq 키가 있으면 Groq, 없으면 DeepSeek)</option><option value="groq">Groq</option><option value="deepseek">DeepSeek</option></select>
+      <span id="sProv" class="t-caption"></span>
+    </div>
+    <div class="field">
       <label for="kFood">식품안전나라 Open API 키 <span id="sFood" class="kstat"></span></label>
       <input id="kFood" type="password" autocomplete="off" spellcheck="false" placeholder="인증키">
       <span class="t-caption">사진에서 읽은 제품을 국내 건강기능식품 신고 정보에서 찾아요. 발급: 식품안전나라 Open API → I0030 이용 신청</span>
@@ -72,7 +81,7 @@
       <button type="button" id="keysClose" class="btn default">닫기</button>
     </div>
     <details class="t-caption"><summary>저장된 키 지우기</summary>
-      <div class="keysbtns"><button type="button" id="clearG" class="btn default">Groq 키 지우기</button><button type="button" id="clearF" class="btn default">식품안전나라 키 지우기</button></div>
+      <div class="keysbtns"><button type="button" id="clearG" class="btn default">Groq 키 지우기</button><button type="button" id="clearD" class="btn default">DeepSeek 키 지우기</button><button type="button" id="clearF" class="btn default">식품안전나라 키 지우기</button></div>
     </details>
   </form>
 </dialog>

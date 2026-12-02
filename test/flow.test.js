@@ -22,6 +22,22 @@ async function consented() {
 
 console.log("KB 청크:", chunks);
 await t("RAG 검색: 와파린 오메가 → 상호작용 문서가 나온다", () => { const r = search("와파린 오메가-3 출혈", 5); assert.ok(r.some((x) => /상호작용/.test(x.source) || /와파린/.test(x.text))); });
+await t("비타민 C 시간표에 지용성 설명이 섞이지 않는다", async () => {
+  const s = await consented();
+  s.stage = "results"; s.sf = { ageBand: "19-29", sex: "F", lifeStage: "none", meds: ["none"] }; s.recs = ["supp_001", "supp_007"]; s.doseOK = true;
+  const card = surfacesOf(await A.handleChat(s, "언제 먹으면 돼요?")).find((c) => c.component === "TimingCard");
+  assert.ok(card);
+  assert.ok(card.slots.some((x) => /비타민 C/.test(x.items) && /수용성/.test(x.why) && !/흡수에 도움이/.test(x.why)));
+  assert.ok(card.slots.some((x) => /비타민 D3/.test(x.items) && /지방/.test(x.why)));
+});
+await t("섭취기준이 없는 성분(프로바이오틱스): 기준량 칸 없이 안내 문구 플래그만 (확인 중 문구·가짜 기준 없음)", async () => {
+  const s = await consented();
+  s.stage = "results"; s.sf = { ageBand: "19-29", sex: "F", lifeStage: "none", meds: ["none"] }; s.symptoms = ["digestive_issues"]; s.current = "none"; s.showAll = false;
+  const card = surfacesOf(await A.handleChat(s, "다른 후보도 볼래요")).find((c) => c.component === "NutrientCard" && c.supplementId === "supp_008");
+  assert.ok(card, "프로바이오틱스 카드가 나온다");
+  assert.equal(card.hasDose, false); assert.equal(card.noStandard, true);
+  assert.ok(!JSON.stringify(card).includes("원문 대조 전") && card.ref === undefined && card.upperLimit === undefined);
+});
 await t("iHerb RAG: 제품 검색은 근거 문서와 분리되고 제품 링크가 있다", () => {
   const catalog = search("비타민D3", 5, true);
   assert.ok(catalog.length && catalog.every((x) => x.source === "iherb_catalog.json"));
@@ -53,7 +69,9 @@ await t("기본 흐름: 카드에서 고른 뒤 말로 이어가도 다시 묻�
   // 처음 먹는 사람에게는 가장 중요한 1개만 보여주고, RAG 근거 카드를 함께 보여준다
   assert.equal(comps.filter((c) => c.component === "NutrientCard").length, 1, "추천은 1개만");
   assert.ok(comps.some((c) => c.component === "NutrientCard" && c.pick), "1개 추천 표시");
-  assert.ok(comps.some((c) => c.component === "EvidenceCard" && c.items.length && c.items.every((x) => x.text && x.source)), "RAG 근거 카드");
+  assert.ok(comps.some((c) => c.component === "NutrientCard" && c.mainFunction && c.otherFunctions?.length && !c.otherFunctions.includes(c.mainFunction)), "한 시각 카드에 대표·기타 기능을 중복 없이 표시");
+  assert.ok(comps.some((c) => c.component === "NutrientCard" && c.sourceIds.length > 1), "RAG 검색 출처를 추천 카드에 표시");
+  assert.ok(!comps.some((c) => c.component === "EvidenceCard"), "큰 근거 카드는 표시하지 않음");
   assert.ok(texts(e3).length && /다른 후보도 볼래요/.test(JSON.stringify(e3.filter((e) => e.type === "quick"))), "더 보기 버튼");
   const eAll = await A.handleChat(s, "다른 후보도 볼래요");
   comps = surfacesOf(eAll);
@@ -101,12 +119,10 @@ async function toResults() {
   assert.equal(s.stage, "results"); assert.equal(s.doseOK, true);
   return s;
 }
-await t("이전 선택 수정: 약 선택을 지우고 새 기준으로 추천·게이지 데이터를 다시 계산", async () => {
+await t("이전 카드에서 다시 선택: 약 선택을 지우고 새 기준으로 추천·게이지 데이터를 다시 계산", async () => {
   const s = await toResults();
+  assert.ok(s.profileSurface);
   s.sf.meds = ["bp"];
-  const edit = await A.handleAction(s, { name: "editProfile" });
-  assert.ok(edit.some((e) => e.type === "invalidateResults"));
-  assert.ok(lastSurfaceId(edit, "profile"));
   const ev = await A.handleAction(s, { name: "submitProfile", context: { profile: { age: ["50-64"], sex: ["M"], life: ["none"], meds: ["none"] } } });
   assert.deepEqual(s.sf.meds, ["none"]);
   assert.equal(s.sf.ageBand, "50-64");
@@ -115,13 +131,14 @@ await t("이전 선택 수정: 약 선택을 지우고 새 기준으로 추천·
   assert.ok(card && /50-64세 남성/.test(card.bandLabel));
   if (card.hasDose && card.refAmount) assert.equal(typeof card.existingAmount, "number");
 });
-await t("선택 오류 시 새 카드에서 다시 고를 수 있고 응급 중단은 수정으로 해제되지 않음", async () => {
+await t("선택 오류는 같은 카드에서 고치고 응급 중단은 이전 카드로 해제되지 않음", async () => {
   const s = await consented();
   await A.handleChat(s, "피곤해요");
   const retry = await A.handleAction(s, { name: "submitProfile", context: { profile: { age: ["30-49"], sex: ["F"], life: ["none"], meds: ["none", "bp"] } } });
-  assert.ok(lastSurfaceId(retry, "profile"));
-  await A.handleChat(s, "가슴이 아프고 숨이 막혀요");
-  const blocked = await A.handleAction(s, { name: "editProfile" });
+  assert.ok(!lastSurfaceId(retry, "profile"));
+  const danger = await A.handleChat(s, "가슴이 아프고 숨이 막혀요");
+  assert.ok(danger.some((e) => e.type === "lock" && e.force));
+  const blocked = await A.handleAction(s, { name: "submitProfile", context: { profile: { age: ["30-49"], sex: ["F"], life: ["none"], meds: ["none"] } } });
   assert.equal(s.stage, "stopped");
   assert.ok(!lastSurfaceId(blocked, "profile"));
 });
@@ -132,12 +149,12 @@ await t("제품 화면: 엑셀 단일 성분 제품만 상한 검사 후 iHerb �
   assert.ok(cards.length);
   assert.ok(cards.every((c) => /^https:\/\/kr\.iherb\.com\/pr\//.test(c.url)));
   assert.ok(cards.every((c) => /엑셀 추정 하루량/.test(c.check)));
-  assert.ok(cards.every((c) => c.productId && c.nutrientId && c.reason && c.difference && c.amount > 0), "담을 제품 ID와 추천·비교 근거");
+  assert.ok(cards.every((c) => c.productId && c.nutrientId && c.nutrientName && c.reason && c.packageCount && c.amount > 0), "담을 제품 ID와 비교 값");
   assert.ok(cards.every((c) => /^https:\/\/cloudinary\.images-iherb\.com\/image\//.test(c.image)), "제품 카드 이미지");
   const d3 = cards.filter((c) => /비타민D3/.test(c.name));
   if (d3.length === 2) {
     assert.equal(d3[0].amount, d3[1].amount, "비타민 D3 두 제품의 하루량은 같음");
-    assert.match(d3[0].difference, /90정.*360정/);
+    assert.deepEqual(d3.map((c) => c.packageCount), ["90정", "360정"]);
   }
   assert.ok(!cards.some((c) => /\/70316$/.test(c.url)), "상한 초과 고함량 D 제품 제외");
   assert.ok(!cards.some((c) => /\/16567$/.test(c.url)), "하루 추정량 400mg 마그네슘 제외");
