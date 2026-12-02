@@ -58,9 +58,9 @@ server/products.js 국내 제품 조회(I0030) + 예시 제품·예시 라벨
   - HTTPS 프록시 뒤에서도 출처 검사가 동작합니다(`TRUST_PROXY=1`).
   - API 키 설정 화면(`/api/settings`)은 이 컴퓨터(localhost)에서만 열립니다. 배포 서버에서는 키를 **호스팅 환경변수로만** 넣습니다.
 - **인스턴스는 1개**: 대화(세션)가 서버 메모리에 있습니다. 서버를 재시작하면 대화가 사라집니다.
-- **Render 예시**: `render.yaml` (미검증). 환경변수 `ACCESS_CODE`, `ANTHROPIC_API_KEY`, `FOODSAFETY_API_KEY`는 대시보드에서 직접 입력합니다.
+- **Render 예시**: `render.yaml` (실제 배포 미검증). GitHub 저장소를 연결하고 Blueprint를 생성한 뒤, 대시보드에서 `ACCESS_CODE`와 `GROQ_API_KEY`를 직접 입력합니다. 국내 제품 조회가 필요할 때만 `FOODSAFETY_API_KEY`를 입력하세요. 접근 코드를 설정하기 전에는 배포 URL을 공유하지 마세요. 배포 후 접근 코드 차단, 사용량 한도, 외부 `/api/settings` 차단, 대화 흐름과 모바일 화면을 확인해야 합니다.
 - **중지·키 교체**: 호스팅 대시보드에서 서비스를 중지하거나 환경변수를 바꾸고 다시 배포합니다. 키가 노출된 것 같으면 Groq(또는 Anthropic) Console에서 즉시 키를 폐기하세요.
-- **테스트**: `npm test` — 대화 흐름 26건(모의 모드) + 사진 보류 6건 + Groq 연동 11건(가짜 서버) + 배포 보호 장치 13건.
+- **테스트**: `npm test` — 대화 흐름 26건(모의 모드) + 사진 보류 6건 + Groq 연동 11건(가짜 서버) + 배포 보호 장치 14건.
 - **공개 저장소 점검**: 이 저장소는 공개입니다. 푸시할 때마다 `scripts/publish-check.js`가 자동으로 돌아 API 키·비밀·이메일·전화번호·PC 경로, 그리고 개인 식별 문구를 찾고 있으면 푸시를 막습니다(`.git/hooks/pre-push`). 개인 식별 문구 목록은 커밋하지 않는 `.publish-denylist`에 있습니다. 수동 실행: `npm run check-publish`. 훅은 로컬 설정이라 새로 clone하면 `.git/hooks/pre-push`를 다시 만들어야 합니다.
 
 ## 현재 보류 중인 기능 · 아이콘

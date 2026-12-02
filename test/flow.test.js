@@ -27,6 +27,7 @@ await t("A2UI 형식: createSurface/updateComponents에 version 1.0, root Column
   const r = A.newSession(); const msgs = r.events.filter((e) => e.type === "a2ui").map((e) => e.message);
   assert.equal(msgs[0].version, "1.0"); assert.ok(msgs[0].createSurface.catalogId);
   const comps = msgs[1].updateComponents.components; assert.equal(comps[0].id, "root"); assert.equal(comps[0].component, "Column");
+  assert.ok(comps.some((c) => c.component === "Text" && /전문가 검수 전 초안/.test(c.text)));
   const b = comps.find((c) => c.component === "Button"); assert.ok(b.child && b.action.event.name);
 });
 await t("동의 전: 일반 대화는 막고, 응급 증상은 바로 안내", async () => {
