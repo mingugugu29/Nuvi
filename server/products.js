@@ -6,6 +6,13 @@ import { driFor, mapIngredient } from "./rules.js";
 
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "iherb_catalog.json"), "utf8")).products;
 const names = { vitamin_d: /^비타민\s*d$/i, magnesium: /^마그네슘$/i, iron: /^철(?:분)?$/i, vitamin_c: /^비타민\s*c$/i, zinc: /^아연$/i };
+const images = {
+  "77548": "cgn/cgn01179/r/191.jpg", "77549": "cgn/cgn01180/r/202.jpg",
+  "157227": "qnl/qnl59354/r/8.jpg", "162643": "qnl/qnl00194/r/8.jpg",
+  "10481": "now/now01443/r/53.jpg", "89592": "cgn/cgn01347/r/265.jpg",
+  "61864": "cgn/cgn00931/r/383.jpg", "61865": "cgn/cgn00932/r/298.jpg",
+  "109006": "swv/swv11113/r/80.jpg",
+};
 export function matchCatalog(nutrient, sf, existing) {
   const d = driFor(nutrient, sf);
   if (!d || d.ul == null || !names[nutrient] || (existing[nutrient] || 0) >= d.ref) return [];
@@ -18,7 +25,7 @@ export function matchCatalog(nutrient, sf, existing) {
     const amount = Math.max(per, daily);
     const mapped = mapIngredient(i.name, amount, i.unit);
     if (!mapped || mapped.id !== nutrient || mapped.amount == null || (existing[nutrient] || 0) + mapped.amount > d.ul) return [];
-    return [{ id: p.id, name: p.name, url: p.url, serving: p.serving, amount: mapped.amount, unit: d.unit, total: (existing[nutrient] || 0) + mapped.amount, ul: d.ul }];
+    return [{ id: p.id, name: p.name, url: p.url, image: images[p.id] ? "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/" + images[p.id] : null, serving: p.serving, amount: mapped.amount, unit: d.unit, total: (existing[nutrient] || 0) + mapped.amount, ul: d.ul }];
   }).sort((a, b) => a.amount - b.amount || Number(a.id) - Number(b.id)).slice(0, 2);
 }
 

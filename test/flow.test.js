@@ -101,6 +101,30 @@ async function toResults() {
   assert.equal(s.stage, "results"); assert.equal(s.doseOK, true);
   return s;
 }
+await t("이전 선택 수정: 약 선택을 지우고 새 기준으로 추천·게이지 데이터를 다시 계산", async () => {
+  const s = await toResults();
+  s.sf.meds = ["bp"];
+  const edit = await A.handleAction(s, { name: "editProfile" });
+  assert.ok(edit.some((e) => e.type === "invalidateResults"));
+  assert.ok(lastSurfaceId(edit, "profile"));
+  const ev = await A.handleAction(s, { name: "submitProfile", context: { profile: { age: ["50-64"], sex: ["M"], life: ["none"], meds: ["none"] } } });
+  assert.deepEqual(s.sf.meds, ["none"]);
+  assert.equal(s.sf.ageBand, "50-64");
+  assert.equal(s.stage, "results");
+  const card = surfacesOf(ev).find((c) => c.component === "NutrientCard");
+  assert.ok(card && /50-64세 남성/.test(card.bandLabel));
+  if (card.hasDose && card.refAmount) assert.equal(typeof card.existingAmount, "number");
+});
+await t("선택 오류 시 새 카드에서 다시 고를 수 있고 응급 중단은 수정으로 해제되지 않음", async () => {
+  const s = await consented();
+  await A.handleChat(s, "피곤해요");
+  const retry = await A.handleAction(s, { name: "submitProfile", context: { profile: { age: ["30-49"], sex: ["F"], life: ["none"], meds: ["none", "bp"] } } });
+  assert.ok(lastSurfaceId(retry, "profile"));
+  await A.handleChat(s, "가슴이 아프고 숨이 막혀요");
+  const blocked = await A.handleAction(s, { name: "editProfile" });
+  assert.equal(s.stage, "stopped");
+  assert.ok(!lastSurfaceId(blocked, "profile"));
+});
 await t("제품 화면: 엑셀 단일 성분 제품만 상한 검사 후 iHerb 링크로 표시한다", async () => {
   const s = await toResults();
   const ev = await A.handleAction(s, { name: "showProducts", context: {} });
@@ -108,6 +132,13 @@ await t("제품 화면: 엑셀 단일 성분 제품만 상한 검사 후 iHerb �
   assert.ok(cards.length);
   assert.ok(cards.every((c) => /^https:\/\/kr\.iherb\.com\/pr\//.test(c.url)));
   assert.ok(cards.every((c) => /엑셀 추정 하루량/.test(c.check)));
+  assert.ok(cards.every((c) => c.productId && c.nutrientId && c.reason && c.difference && c.amount > 0), "담을 제품 ID와 추천·비교 근거");
+  assert.ok(cards.every((c) => /^https:\/\/cloudinary\.images-iherb\.com\/image\//.test(c.image)), "제품 카드 이미지");
+  const d3 = cards.filter((c) => /비타민D3/.test(c.name));
+  if (d3.length === 2) {
+    assert.equal(d3[0].amount, d3[1].amount, "비타민 D3 두 제품의 하루량은 같음");
+    assert.match(d3[0].difference, /90정.*360정/);
+  }
   assert.ok(!cards.some((c) => /\/70316$/.test(c.url)), "상한 초과 고함량 D 제품 제외");
   assert.ok(!cards.some((c) => /\/16567$/.test(c.url)), "하루 추정량 400mg 마그네슘 제외");
 });
@@ -209,10 +240,10 @@ await t("자연어 질문: 프로필 전에도 영양소 자료로 답하고 대
   assert.equal(s.stage, "symptom");
   assert.equal(llmCalls, 1);
 });
-await t("근거 없는 일반 질문은 대상을 되묻고 끝내지 않는다", async () => {
+await t("근거 없는 일반 질문은 되묻지 않고 모른다고 말한다", async () => {
   fakeLLM({ intent: "other" });
   const s = await consented();
-  assert.match(texts(await A.handleChat(s, "오늘 점심 뭐 먹지?")), /어떤 영양제나 증상/);
+  assert.match(texts(await A.handleChat(s, "오늘 점심 뭐 먹지?")), /잘 모르겠어요/);
   assert.equal(s.stage, "symptom");
 });
 await t("대상이 없는 병용 질문은 두 가지 이름을 되묻는다", async () => {

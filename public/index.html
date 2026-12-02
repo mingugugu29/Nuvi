@@ -23,10 +23,16 @@
       <strong>Nuvi</strong>
       <span id="subtitle">영양제 뉴비들을 위한 추천</span>
     </div>
-    <span id="mode" class="mode"></span>
-    <button id="keyBtn" class="ghost" type="button">API 키</button>
-    <button id="devBtn" class="ghost" type="button" aria-pressed="false">개발자 보기</button>
-    <button id="resetBtn" class="ghost" type="button">대화 지우기</button>
+    <details id="menu" class="menu">
+      <summary aria-label="메뉴 열기">☰</summary>
+      <nav aria-label="앱 메뉴">
+        <span id="mode" class="mode"></span>
+        <button id="editProfileBtn" class="ghost" type="button" hidden>선택 수정</button>
+        <button id="keyBtn" class="ghost" type="button">API 키</button>
+        <button id="devBtn" class="ghost" type="button" aria-pressed="false">개발자 보기</button>
+        <button id="resetBtn" class="ghost" type="button">대화 지우기</button>
+      </nav>
+    </details>
   </header>
   <main id="chat" class="chat" aria-live="polite"></main>
   <footer class="composer">
