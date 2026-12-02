@@ -5,13 +5,13 @@ import { search } from "./kb.js";
 import * as L from "./llm.js";
 import { config } from "./env.js";
 import { surface, txt, btn, pick } from "./a2ui.js";
-import { searchDomestic, SAMPLE_PRODUCTS, SAMPLE_LABELS } from "./products.js";
+import { searchDomestic, matchCatalog, SAMPLE_LABELS } from "./products.js";
 
 const sessions = new Map();
 const photoOn = () => config().photoEnabled; // 라벨 사진 기능은 보류 중(PHOTO_ENABLED=1이면 켜짐)
 const PHOTO_HOLD = "라벨 사진 인식은 아직 준비 중이에요. 대신 먹고 있는 성분을 아래 카드에서 직접 골라 적어 주세요.";
 const CONSULT = ["pregnant", "lactating", "planning"];
-const TIMING = { morning: ["아침", "아침 식사와 함께 먹기 편해요"], after_meal: ["식사 후", "지방이 있는 식사 뒤에 흡수가 잘 돼요"], with_meal: ["식사 후", "식사와 함께 먹으면 위가 편해요"], bedtime: ["자기 전", "자기 30분~1시간 전이 편하다는 사람이 많아요"], empty_stomach: ["공복", "공복에 흡수가 잘 되지만 속이 불편하면 식후로"], before_meal: ["식사 전", "식사 전에 먹는 제품이 많아요(제품 표시 확인)"], anytime: ["아무 때나", "매일 같은 시간이면 돼요"], after_workout: ["운동 후", "운동 뒤에 먹는 경우가 많아요"] };
+const TIMING = { morning: ["아침", "아침 식사와 함께 먹기 편해요"], after_meal: ["식사 후", "지방이 있는 식사 뒤에 흡수가 잘 돼요"], with_meal: ["식사 후", "식사와 함께 먹으면 위가 편해요"], bedtime: ["자기 전", "제품 표시의 복용 시간을 확인해 주세요"], empty_stomach: ["공복", "공복에 흡수가 잘 되지만 속이 불편하면 식후로"], before_meal: ["식사 전", "식사 전에 먹는 제품이 많아요(제품 표시 확인)"], anytime: ["시간 선택 가능", "정해진 복용 시간은 확인되지 않았어요. 제품 표시를 따라 주세요"], after_workout: ["운동 후", "운동 뒤에 먹는 경우가 많아요"] };
 
 // ---------- 세션 ----------
 export function newSession() {
@@ -115,6 +115,11 @@ export async function handleChat(s, raw, clientModels = {}) {
   }
   if (s.sf.ageBand === "minor") { s.stage = "stopped"; s.recs = []; s.doseOK = false; return ev.concat([text("만 19세 미만은 이 앱에서 영양제를 추천하지 않아요. 보호자와 함께 소아청소년과나 약사와 상담해 주세요.")]); }
 
+  const asks = /[?？]|뭐|무엇|어떻게|왜|알려|설명|궁금|효능|효과|부작용|주의|좋아|괜찮|차이|먹는 법|복용법|섭취법/.test(t);
+  const hasNewProfile = c.symptoms?.length || c.age || c.ageBand || c.sex || c.lifeStage || c.meds?.length || c.current;
+  if (asks && c.intent === "pair" && !(c.pairItems || []).length) return ev.concat([text("어떤 영양제나 약을 함께 먹는지 알려 주실래요? 두 가지 이름을 말해 주시면 확인해 볼게요.")]);
+  if (asks && !hasNewProfile && c.intent !== "pair" && c.intent !== "yes" && c.intent !== "thanks" && (!["results", "done"].includes(s.stage) || (c.pairItems || []).length)) return ev.concat(await generalAnswer(s, c, t));
+
   if (["results", "done"].includes(s.stage)) {
     if (JSON.stringify(s.sf) !== before) { const r = await recommend(s, t); return ev.concat([text("새로 알려 주신 정보로 다시 확인했어요. 이전 결과와 제품은 쓰지 말아 주세요.")], r); }
     if (["timing", "dose", "side", "why", "thanks"].includes(c.intent)) return ev.concat(await answer(s, c.intent, t));
@@ -124,6 +129,17 @@ export async function handleChat(s, raw, clientModels = {}) {
     return ev.concat([await say(s, { instruction: "사용자의 말에 짧게 답하고, 먹는 시간·용량·주의할 점·같이 먹어도 되는지·제품을 물어볼 수 있다고 알려라.", facts: factsOf(s), fallback: "궁금한 게 있으면 편하게 물어보세요. 먹는 시간, 용량, 주의할 점, 같이 먹어도 되는지, 제품 모두 알려 드릴 수 있어요.", userText: t, query: t })], [quick(["언제 먹으면 돼요?", "같이 먹어도 돼요?", "제품도 보여주세요"])]);
   }
   return ev.concat(await next(s, t));
+}
+
+async function generalAnswer(s, c, userText) {
+  const named = (c.pairItems || []).map((id) => R.SEED.supplements.find((sp) => (sp.nutrients || []).includes(id))).filter(Boolean);
+  const query = named.map((sp) => sp.name).join(" ") + " " + userText;
+  const found = search(query, 5);
+  if (!found.length) return [text("어떤 영양제나 증상에 대해 궁금하신가요? 한 가지만 더 알려 주시면 관련 자료를 찾아 설명해 드릴게요.")];
+  const sp = named[0];
+  const details = sp && (c.intent === "side" ? sp.warnings?.ko : sp.benefits?.ko);
+  const fallback = details?.length ? sp.name + "에 대해 자료에 적힌 내용은 " + details.slice(0, 2).join(", ") + "예요. 어떤 점이 더 궁금하세요?" : "관련 자료는 있지만 질문의 대상이 분명하지 않아요. 어떤 영양제나 상황인지 조금 더 알려 주실래요?";
+  return [await say(s, { instruction: "질문에 직접 답하라. [근거]에서 확인되는 내용만 설명하고, 개인별 복용량·적합성은 판단하지 마라. 답에 필요한 정보가 부족하면 확인되는 부분을 말한 뒤 한 가지만 되물어라.", facts: factsOf(s), fallback, userText, query })];
 }
 
 function mergeCodes(local, x) {
@@ -265,7 +281,6 @@ export async function handleAction(s, action, clientModels = {}) {
   }
   if (name === "rejectLabel") { s.pendingLabel = null; return ev.concat([text("알겠어요. 성분과 양을 직접 적어 주세요.")], manualAsk(s, true)); }
   if (name === "showProducts") return ev.concat(await products(s, ""));
-  if (name === "openProduct") return ev.concat([log("FR-28 제휴 링크는 서버 카탈로그에서만 발급", { productId: ctx.productId }), text("실제 서비스에서는 여기서 iHerb 제품 페이지가 열리고, 결제는 iHerb에서 해요. (MVP라 실제 링크는 아직 없어요)")]);
   return ev;
 }
 function addExisting(s, id, amt, from) {
@@ -360,6 +375,15 @@ async function recommend(s, userText) {
   const LABEL = { anticoagulant: "항응고제", thyroid: "갑상선약", bp: "혈압약", diabetes: "당뇨약", unknown: "모름", other: "말씀하신 약", antibiotic: "항생제", statin: "스타틴", ssri: "항우울제" };
   if (s.unmatched.length) items.push({ id: "w_unmatched", component: "WarningBanner", severity: "high", title: "확인하지 못한 약: " + s.unmatched.map((m) => LABEL[m] || m).join(", "), body: "약 이름을 알 수 없으면 상호작용을 확인할 수 없어서 용량·시간표·제품은 보여드리지 않아요. 약 봉투의 이름을 알려 주시거나 약사와 확인하세요." });
   if (s.existingUnknown.length) items.push({ id: "w_unknown", component: "WarningBanner", severity: "info", title: "하루 양을 모르는 성분이 있어요", body: "양을 모르면 합쳐서 상한을 넘는지 확인할 수 없어서 용량·시간표·제품은 보류했어요." });
+  if (recs.length) items.push({ id: "overview", component: "ResultsOverview", nutrients: recs.map((id) => {
+    const sp = R.supp(id);
+    return { name: sp.name, benefits: ((sp.benefits && sp.benefits.ko) || []).slice(0, 2) };
+  }) });
+  const cautions = recs.flatMap((id) => {
+    const sp = R.supp(id);
+    return ((sp.warnings && sp.warnings.ko) || []).filter((warning) => !/소아/.test(warning)).map((warning) => ({ name: sp.name, text: warning }));
+  });
+  if (cautions.length) items.push({ id: "cautions", component: "IntakeCautionCard", cautions });
   for (const id of recs) {
     const sp = R.supp(id); const n = (sp.nutrients || [])[0]; const d = n && R.driFor(n, sf);
     const card = { id: "n_" + id, component: "NutrientCard", supplementId: id, name: sp.name, evidenceLevel: sp.evidenceLevel, reason: ((sp.benefits && sp.benefits.ko) || []).slice(0, 3).join(", "), bandLabel: R.bandLabel(sf), sourceIds: d ? ["2025 한국인 영양소 섭취기준"] : ["근거 문서 02 (기준 대조 전)"], hasDose: doseOK };
@@ -381,7 +405,7 @@ async function recommend(s, userText) {
   items.push({ id: "disclaimer", component: "Disclaimer", text: "의학적 조언이 아니며 진단·처방을 대신하지 않아요. 기준량·상한은 2025 한국인 영양소 섭취기준(성인)이에요." });
   const query = s.symptoms.map((x) => (R.SYMPTOMS.find((y) => y.id === x) || {}).name).join(" ") + " " + recs.map((id) => R.supp(id).name).join(" ");
   const ev = [lock(), log("안전 규칙 엔진 결과", { candidates: cands, blocked, atUL, doseGate: doseOK ? "통과" : "보류", unmatched: s.unmatched, rules: rules.map((r) => r.id) })];
-  ev.push(await say(s, { instruction: recs.length ? "결과 카드를 소개하는 한두 문장. 왜 이 영양소들인지 근거로 짧게 설명하고, 경고가 있으면 가장 중요한 것 하나를 먼저 말해라. 용량 숫자는 말하지 마라(카드에 있음)." : "추천할 영양소가 없는 이유를 [확정 사실]로 짧게 설명하고 상담을 권해라.", facts: factsOf(s), fallback: recs.length ? R.bandLabel(sf) + " 기준으로 살펴볼 만한 영양소예요. 경고는 안전 규칙이 넣은 거예요." : "지금 정보로는 추천할 영양소가 없어요. 아래 안내를 먼저 확인해 주세요.", userText, query }));
+  ev.push(recs.length ? text("결과를 카드로 정리했어요. 섭취 전 확인할 내용도 함께 살펴봐 주세요.") : await say(s, { instruction: "추천할 영양소가 없는 이유를 [확정 사실]로 짧게 설명하고 상담을 권해라.", facts: factsOf(s), fallback: "지금 정보로는 추천할 영양소가 없어요. 아래 안내를 먼저 확인해 주세요.", userText, query }));
   ev.push(...cards(surface(nid(s, "results"), items)));
   if (doseOK && recs.length) ev.push(text("이 성분이 들어간 제품도 보여드릴까요? 같이 먹어도 되는지, 먹는 시간도 물어보셔도 돼요."), quick(["제품도 보여주세요", "언제 먹으면 돼요?", "부작용은 없어요?"]));
   else if (s.unmatched.length) ev.push(quick(["약 봉투 보고 다시 알려줄게요", "약사한테 물어볼게요"]));
@@ -393,7 +417,7 @@ function timingCard(s, rules) {
   if (s.existingNames.length) (slots["아침"] = slots["아침"] || { slot: "아침", items: [], why: TIMING.morning[1] }).items.push(...s.existingNames.filter((n) => !/양 모름/.test(n)));
   const notes = rules.filter((r) => /separate/.test(r.action)).map((r) => ({ text: r.text }));
   if (s.held.length) notes.push({ text: s.held.join(", ") + "은(는) 주의 성분이 있어 상담 전까지 시간표에 넣지 않았어요" });
-  notes.push({ text: "매일 같은 시간에 먹는 게 가장 중요해요." });
+  notes.push({ text: "제품 표시의 복용법과 복용 중인 약의 간격을 먼저 확인해 주세요." });
   return { id: "timing", component: "TimingCard", slots: Object.values(slots).map((x) => ({ slot: x.slot, items: x.items.join(" · "), why: x.why })), notes };
 }
 function pairCard(s, recs, extra = []) {
@@ -441,21 +465,22 @@ async function answer(s, intent, userText) {
 async function products(s, userText) {
   if (!["results", "done"].includes(s.stage) || CONSULT.includes(s.sf.lifeStage) || s.sf.ageBand === "minor") return [text("지금은 제품을 보여드릴 수 없어요.")];
   if (!s.doseOK) return [text("아직 안전 확인이 끝나지 않아서 제품은 보여드리기 어려워요. 위 안내를 먼저 확인해 주세요.")];
+  if ((s.sf.meds || []).some((m) => m !== "none")) return [text("복용 중인 약이 있어 실제 제품 자동 연결은 보류했어요. 제품 성분표를 약사와 함께 확인해 주세요.")];
   if (!s.recs.length) return [text("지금은 추천할 영양소가 없어서 보여드릴 제품도 없어요.")];
-  const items = [txt("p_title", "조건에 맞는 제품 (예시)", "h4"), txt("p_rule", "지금 먹는 양 + 1회분이 " + R.bandLabel(s.sf) + " 상한 이내인 것만 골랐어요. 수수료는 순서에 쓰지 않아요.", "caption")];
+  const items = [txt("p_title", "iHerb 제품 후보", "h4"), txt("p_rule", "엑셀의 단일 성분 제품 중 하루 추정량과 지금 입력한 보충제 양의 합이 상한 이내인 제품만 표시해요. 식사량·질환·실제 라벨은 반영되지 않아 구매 전 확인이 필요해요.", "caption")];
   const checks = [];
   for (const id of s.recs) {
-    const n = (R.supp(id).nutrients || [])[0]; const d = n && R.driFor(n, s.sf); const p = n && SAMPLE_PRODUCTS[n];
-    if (!p || !d) { items.push(txt("np_" + id, R.supp(id).name + ": 기준 확인 전이라 제품 연결을 보류했어요.", "caption")); continue; }
-    const ex = s.existing[n] || 0; const total = ex + p.per; const ok = d.ul == null || total <= d.ul;
-    checks.push({ nutrient: n, existing: ex, perServing: p.per, total, ul: d.ul, pass: ok });
-    if (!ok) { items.push(txt("nx_" + id, d.name + ": 지금 먹는 양과 합치면 상한을 넘어서 보여드리지 않아요.", "caption")); continue; }
-    if (ex >= d.ref) { items.push(txt("ne_" + id, d.name + ": 지금 먹는 것으로 이미 기준량 이상이라 생략했어요.", "caption")); continue; }
-    items.push({ id: "p_" + id, component: "ProductCard", productId: "sample_" + n, name: p.name, check: "예시 판정 · 지금 " + ex + " + 1회분 " + p.per + " = " + total + " " + d.unit + (d.ul != null ? " (상한 " + d.ul + " 이내)" : " (한국 상한 미설정)") + " — 실제 제품은 라벨 검수 후 판정", action: { event: { name: "openProduct", context: { productId: "sample_" + n }, userMessage: p.name + " 볼래요" } } });
+    const n = (R.supp(id).nutrients || [])[0];
+    const found = n ? matchCatalog(n, s.sf, s.existing) : [];
+    if (!found.length) { items.push(txt("np_" + id, R.supp(id).name + ": 함량·상한을 확인할 수 있는 단일 성분 제품이 없어 연결하지 않았어요.", "caption")); continue; }
+    for (const p of found) {
+      checks.push({ nutrient: n, productId: p.id, daily: p.amount, total: p.total, ul: p.ul });
+      items.push({ id: "p_" + p.id, component: "ProductCard", name: p.name, url: p.url, serving: p.serving, check: "엑셀 추정 하루량 " + p.amount + " " + p.unit + " · 입력한 보충제와 합계 " + p.total + " " + p.unit + " / 상한 " + p.ul + " " + p.unit });
+    }
   }
   s.stage = "done";
   const any = items.some((x) => x.component === "ProductCard");
-  return [lock(), log("제품 매칭 (성분 일치 + 합산 ≤ 상한, 수수료 미사용)", { checks, catalog: "예시 데이터 (실제 카탈로그는 R3)" }), text(any ? "성분과 용량 기준으로 골랐어요. 결제는 iHerb에서 해요." : "지금 드시는 것으로 기준량이 이미 채워져서 추가로 살 제품은 없어 보여요.")].concat(cards(surface(nid(s, "products"), items)), [quick(["언제 먹으면 돼요?", "같이 먹어도 돼요?", "고마워요"])]);
+  return [lock(), log("iHerb 성분표 단일 성분 제품 매칭", { checks }), text(any ? "엑셀 성분표에서 조건을 확인할 수 있는 제품을 골랐어요. 구매 전 iHerb의 현재 라벨을 다시 확인해 주세요." : "지금 정보로는 조건을 확인할 수 있는 iHerb 제품이 없어요.")].concat(cards(surface(nid(s, "products"), items)), [quick(["언제 먹으면 돼요?", "같이 먹어도 돼요?", "고마워요"])]);
 }
 
 // ---------- 안전 분기 ----------

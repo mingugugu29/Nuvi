@@ -2,7 +2,7 @@
 // 설계(RAG_A2UI_설계안 §4): 코퍼스가 작으므로 임베딩 없이 키워드(BM25) + 구조화 조회로 시작.
 import fs from "node:fs";
 import path from "node:path";
-import { DATA } from "./env.js";
+import { DATA, ROOT } from "./env.js";
 
 const chunks = [];
 
@@ -62,22 +62,36 @@ function chunkSeed() {
   }
 }
 
+function chunkCatalog() {
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "iherb_catalog.json"), "utf8"));
+  for (const p of catalog.products) {
+    addChunk({
+      id: "iherb#" + p.id, source: "iherb_catalog.json", title: p.name,
+      text: [p.brand, ...p.categories, ...p.ingredients.map((i) => `${i.name} ${i.amount ?? "함량 미표기"} ${i.unit || ""}`)].filter(Boolean).join(" · ").slice(0, 900),
+      productId: p.id, url: p.url,
+    });
+  }
+}
+
 export function buildKB() {
   chunks.length = 0;
   for (const f of fs.readdirSync(DATA.refDir).filter((f) => f.endsWith(".md")).sort()) chunkMarkdown(f);
   chunkSeed();
+  chunkCatalog();
   return chunks.length;
 }
 
-export function search(query, k = 6) {
+export function search(query, k = 6, catalogOnly = false) {
   const q = tokenize(query);
   if (!q.length || !chunks.length) return [];
-  const N = chunks.length;
-  const avg = chunks.reduce((a, c) => a + c.len, 0) / N;
+  const corpus = chunks.filter((c) => catalogOnly ? c.source === "iherb_catalog.json" : c.source !== "iherb_catalog.json");
+  const N = corpus.length;
+  if (!N) return [];
+  const avg = corpus.reduce((a, c) => a + c.len, 0) / N;
   const df = new Map();
-  for (const tk of new Set(q)) df.set(tk, chunks.filter((c) => c.tf.has(tk)).length);
+  for (const tk of new Set(q)) df.set(tk, corpus.filter((c) => c.tf.has(tk)).length);
   const k1 = 1.4, b = 0.75;
-  const scored = chunks.map((c) => {
+  const scored = corpus.map((c) => {
     let s = 0;
     for (const tk of q) {
       const f = c.tf.get(tk); if (!f) continue;
@@ -86,5 +100,5 @@ export function search(query, k = 6) {
     }
     return { c, s };
   }).filter((x) => x.s > 0).sort((a, b2) => b2.s - a.s).slice(0, k);
-  return scored.map(({ c, s }) => ({ id: c.id, source: c.source, title: c.title, text: c.text, score: Math.round(s * 100) / 100 }));
+  return scored.map(({ c, s }) => ({ id: c.id, source: c.source, title: c.title, text: c.text, productId: c.productId, url: c.url, score: Math.round(s * 100) / 100 }));
 }

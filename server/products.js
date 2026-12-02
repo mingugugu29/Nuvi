@@ -1,6 +1,26 @@
-// 제품: (1) 사진에서 읽은 제품명으로 국내 신고 제품 조회 (식품안전나라 I0030)
-//       (2) 추천 성분에 맞는 예시 제품 (실제 카탈로그는 R3, 지금은 예시 데이터)
-import { config } from "./env.js";
+// 제품: 국내 신고 제품 조회 + 제공된 iHerb 성분표에서 확인 가능한 단일 성분 제품 매칭.
+import fs from "node:fs";
+import path from "node:path";
+import { config, ROOT } from "./env.js";
+import { driFor, mapIngredient } from "./rules.js";
+
+const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "iherb_catalog.json"), "utf8")).products;
+const names = { vitamin_d: /^비타민\s*d$/i, magnesium: /^마그네슘$/i, iron: /^철(?:분)?$/i, vitamin_c: /^비타민\s*c$/i, zinc: /^아연$/i };
+export function matchCatalog(nutrient, sf, existing) {
+  const d = driFor(nutrient, sf);
+  if (!d || d.ul == null || !names[nutrient] || (existing[nutrient] || 0) >= d.ref) return [];
+  return catalog.flatMap((p) => {
+    const i = p.ingredients[0];
+    if (p.ingredients.length !== 1 || i.type !== "성분" || !names[nutrient].test(i.name) || !/^(mg|mcg|μg)$/i.test(i.unit || "") || /어린이|키즈|베이비|프리네이탈|임산부|수유/.test(p.name)) return [];
+    if (!/^\d+$/.test(p.id) || !new RegExp(`^https://kr\\.iherb\\.com/pr/[a-z0-9-]+/${p.id}/?$`, "i").test(p.url || "")) return [];
+    const per = Number(i.amount), daily = Number(i.dailyAmount);
+    if (!Number.isFinite(per) || per <= 0 || !Number.isFinite(daily) || daily <= 0) return [];
+    const amount = Math.max(per, daily);
+    const mapped = mapIngredient(i.name, amount, i.unit);
+    if (!mapped || mapped.id !== nutrient || mapped.amount == null || (existing[nutrient] || 0) + mapped.amount > d.ul) return [];
+    return [{ id: p.id, name: p.name, url: p.url, serving: p.serving, amount: mapped.amount, unit: d.unit, total: (existing[nutrient] || 0) + mapped.amount, ul: d.ul }];
+  }).sort((a, b) => a.amount - b.amount || Number(a.id) - Number(b.id)).slice(0, 2);
+}
 
 // 식품안전나라 Open API: http://openapi.foodsafetykorea.go.kr/api/{key}/I0030/json/{start}/{end}/PRDLST_NM={이름}
 // 응답 필드(공개 샘플로 확인): PRDLST_NM 품목명, BSSH_NM 업소명, PRDLST_REPORT_NO 신고번호, PRIMARY_FNCLTY 주된 기능성,
@@ -26,16 +46,6 @@ export async function searchDomestic(productName) {
     return { status: "error", items: [], error: e.name };
   }
 }
-
-// 예시 제품 — 실제 판매 제품 아님 (PRD R3 전까지)
-export const SAMPLE_PRODUCTS = {
-  vitamin_d: { name: "비타민 D3 25 μg (1,000 IU)", per: 25 },
-  vitamin_b12: { name: "비타민 B12 25 μg", per: 25 },
-  magnesium: { name: "마그네슘 200 mg", per: 200 },
-  vitamin_c: { name: "비타민 C 500 mg", per: 500 },
-  zinc: { name: "아연 8 mg", per: 8 },
-  omega_3: { name: "오메가-3 EPA+DHA 500 mg", per: 500 },
-};
 
 // 사진 없이 시험할 때 쓰는 예시 라벨 (키가 없거나 시연용)
 export const SAMPLE_LABELS = {

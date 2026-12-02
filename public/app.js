@@ -82,7 +82,7 @@ function sendAction(sid, comp) {
   const action = { version: "1.0", action: { name: ev.name, surfaceId: sid, sourceComponentId: comp.id, timestamp: new Date().toISOString(), userMessage: ev.userMessage, context: resolve(ev.context || {}, s.model) } };
   dev("앱 → 에이전트", "action", action);
   if (ev.userMessage) chat.append(el("div", { class: "bubble user" }, ev.userMessage));
-  if (ev.name !== "openProduct") lockSurface(sid);
+  lockSurface(sid);
   quickEl.textContent = "";
   withTyping(() => api("POST", "/api/action", { sessionId, action, dataModels: dataModels() }));
 }
@@ -117,7 +117,7 @@ function renderQuick(items) { quickEl.textContent = ""; for (const q of items) q
 function lockSurface(id) { const s = surfaces.get(id); if (!s || !s.active) return; s.active = false; s.el.classList.add("locked"); render(id); }
 
 const CATALOG_ID = "urn:nutrimind:a2ui:catalog:v1";
-const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
+const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "ResultsOverview", "IntakeCautionCard", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
 function applyMessage(m) {
   dev("에이전트 → 앱", Object.keys(m).find((k) => k !== "version"), m);
   if (m.version !== "1.0") return;
@@ -153,7 +153,6 @@ function render(sid) {
   const s = surfaces.get(sid); const root = s.comps.root; if (!root) return;
   const off = !s.active;
   s.el.textContent = "";
-  s.el.append(el("div", { class: "meta" }, "A2UI · " + sid + (off ? "" : " · 입력 가능")));
   for (const cid of root.children) { const c = s.comps[cid]; if (c && KNOWN.includes(c.component)) s.el.append(comp(sid, s, c, off)); else if (c) comp(sid, s, c, off); }
 }
 function comp(sid, s, c, off) {
@@ -193,8 +192,15 @@ function comp(sid, s, c, off) {
       return el("button", { type: "button", class: "btn " + (c.variant === "primary" ? "" : "default"), disabled: off, onclick: () => sendAction(sid, c) }, lab ? val(lab.text) : "");
     }
     case "WarningBanner": return el("div", { class: "banner " + (c.severity || "info"), role: "alert" }, el("b", { class: "icb" }, icon(c.severity === "info" ? "info" : "triangle-alert", 18), el("span", {}, c.title)), el("p", {}, c.body));
+    case "ResultsOverview": return el("section", { class: "card results-overview", "aria-label": "결과 요약" }, titled("sparkles", "살펴볼 영양소", "ctitle"),
+      ...c.nutrients.map((n) => el("div", { class: "result-row" }, el("b", {}, n.name), el("span", {}, (n.benefits || []).join(" · ")))));
+    case "IntakeCautionCard": return el("section", { class: "intake-caution", "aria-label": "섭취 전 확인" }, titled("triangle-alert", "섭취 전 확인", "ctitle"),
+      el("p", {}, "아래 항목에 해당한다면 복용 전에 의사·약사와 확인해 주세요."),
+      el("ul", {}, ...c.cautions.map((x) => el("li", {}, el("b", {}, x.name), el("span", {}, x.text)))));
     case "NutrientCard": {
-      const card = el("article", { class: "card" }, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("h3", {}, c.name)), el("span", { class: "grade " + c.evidenceLevel, tabindex: "0", title: "근거 등급 " + c.evidenceLevel + ": " + (GRADE_HELP[c.evidenceLevel] || "") }, "근거 " + c.evidenceLevel + (GRADE_TEXT[c.evidenceLevel] ? " · " + GRADE_TEXT[c.evidenceLevel] : ""))), el("div", { class: "why" }, c.reason));
+      const grade = el("details", { class: "grade-help" }, el("summary", { "aria-label": c.name + " 근거 등급 설명" }, "ⓘ"),
+        el("div", { class: "grade-tip" }, el("b", {}, "근거 " + c.evidenceLevel + " · " + (GRADE_TEXT[c.evidenceLevel] || "확인 중")), el("span", {}, GRADE_HELP[c.evidenceLevel] || "근거 설명을 확인 중이에요.")));
+      const card = el("article", { class: "card" }, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("h3", {}, c.name)), grade), el("div", { class: "why" }, c.reason));
       if (c.hasDose) {
         const dose = el("div", { class: "dose" }, el("div", { class: "lbl" }, c.bandLabel + " 기준 (2025 한국인 영양소 섭취기준)"),
           el("dl", {}, el("dt", {}, c.kind), el("dd", {}, el("b", {}, c.ref)), el("dt", {}, "상한섭취량"), el("dd", {}, c.upperLimit), el("dt", {}, "지금 섭취"), el("dd", {}, c.existing)));
@@ -223,9 +229,12 @@ function comp(sid, s, c, off) {
         el("div", { class: "t-caption" }, c.bandLabel + "의 하루 기준(식사 포함)에 1회분이 몇 %인지 참고로 보여드려요. 적정 여부 판정이 아니에요."), t,
         el("div", { class: "t-caption" }, c.domestic), c.notes ? el("div", { class: "src" }, "판독 메모: " + c.notes) : null);
     }
-    case "ProductCard": return el("article", { class: "card" }, el("div", { class: "tag-sample" }, "예시 제품 · 실제 판매 제품 아님"), titled("shopping-cart", c.name, "ctitle"), el("div", { class: "hold" }, c.check),
-      el("div", { class: "src" }, "앱이 제휴 링크로 수수료를 받을 수 있어요. 추천 순서에는 영향이 없어요."),
-      el("button", { type: "button", class: "btn", onclick: () => sendAction(sid, c) }, "iHerb에서 보기 (예시)"));
+    case "ProductCard": {
+      const url = /^https:\/\/kr\.iherb\.com\/pr\/[a-z0-9-]+\/\d+\/?$/i.test(c.url || "") ? c.url : null;
+      return el("article", { class: "card" }, titled("shopping-cart", c.name, "ctitle"), el("div", { class: "t-caption" }, "엑셀 1회분: " + c.serving), el("div", { class: "hold" }, c.check),
+        el("div", { class: "src" }, "엑셀의 하루 섭취량은 사용법에서 추정한 값이에요. 실제 라벨·복용 약·건강 상태를 확인해 주세요."),
+        url ? el("a", { class: "btn product-link", href: url, target: "_blank", rel: "noopener noreferrer" }, "iHerb에서 확인하기") : null);
+    }
     case "RedFlagBanner": return el("div", { class: "flag", role: "alert" }, el("b", { class: "icb" }, icon("siren", 20), el("span", {}, c.title)), el("p", {}, c.body));
     case "ConsultNotice": return el("div", { class: "consult" }, el("small", {}, "의사 상담 모드"), el("b", {}, c.title), el("p", {}, c.body));
     case "ConsultSummaryCard": return el("article", { class: "card" }, el("div", { class: "head" }, el("b", {}, "진료용 요약"), el("span", { class: "src" }, c.date)),
