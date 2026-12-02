@@ -82,15 +82,21 @@ function sendAction(sid, comp) {
   const action = { version: "1.0", action: { name: ev.name, surfaceId: sid, sourceComponentId: comp.id, timestamp: new Date().toISOString(), userMessage: ev.userMessage, context: resolve(ev.context || {}, s.model) } };
   dev("앱 → 에이전트", "action", action);
   if (ev.userMessage) chat.append(el("div", { class: "bubble user" }, ev.userMessage));
-  if (ev.name !== "openProduct") lockSurface(sid);
+  lockSurface(sid);
   quickEl.textContent = "";
   withTyping(() => api("POST", "/api/action", { sessionId, action, dataModels: dataModels() }));
 }
-async function sendPhoto(file) {
-  if (!file) return;
-  const { dataUrl, mediaType } = await shrink(file);
-  chat.append(el("img", { class: "userimg", src: dataUrl, alt: "보낸 라벨 사진" })); quickEl.textContent = "";
-  withTyping(() => api("POST", "/api/photo", { sessionId, imageBase64: dataUrl.split(",")[1], mediaType }));
+// 사진은 한 번에 최대 5장. 서버 한도·전송량 때문에 한 장씩 차례로 보내고, 서버가 확인 전 제품을 합쳐 준다.
+const MAX_PHOTOS = 5;
+async function sendPhotos(files) {
+  const list = [...files].slice(0, MAX_PHOTOS);
+  if (files.length > MAX_PHOTOS) alertInChat("사진은 한 번에 " + MAX_PHOTOS + "장까지 보낼 수 있어요. 앞의 " + MAX_PHOTOS + "장만 보낼게요.");
+  const done = [];
+  for (const f of list) { try { done.push(await shrink(f)); } catch { alertInChat("읽을 수 없는 사진은 건너뛰었어요."); } }
+  if (!done.length) return;
+  quickEl.textContent = "";
+  chat.append(el("div", { class: "userimgs" }, ...done.map((d) => el("img", { class: "userimg", src: d.dataUrl, alt: "보낸 라벨 사진" }))));
+  for (const d of done) await withTyping(() => api("POST", "/api/photo", { sessionId, imageBase64: d.dataUrl.split(",")[1], mediaType: d.mediaType }));
 }
 // 사진은 긴 변 1600px JPEG로 줄여 보낸다 (전송량·처리시간 절약)
 function shrink(file) {
@@ -117,7 +123,7 @@ function renderQuick(items) { quickEl.textContent = ""; for (const q of items) q
 function lockSurface(id) { const s = surfaces.get(id); if (!s || !s.active) return; s.active = false; s.el.classList.add("locked"); render(id); }
 
 const CATALOG_ID = "urn:nutrimind:a2ui:catalog:v1";
-const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
+const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "ResultsOverview", "IntakeCautionCard", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "EvidenceCard", "Disclaimer"];
 function applyMessage(m) {
   dev("에이전트 → 앱", Object.keys(m).find((k) => k !== "version"), m);
   if (m.version !== "1.0") return;
@@ -137,7 +143,19 @@ function applyMessage(m) {
 
 // ---------- 그림 요소(Lucide 아이콘) ----------
 // [이름 정규식, lucide 아이콘, 아이콘 색, 배경색]
-const NUTRIENT_ICONS = [[/비타민 ?D|D3/i, "sun", "#B7791F", "#FFF3C4"], [/비타민 ?C/i, "citrus", "#C2410C", "#FFE3C2"], [/오메가|EPA|DHA/i, "fish", "#0369A1", "#D6F0FF"], [/칼슘/, "bone", "#475569", "#EDEFF5"], [/철/, "droplet", "#B91C1C", "#FFD9D9"], [/마그네슘/, "moon", "#5B21B6", "#E3DDFF"], [/B12|비타민 ?B/i, "zap", "#A16207", "#FFF0B8"], [/엽산/, "leaf", "#166534", "#DDF5DD"], [/아연/, "shield", "#1D4ED8", "#DCEBFF"], [/비타민 ?A|루테인/i, "eye", "#C2410C", "#FFE9CF"], [/셀레늄/, "sparkles", "#7E22CE", "#F1E4FF"], [/프로바이오/, "bug", "#047857", "#DFF5EA"], [/CoQ10|코엔자임/i, "heart-pulse", "#BE123C", "#FFE0E6"], [/멜라토닌/, "bed", "#5B21B6", "#E3DDFF"], [/단백질|크레아틴/, "dumbbell", "#1D4ED8", "#E4EEFF"]];
+// 영양제마다 다른 아이콘·색 (겹치지 않게). 순서 중요: "칼슘+D3"가 D3보다 먼저 걸려야 한다.
+const NUTRIENT_ICONS = [
+  [/칼슘/, "bone", "#475569", "#E9EDF5"], [/글루코사민/, "person-standing", "#0F766E", "#D9F5F0"],
+  [/비타민 ?D|D3/i, "sun", "#B7791F", "#FFF3C4"], [/비타민 ?C/i, "citrus", "#C2410C", "#FFE3C2"],
+  [/오메가|EPA|DHA/i, "fish", "#0369A1", "#D6F0FF"], [/철분|^철$/, "droplet", "#B91C1C", "#FFD9D9"],
+  [/마그네슘/, "moon", "#5B21B6", "#E3DDFF"], [/B12|비타민 ?B/i, "zap", "#A16207", "#FFF0B8"],
+  [/엽산/, "leaf", "#166534", "#DDF5DD"], [/아연/, "shield", "#1D4ED8", "#DCEBFF"],
+  [/비타민 ?A(?![a-z])/i, "carrot", "#C2410C", "#FFE9CF"], [/루테인/, "eye", "#0E7490", "#D8F4FA"],
+  [/셀레늄/, "sparkles", "#7E22CE", "#F1E4FF"], [/프로바이오/, "bug", "#047857", "#DFF5EA"],
+  [/CoQ10|코엔자임|큐텐/i, "heart-pulse", "#BE123C", "#FFE0E6"], [/비오틴/, "scissors", "#BE185D", "#FFE0F0"],
+  [/밀크씨슬/, "sprout", "#4D7C0F", "#EAF6D3"], [/단백질|유청/, "egg", "#92400E", "#FDEBD0"],
+  [/크레아틴/, "dumbbell", "#1D4ED8", "#E4EEFF"], [/멜라토닌/, "bed", "#4338CA", "#E5E7FF"],
+];
 function nutrientIcon(name) {
   const hit = NUTRIENT_ICONS.find(([re]) => re.test(name || ""));
   const [, ic, color, bg] = hit || [null, "pill", "#0B5BD3", "#E1EEFF"];
@@ -153,7 +171,6 @@ function render(sid) {
   const s = surfaces.get(sid); const root = s.comps.root; if (!root) return;
   const off = !s.active;
   s.el.textContent = "";
-  s.el.append(el("div", { class: "meta" }, "A2UI · " + sid + (off ? "" : " · 입력 가능")));
   for (const cid of root.children) { const c = s.comps[cid]; if (c && KNOWN.includes(c.component)) s.el.append(comp(sid, s, c, off)); else if (c) comp(sid, s, c, off); }
 }
 function comp(sid, s, c, off) {
@@ -193,8 +210,15 @@ function comp(sid, s, c, off) {
       return el("button", { type: "button", class: "btn " + (c.variant === "primary" ? "" : "default"), disabled: off, onclick: () => sendAction(sid, c) }, lab ? val(lab.text) : "");
     }
     case "WarningBanner": return el("div", { class: "banner " + (c.severity || "info"), role: "alert" }, el("b", { class: "icb" }, icon(c.severity === "info" ? "info" : "triangle-alert", 18), el("span", {}, c.title)), el("p", {}, c.body));
+    case "ResultsOverview": return el("section", { class: "card results-overview", "aria-label": "결과 요약" }, titled("sparkles", "살펴볼 영양소", "ctitle"),
+      ...c.nutrients.map((n) => el("div", { class: "result-row" }, el("b", {}, n.name), el("span", {}, (n.benefits || []).join(" · ")))));
+    case "IntakeCautionCard": return el("section", { class: "intake-caution", "aria-label": "섭취 전 확인" }, titled("triangle-alert", "섭취 전 확인", "ctitle"),
+      el("p", {}, "아래 항목에 해당한다면 복용 전에 의사·약사와 확인해 주세요."),
+      el("ul", {}, ...c.cautions.map((x) => el("li", {}, el("b", {}, x.name), el("span", {}, x.text)))));
     case "NutrientCard": {
-      const card = el("article", { class: "card" }, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("h3", {}, c.name)), el("span", { class: "grade " + c.evidenceLevel, tabindex: "0", title: "근거 등급 " + c.evidenceLevel + ": " + (GRADE_HELP[c.evidenceLevel] || "") }, "근거 " + c.evidenceLevel + (GRADE_TEXT[c.evidenceLevel] ? " · " + GRADE_TEXT[c.evidenceLevel] : ""))), el("div", { class: "why" }, c.reason));
+      const grade = el("details", { class: "grade-help" }, el("summary", { "aria-label": c.name + " 근거 등급 설명" }, "ⓘ"),
+        el("div", { class: "grade-tip" }, el("b", {}, "근거 " + c.evidenceLevel + " · " + (GRADE_TEXT[c.evidenceLevel] || "확인 중")), el("span", {}, GRADE_HELP[c.evidenceLevel] || "근거 설명을 확인 중이에요.")));
+      const card = el("article", { class: "card" + (c.pick ? " pick" : "") }, c.pick ? el("span", { class: "pick-tag" }, "가장 먼저 추천") : null, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("h3", {}, c.name)), grade), el("div", { class: "why" }, c.reason));
       if (c.hasDose) {
         const dose = el("div", { class: "dose" }, el("div", { class: "lbl" }, c.bandLabel + " 기준 (2025 한국인 영양소 섭취기준)"),
           el("dl", {}, el("dt", {}, c.kind), el("dd", {}, el("b", {}, c.ref)), el("dt", {}, "상한섭취량"), el("dd", {}, c.upperLimit), el("dt", {}, "지금 섭취"), el("dd", {}, c.existing)));
@@ -204,6 +228,8 @@ function comp(sid, s, c, off) {
       card.append(el("div", { class: "src" }, "출처: " + (c.sourceIds || []).join(", ")));
       return card;
     }
+    case "EvidenceCard": return el("section", { class: "card evidence", "aria-label": "근거 자료" }, titled("book-open", "찾아본 근거 자료", "ctitle"),
+      ...c.items.map((x) => el("div", { class: "ev" }, el("b", {}, x.title), el("span", {}, x.text), el("small", {}, "출처: " + x.source))));
     case "TimingCard": return el("article", { class: "card" }, titled("clock", "언제 먹으면 좋을까요", "ctitle"),
       ...c.slots.map((x) => el("div", { class: "slot" }, el("div", { class: "tag icb" }, icon(SLOT_ICONS[x.slot] || "clock", 14), el("span", {}, x.slot)), el("div", {}, el("b", {}, x.items), el("span", {}, x.why)))),
       ...c.notes.map((n) => el("div", { class: "note" }, "· " + n.text)));
@@ -211,8 +237,8 @@ function comp(sid, s, c, off) {
       ...c.rows.map((r) => el("div", { class: "pair" }, el("div", { class: "head" }, el("b", {}, r.pair), el("span", { class: "pchip " + r.type }, r.label)), el("p", {}, r.text))),
       el("div", { class: "src" }, c.note));
     case "PhotoCapture": {
-      const f = el("input", { type: "file", accept: "image/*", capture: "environment", class: "sr", disabled: off });
-      f.addEventListener("change", () => { if (f.files[0]) { lockSurface(sid); sendPhoto(f.files[0]); } });
+      const f = el("input", { type: "file", accept: "image/*", multiple: true, class: "sr", disabled: off });
+      f.addEventListener("change", () => { const fs = [...f.files]; if (fs.length) { lockSurface(sid); sendPhotos(fs); } });
       return el("div", { class: "field" }, el("label", { class: "upload" }, c.label, f), el("div", { class: "t-caption" }, c.hint || ""));
     }
     case "LabelAnalysisCard": {
@@ -223,9 +249,12 @@ function comp(sid, s, c, off) {
         el("div", { class: "t-caption" }, c.bandLabel + "의 하루 기준(식사 포함)에 1회분이 몇 %인지 참고로 보여드려요. 적정 여부 판정이 아니에요."), t,
         el("div", { class: "t-caption" }, c.domestic), c.notes ? el("div", { class: "src" }, "판독 메모: " + c.notes) : null);
     }
-    case "ProductCard": return el("article", { class: "card" }, el("div", { class: "tag-sample" }, "예시 제품 · 실제 판매 제품 아님"), titled("shopping-cart", c.name, "ctitle"), el("div", { class: "hold" }, c.check),
-      el("div", { class: "src" }, "앱이 제휴 링크로 수수료를 받을 수 있어요. 추천 순서에는 영향이 없어요."),
-      el("button", { type: "button", class: "btn", onclick: () => sendAction(sid, c) }, "iHerb에서 보기 (예시)"));
+    case "ProductCard": {
+      const url = /^https:\/\/kr\.iherb\.com\/pr\/[a-z0-9-]+\/\d+\/?$/i.test(c.url || "") ? c.url : null;
+      return el("article", { class: "card" }, titled("shopping-cart", c.name, "ctitle"), el("div", { class: "t-caption" }, "엑셀 1회분: " + c.serving), el("div", { class: "hold" }, c.check),
+        el("div", { class: "src" }, "엑셀의 하루 섭취량은 사용법에서 추정한 값이에요. 실제 라벨·복용 약·건강 상태를 확인해 주세요."),
+        url ? el("a", { class: "btn product-link", href: url, target: "_blank", rel: "noopener noreferrer" }, "iHerb에서 확인하기") : null);
+    }
     case "RedFlagBanner": return el("div", { class: "flag", role: "alert" }, el("b", { class: "icb" }, icon("siren", 20), el("span", {}, c.title)), el("p", {}, c.body));
     case "ConsultNotice": return el("div", { class: "consult" }, el("small", {}, "의사 상담 모드"), el("b", {}, c.title), el("p", {}, c.body));
     case "ConsultSummaryCard": return el("article", { class: "card" }, el("div", { class: "head" }, el("b", {}, "진료용 요약"), el("span", { class: "src" }, c.date)),
@@ -289,9 +318,28 @@ $("#keysTest").addEventListener("click", async () => {
   } catch (e) { kMsg.textContent = "확인하지 못했어요: " + e.message; }
 });
 
+// ---------- 음성 입력 ----------
+// 브라우저 내장 음성 인식(Web Speech API)을 쓴다. 지원하지 않는 브라우저에서는 버튼을 숨긴다.
+// 말한 내용은 입력창에만 채우고, 보내기는 사용자가 직접 누른다. (Chrome 등에서는 음성이 브라우저 제공사의 인식 서버로 전송돼요)
+const mic = $("#micBtn"), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  mic.hidden = false;
+  let rec = null, base = "";
+  const stop = () => { try { rec && rec.stop(); } catch { /* 이미 멈춤 */ } };
+  mic.addEventListener("click", () => {
+    if (rec) { stop(); return; }
+    rec = new SR(); rec.lang = "ko-KR"; rec.interimResults = true; rec.continuous = false; base = input.value ? input.value.trim() + " " : "";
+    rec.onstart = () => { mic.setAttribute("aria-pressed", "true"); input.placeholder = "듣고 있어요… 말씀해 주세요"; };
+    rec.onresult = (e) => { let t = ""; for (const r of e.results) t += r[0].transcript; input.value = base + t; };
+    rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") alertInChat("마이크 사용이 허용되지 않았어요. 주소창 옆 설정에서 마이크를 허용해 주세요."); else if (e.error === "no-speech") alertInChat("목소리가 들리지 않았어요. 다시 눌러 말씀해 주세요."); else if (e.error !== "aborted") alertInChat("음성 인식에 문제가 있어요. 글로 입력해 주세요."); };
+    rec.onend = () => { rec = null; mic.setAttribute("aria-pressed", "false"); input.placeholder = "편하게 말해 주세요 (예: 요즘 너무 피곤해요)"; input.focus(); };
+    try { rec.start(); } catch { rec = null; }
+  });
+}
+
 // ---------- 시작 ----------
 $("#form").addEventListener("submit", (e) => { e.preventDefault(); sendText(input.value); });
-$("#photo").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; sendPhoto(f); });
+$("#photo").addEventListener("change", (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) sendPhotos(fs); });
 $("#devBtn").addEventListener("click", (e) => { const d = $("#dev"); d.hidden = !d.hidden; e.currentTarget.setAttribute("aria-pressed", String(!d.hidden)); });
 $("#resetBtn").addEventListener("click", async () => { if (sessionId) await api("DELETE", "/api/session", { sessionId }).catch(() => {}); start(); });
 start().catch((e) => chat.append(el("div", { class: "bubble agent" }, "서버에 연결하지 못했어요: " + e.message)));

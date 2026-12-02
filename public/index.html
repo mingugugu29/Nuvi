@@ -27,9 +27,12 @@
     <form id="form" class="row">
       <label for="input" class="sr">메시지</label>
       <input id="input" type="text" autocomplete="off" placeholder="먼저 위 동의 카드를 확인해 주세요">
-      <label class="iconbtn" title="라벨 사진 보내기"><span class="sr">라벨 사진 보내기</span>
+      <button id="micBtn" class="iconbtn" type="button" title="음성으로 말하기" aria-pressed="false" hidden><span class="sr">음성으로 말하기</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg>
+      </button>
+      <label class="iconbtn" title="라벨 사진 보내기 (여러 장 가능)"><span class="sr">라벨 사진 보내기 (여러 장 가능)</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
-        <input id="photo" type="file" accept="image/*" capture="environment" class="sr">
+        <input id="photo" type="file" accept="image/*" multiple class="sr">
       </label>
       <button class="send" type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></button>
     </form>

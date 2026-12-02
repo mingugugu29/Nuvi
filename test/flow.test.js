@@ -23,6 +23,12 @@ async function consented() {
 
 console.log("KB 청크:", chunks);
 await t("RAG 검색: 와파린 오메가 → 상호작용 문서가 나온다", () => { const r = search("와파린 오메가-3 출혈", 5); assert.ok(r.some((x) => /상호작용/.test(x.source) || /와파린/.test(x.text))); });
+await t("iHerb RAG: 제품 검색은 근거 문서와 분리되고 제품 링크가 있다", () => {
+  const catalog = search("비타민D3", 5, true);
+  assert.ok(catalog.length && catalog.every((x) => x.source === "iherb_catalog.json"));
+  assert.ok(catalog.some((x) => /^https:\/\/kr\.iherb\.com\/pr\//.test(x.url)));
+  assert.ok(search("비타민D3", 5).every((x) => x.source !== "iherb_catalog.json"));
+});
 await t("A2UI 형식: createSurface/updateComponents에 version 1.0, root Column, Button child+action.event", () => {
   const r = A.newSession(); const msgs = r.events.filter((e) => e.type === "a2ui").map((e) => e.message);
   assert.equal(msgs[0].version, "1.0"); assert.ok(msgs[0].createSurface.catalogId);
@@ -44,9 +50,23 @@ await t("기본 흐름: 카드에서 고른 뒤 말로 이어가도 다시 묻�
   assert.ok(!/비어 있어요/.test(texts(e2)), "고른 값을 반영해야 함: " + texts(e2));
   assert.equal(s.stage, "current");
   const e3 = await A.handleChat(s, "없어요");
-  const comps = surfacesOf(e3);
+  let comps = surfacesOf(e3);
+  // 처음 먹는 사람에게는 가장 중요한 1개만 보여주고, RAG 근거 카드를 함께 보여준다
+  assert.equal(comps.filter((c) => c.component === "NutrientCard").length, 1, "추천은 1개만");
+  assert.ok(comps.some((c) => c.component === "NutrientCard" && c.pick), "1개 추천 표시");
+  assert.ok(comps.some((c) => c.component === "EvidenceCard" && c.items.length && c.items.every((x) => x.text && x.source)), "RAG 근거 카드");
+  assert.ok(texts(e3).length && /다른 후보도 볼래요/.test(JSON.stringify(e3.filter((e) => e.type === "quick"))), "더 보기 버튼");
+  const eAll = await A.handleChat(s, "다른 후보도 볼래요");
+  comps = surfacesOf(eAll);
+  assert.ok(comps.filter((c) => c.component === "NutrientCard").length > 1, "더 보기 → 여러 개");
+  assert.ok(comps.some((c) => c.component === "ResultsOverview" && c.nutrients.length), "결과 요약 카드");
+  assert.ok(comps.some((c) => c.component === "IntakeCautionCard" && c.cautions.some((x) => /신장/.test(x.text))), "섭취 전 확인 카드");
+  assert.ok(!/시너지 효과|혈액 건강을 지원/.test(texts(e3)), "AI가 별도 장문 요약을 만들지 않음");
   assert.ok(comps.some((c) => c.component === "NutrientCard" && c.hasDose && /19-29세 여성/.test(c.bandLabel)), "연령대별 기준량");
   assert.ok(comps.some((c) => c.component === "TimingCard"), "먹는 시간");
+  const timing = comps.find((c) => c.component === "TimingCard");
+  assert.ok(timing.slots.some((x) => /마그네슘/.test(x.items) && x.slot === "시간 선택 가능"), "마그네슘에 취침 전 시간을 지정하지 않음");
+  assert.ok(!JSON.stringify(timing).includes("30분~1시간"), "근거 없는 시간 범위를 표시하지 않음");
   assert.ok(comps.some((c) => c.component === "PairCard"), "같이 먹어도 되는지");
   const e4 = await A.handleChat(s, "제품도 보여주세요");
   assert.ok(surfacesOf(e4).some((c) => c.component === "ProductCard"), "제품");
@@ -82,6 +102,31 @@ async function toResults() {
   assert.equal(s.stage, "results"); assert.equal(s.doseOK, true);
   return s;
 }
+await t("제품 화면: 엑셀 단일 성분 제품만 상한 검사 후 iHerb 링크로 표시한다", async () => {
+  const s = await toResults();
+  const ev = await A.handleAction(s, { name: "showProducts", context: {} });
+  const cards = surfacesOf(ev).filter((c) => c.component === "ProductCard");
+  assert.ok(cards.length);
+  assert.ok(cards.every((c) => /^https:\/\/kr\.iherb\.com\/pr\//.test(c.url)));
+  assert.ok(cards.every((c) => /엑셀 추정 하루량/.test(c.check)));
+  assert.ok(!cards.some((c) => /\/70316$/.test(c.url)), "상한 초과 고함량 D 제품 제외");
+  assert.ok(!cards.some((c) => /\/16567$/.test(c.url)), "하루 추정량 400mg 마그네슘 제외");
+});
+await t("제품 매칭: 모르는 단위·혼합물·미설정 상한은 자동 연결하지 않는다", async () => {
+  const { matchCatalog } = await import("../server/products.js");
+  const sf = { sex: "F", ageBand: "30-49" };
+  assert.equal(matchCatalog("vitamin_b12", sf, {}).length, 0);
+  assert.equal(matchCatalog("omega_3", sf, {}).length, 0);
+  assert.ok(matchCatalog("iron", sf, {}).some((p) => p.id === "10481"));
+  assert.equal(matchCatalog("vitamin_d", sf, { vitamin_d: 100 }).length, 0);
+});
+await t("복용 약이 있으면 실제 iHerb 제품 자동 연결을 보류한다", async () => {
+  const s = await toResults();
+  s.sf.meds = ["thyroid"];
+  const ev = await A.handleAction(s, { name: "showProducts", context: {} });
+  assert.match(texts(ev), /제품 자동 연결은 보류/);
+  assert.ok(!surfacesOf(ev).some((c) => c.component === "ProductCard"));
+});
 await t("결과 뒤 '혈압약 먹어요' → 재판정: 용량·제품 보류", async () => {
   const s = await toResults();
   const ev = await A.handleChat(s, "아 그리고 혈압약 먹어요");
@@ -158,6 +203,24 @@ await t("카드에서 '임신 중'을 고르고 '배가 아파요' → 임신 �
 const baseX = { symptoms: [], age: 0, ageDecade: 0, sex: "", lifeStage: "", meds: [], drugNames: [], current: "", intent: "other", pairItems: [], redFlags: [] };
 let llmCalls = 0;
 function fakeLLM(x) { llmCalls = 0; A._setLLMForTest({ available: () => true, extract: async () => { llmCalls++; return { ...baseX, ...x }; }, compose: async () => "모의 답변" }); }
+await t("자연어 질문: 프로필 전에도 영양소 자료로 답하고 대화 단계를 유지", async () => {
+  fakeLLM({ intent: "other" });
+  const s = await consented();
+  assert.match(texts(await A.handleChat(s, "비타민 D3는 어떤 역할을 해?")), /모의 답변/);
+  assert.equal(s.stage, "symptom");
+  assert.equal(llmCalls, 1);
+});
+await t("근거 없는 일반 질문은 대상을 되묻고 끝내지 않는다", async () => {
+  fakeLLM({ intent: "other" });
+  const s = await consented();
+  assert.match(texts(await A.handleChat(s, "오늘 점심 뭐 먹지?")), /어떤 영양제나 증상/);
+  assert.equal(s.stage, "symptom");
+});
+await t("대상이 없는 병용 질문은 두 가지 이름을 되묻는다", async () => {
+  fakeLLM({ intent: "pair" });
+  const s = await consented();
+  assert.match(texts(await A.handleChat(s, "같이 먹어도 괜찮아?")), /두 가지 이름/);
+});
 await t("LLM만 나이를 읽음(18) + 병용 질문 → 병용 판정 없이 미성년 중단 (Codex)", async () => {
   fakeLLM({ age: 18, intent: "pair", pairItems: ["iron", "calcium"] });
   const s = await consented();

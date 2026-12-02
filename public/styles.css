@@ -15,7 +15,6 @@ html,body{margin:0;height:100%;background:linear-gradient(180deg,#E6F0FF 0%,#D4E
 .userimg{align-self:flex-end;width:160px;height:160px;object-fit:cover;border-radius:14px;border:1px solid var(--line2)}
 .surface{align-self:stretch;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--surface);border:1px solid var(--accent);border-radius:16px}
 .surface.locked{border-color:var(--line)}
-.surface .meta{font:10px ui-monospace,monospace;color:#6B7872}
 .t-h4{font-size:15px;font-weight:700}.t-body{font-size:13px;line-height:1.7;color:#33403A;white-space:pre-line}.t-caption{font-size:12px;line-height:1.6;color:var(--muted);white-space:pre-line}
 .check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:13px;line-height:1.55;cursor:pointer}.check input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--accent)}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}legend{font-size:13px;font-weight:700;margin-bottom:6px;padding:0}
@@ -24,6 +23,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 .field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;font-weight:700}.field input{min-height:42px;padding:0 12px;font:inherit;font-size:14px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink)}
 .btn{min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:0;background:var(--accent);color:#fff}.btn.default{background:var(--surface);color:var(--ink);border:1px solid var(--line2)}
+.product-link{display:flex;align-items:center;justify-content:center;text-decoration:none}
 button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .banner{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;border:1px solid}.banner b{font-size:14px}.banner p{margin:0;font-size:13px;line-height:1.6}
 .banner.high{background:var(--highBg);color:var(--high);border-color:var(--highLine)}.banner.mid{background:var(--midBg);color:var(--mid);border-color:var(--midLine)}.banner.info{background:var(--infoBg);color:var(--info);border-color:var(--infoLine)}.banner.ok{background:var(--accentSoft);color:var(--accentInk);border-color:#B5CFF5}
@@ -79,6 +79,9 @@ dl{margin:0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 8px;fo
 .card .ttl{display:flex;align-items:center;gap:10px;min-width:0}
 .nico{width:40px;height:40px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto;box-shadow:inset 0 0 0 1.5px rgba(8,77,156,.12)}
 .grade{cursor:help;white-space:nowrap}.grade.B{background:#FFF4E0;color:var(--mid)}.grade.C{background:#EEF0EE;color:#33403A}
+.grade-help{position:relative;flex:0 0 auto}.grade-help summary{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accentSoft);color:var(--accentInk);font-size:19px;font-weight:700;cursor:pointer;list-style:none}.grade-help summary::-webkit-details-marker{display:none}.grade-help summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.grade-tip{position:absolute;z-index:3;top:36px;right:0;width:min(250px,70vw);display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);box-shadow:0 6px 20px rgba(11,31,63,.16);font-size:12px;line-height:1.5}.grade-tip b{color:var(--accentInk)}
+.results-overview{gap:4px;background:#F8FBFF}.result-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.result-row:first-of-type{margin-top:4px}.result-row b{flex:0 0 auto;color:var(--accentInk)}.result-row span{text-align:right;color:var(--muted);line-height:1.5}
+.intake-caution{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--midLine);border-left:4px solid #D88722;border-radius:12px;background:#FFFBF4;color:var(--mid)}.intake-caution>.icb{font-size:15px}.intake-caution p{margin:0;font-size:12px;line-height:1.55}.intake-caution ul{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}.intake-caution li{display:flex;gap:8px;padding:7px 8px;border-radius:8px;background:#fff;font-size:12px;line-height:1.5}.intake-caution li b{flex:0 0 80px}.intake-caution li span{color:var(--ink)}
 .ctitle{font-size:15px}
 .slot .tag{white-space:nowrap}
 .chat{background-image:radial-gradient(circle at 92% 6%,rgba(51,194,253,.16) 0 110px,transparent 111px),radial-gradient(circle at 4% 52%,rgba(11,91,211,.07) 0 80px,transparent 81px),radial-gradient(circle at 96% 88%,rgba(134,212,254,.22) 0 90px,transparent 91px);background-attachment:local}
@@ -90,3 +93,11 @@ dl{margin:0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 8px;fo
 .banner .icb,.flag .icb{align-items:flex-start}.banner .icb .lucide{margin-top:2px}.flag .icb .lucide{margin-top:2px}
 .nico .lucide{display:block}
 .slot .tag.icb{justify-content:center;gap:4px}
+
+/* 음성 입력 · 사진 여러 장 · 근거(RAG) 카드 */
+.iconbtn{position:relative}
+#micBtn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){#micBtn[aria-pressed="true"]{animation:nvPulse 1.2s ease-in-out infinite}@keyframes nvPulse{0%,100%{box-shadow:0 0 0 0 rgba(11,91,211,.45)}50%{box-shadow:0 0 0 8px rgba(11,91,211,0)}}}
+.userimgs{align-self:flex-end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:86%}.userimgs .userimg{width:96px;height:96px}
+.evidence{background:#F8FBFF}.evidence .ev{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:10px}.evidence .ev b{font-size:12px;color:var(--accentInk)}.evidence .ev span{font-size:12px;line-height:1.55;color:#33403A}.evidence .ev small{font-size:11px;color:var(--muted)}
+.card.pick{border:2px solid var(--accent)}.card.pick .nico{width:52px;height:52px;border-radius:18px}.card.pick h3{font-size:18px}.pick-tag{align-self:flex-start;padding:2px 10px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
