@@ -13,7 +13,7 @@
 - 로컬 실행: `npm install` → `.env.example`을 `.env`로 복사 → `npm start` → http://localhost:8787 (화면 "API 키" 버튼으로 키 저장 가능, localhost에서만).
 
 ## 결정된 것 (바꾸려면 오너 확인)
-- **LLM = Groq**(`openai/gpt-oss-120b` 텍스트, `qwen/qwen3.8-27b` 이미지·프리뷰). Anthropic 코드는 선택으로 남김(`LLM_PROVIDER`).
+- **LLM = Groq**(`openai/gpt-oss-120b` 텍스트, `qwen/qwen3.8-27b` 이미지·프리뷰). Anthropic 연동은 제거함(Groq 전용).
 - **라벨 사진 인식은 보류**(`PHOTO_ENABLED` 꺼짐). 카메라·업로드·관련 문구 숨김, 직접 입력만. 코드는 남아 있음.
 - **배포 = 접근 코드가 있는 비공개 베타 URL**(일반 공개 아님). 출시 게이트(전문가 검수·법규·개인정보 처리방침·Codex 검증) 미충족이므로.
 - 앱 이름 **Nuvi**, 파란 브랜드 팔레트·마스코트, 아이콘은 **Lucide**(이모지 사용 안 함).
@@ -36,4 +36,4 @@
 - 공개 저장소이므로: 새 문서를 `docs/`에 추가할 때 이름·이메일·키·PC 경로가 없는지 직접 읽어 확인.
 
 ## 파일 지도
-`server/agent.js` 대화 흐름 · `server/rules.js` 안전 규칙 · `server/llm*.js` LLM(Groq/Anthropic/모의) · `server/guard.js` 접근 코드·한도 · `server/kb.js` 근거 검색 · `public/app.js` 화면(A2UI 렌더러) · `data/` 근거 데이터 · `docs/` 기획·설계 · `test/` 테스트.
+`server/agent.js` 대화 흐름 · `server/rules.js` 안전 규칙 · `server/llm*.js` LLM(Groq/모의) · `server/guard.js` 접근 코드·한도 · `server/kb.js` 근거 검색 · `public/app.js` 화면(A2UI 렌더러) · `data/` 근거 데이터 · `docs/` 기획·설계 · `test/` 테스트.

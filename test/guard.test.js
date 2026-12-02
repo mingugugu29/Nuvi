@@ -22,7 +22,7 @@ function req(port, method, p, { headers = {}, body } = {}) {
 }
 
 async function startServer(port, env) {
-  const child = spawn(process.execPath, ["server/index.js"], { cwd: root, env: { ...process.env, LLM_PROVIDER: "mock", GROQ_API_KEY: "", ANTHROPIC_API_KEY: "", FOODSAFETY_API_KEY: "", PORT: String(port), ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(process.execPath, ["server/index.js"], { cwd: root, env: { ...process.env, LLM_PROVIDER: "mock", GROQ_API_KEY: "", FOODSAFETY_API_KEY: "", PORT: String(port), ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let out = ""; child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (out += d));
   for (let i = 0; i < 60; i++) {
     await new Promise((r) => setTimeout(r, 250));
@@ -54,7 +54,7 @@ try {
   });
   await t("프록시 주소(X-Forwarded-For)가 붙은 키 설정 요청은 거부 — 외부에서 키를 못 바꾼다", async () => {
     const r = await req(18801, "GET", "/api/settings", { headers: { "X-Forwarded-For": "203.0.113.5" } }); assert.equal(r.status, 403);
-    const r2 = await req(18801, "POST", "/api/settings", { headers: { "X-Forwarded-For": "203.0.113.5" }, body: { anthropicKey: "x" } }); assert.equal(r2.status, 403);
+    const r2 = await req(18801, "POST", "/api/settings", { headers: { "X-Forwarded-For": "203.0.113.5" }, body: { groqKey: "x" } }); assert.equal(r2.status, 403);
   });
   await t("브랜드 이미지(히어로·아바타)가 올바른 형식으로 제공된다", async () => {
     const a = await req(18801, "GET", "/assets/nuvi-hero.webp"); assert.equal(a.status, 200); assert.equal(a.headers["content-type"], "image/webp");

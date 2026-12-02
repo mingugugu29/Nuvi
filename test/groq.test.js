@@ -1,7 +1,6 @@
 // Groq 연동 단위 테스트: 실제 네트워크 없이 fetch를 가짜로 바꿔 요청 모양과 오류 처리를 확인한다. 실행: npm run test:groq
 process.env.LLM_PROVIDER = "";
 process.env.GROQ_API_KEY = "gsk_test_key_not_real";
-process.env.ANTHROPIC_API_KEY = "";
 import assert from "node:assert/strict";
 const G = await import("../server/llm_groq.js");
 const L = await import("../server/llm.js");
@@ -25,7 +24,6 @@ try {
   await t("공급자 선택: 키가 있으면 groq, 강제 지정·모의 지정 존중", () => {
     assert.equal(L.provider(), "groq"); assert.equal(L.providerLabel(), "Groq, 미국");
     process.env.LLM_PROVIDER = "mock"; assert.equal(L.provider(), "mock"); assert.equal(L.llmAvailable(), false);
-    process.env.LLM_PROVIDER = "anthropic"; assert.equal(L.provider(), "mock"); // anthropic 지정인데 키 없음
     process.env.LLM_PROVIDER = "";
   });
   await t("추출: 올바른 주소·Bearer·모델·json_schema strict, 식별정보는 가려서 전송", async () => {

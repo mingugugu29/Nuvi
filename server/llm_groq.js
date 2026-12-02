@@ -5,6 +5,7 @@
 // 근거(2026-12-02 Groq 문서 확인): 엔드포인트 https://api.groq.com/openai/v1/chat/completions, Bearer 인증,
 //   openai/gpt-oss-120b 등은 json_schema strict 지원, 이미지 입력 모델(qwen/qwen3.8-27b, 프리뷰)은 json_object 모드와 함께 사용.
 //   이미지+json_schema 동시 사용은 문서에 없어서 json_object로 받고 코드에서 검증한다.
+import { COMPOSE_SYSTEM } from "./prompts.js";
 import { config } from "./env.js";
 import { scrubPII } from "./pii.js";
 import { SYMPTOMS } from "./rules.js";
@@ -114,10 +115,7 @@ export async function extract(text, stageHint) {
 }
 
 export async function compose({ stage, profileText, facts, chunks, userText, instruction }) {
-  const sys = [
-    "너는 'Nuvi' 영양제 상담 챗봇이다. 따뜻하고 짧게(최대 3문장) 한국어 존댓말로 답한다.",
-    "규칙: (1) 아래 [확정 사실]과 [근거]에 있는 내용만 말한다. (2) 용량·차단·경고는 [확정 사실]을 그대로 따르고 바꾸거나 더하지 않는다. (3) 진단하거나 치료를 약속하지 않는다. (4) 카드(화면)는 앱이 따로 보여주므로 카드 내용을 길게 반복하지 않는다. (5) 질문에 관련된 근거가 일부만 있으면 확인되는 부분을 답하고 부족한 맥락을 한 가지만 묻는다. 관련 근거가 전혀 없으면 지어내지 말고 질문 대상을 구체적으로 물어본다. 안전 판단이 필요한 경우 의사·약사 상담을 안내한다.",
-  ].join("\n");
+  const sys = COMPOSE_SYSTEM;
   const ctx = `[대화 단계] ${stage}\n[사용자 기준] ${profileText || "미확인"}\n[이번에 할 일] ${instruction}\n[확정 사실]\n${facts || "없음"}\n[근거]\n${(chunks || []).map((c, i) => `(${i + 1}) ${c.title}: ${c.text.replace(/\s+/g, " ").slice(0, 400)}`).join("\n") || "없음"}`;
   const out = await chat({
     model: config().groqModel,

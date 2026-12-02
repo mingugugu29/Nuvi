@@ -2,7 +2,6 @@
 process.env.LLM_PROVIDER = "mock";
 process.env.PHOTO_ENABLED = "1"; // 사진 흐름 테스트는 기능을 켠 상태로 (보류 상태는 photo_hold.test.js)
 process.env.GROQ_API_KEY = "";
-process.env.ANTHROPIC_API_KEY = "";
 process.env.FOODSAFETY_API_KEY = "";
 process.env.NUTRIMIND_TEST = "1";
 const { buildKB, search } = await import("../server/kb.js");

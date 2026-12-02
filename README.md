@@ -17,11 +17,9 @@ npm test                 # 모의 모드 대화 흐름 테스트
 | 키 | 쓰는 곳 | 없으면 |
 |----|---------|--------|
 | `GROQ_API_KEY` (현재 기본) | 대화 이해(구조화 추출), 답변 문장 생성, **라벨 사진 인식** | 모의 모드: 키워드 규칙 + 고정 문구, 사진 인식 불가(예시 라벨·직접 입력만) |
-| `ANTHROPIC_API_KEY` (선택) | 위와 같은 일. Groq 키가 없을 때만 대신 사용 | — |
 | `FOODSAFETY_API_KEY` | 사진에서 읽은 제품명으로 **국내 건강기능식품 신고 정보** 조회 (식품안전나라 Open API, 서비스 I0030) | 국내 DB 조회를 건너뜀 |
 
 - `GROQ_API_KEY`: Groq Console에서 발급. 텍스트 모델 `GROQ_MODEL`(기본 `openai/gpt-oss-120b`), 이미지 모델 `GROQ_VISION_MODEL`(기본 `qwen/qwen3.8-27b`, **프리뷰라 갑자기 사라질 수 있음**). 무료·개발자 플랜은 분당·하루 토큰 한도가 낮아(문서에 상충하는 수치 있음) 한도에 걸리면 서버가 규칙·고정 문구로 자동 대체합니다. Groq 문서 기준 입력·출력은 기본적으로 보관하지 않지만 신뢰성·악용 조사용 임시 로그가 최대 30일 남을 수 있어, 계정의 Data Controls에서 Zero Data Retention을 켜는 것을 권합니다.
-- `ANTHROPIC_API_KEY`(선택): Anthropic Console에서 발급. `LLM_PROVIDER=anthropic`으로 쓰거나 Groq 키가 없을 때 대신 쓰입니다. 모델은 `LLM_MODEL`.
 - `FOODSAFETY_API_KEY`: 식품안전나라 회원가입 → Open API에서 I0030 이용 신청. 응답 필드(PRDLST_NM·BSSH_NM·PRIMARY_FNCLTY·NTK_MTHD·IFTKN_ATNT_MATR_CN)는 공개 샘플로 확인했지만, **제품명 검색 파라미터(`/PRDLST_NM=…`)는 키를 넣은 뒤 실제 응답으로 확인이 필요**합니다.
 - `.env`는 git과 앱 번들에 넣지 않습니다(`.gitignore`). 키는 서버에만 있고 브라우저로 내려가지 않습니다.
 
@@ -33,7 +31,7 @@ server/index.js    HTTP 서버 (A2UI 요청-응답 전송)
 server/agent.js    대화 흐름: 동의 → 증상 → 프로필 카드 → 현재 복용(사진/직접) → 결과(영양소·시간표·병용) → 제품
 server/rules.js    안전 규칙 엔진: KDRI 2025 연령·성별별 기준·상한, 약물 상호작용, 병용, 레드플래그, 임신 상담 모드
 server/kb.js       RAG: 근거 문서·시드 데이터와 iHerb 제품 정보 → 분리된 BM25 검색
-server/llm.js      공급자 선택(Groq/Anthropic/모의). llm_groq.js·llm_anthropic.js: 추출(구조화 출력), 답변 생성(근거·확정 사실만), 라벨 판독(비전)
+server/llm.js      공급자 선택(Groq/모의). llm_groq.js·prompts.js(시스템 프롬프트): 추출(구조화 출력), 답변 생성(근거·확정 사실만), 라벨 판독(비전)
 server/products.js 국내 제품 조회(I0030) + iHerb 단일 성분 제품 매칭·예시 라벨
 ```
 
@@ -54,12 +52,12 @@ server/products.js 국내 제품 조회(I0030) + iHerb 단일 성분 제품 매�
 - **데이터 번들**: `data/refs`(근거 문서), `data/seed`(시드 JSON), `data/iherb_catalog.json`(제공된 엑셀에서 제품 ID 기준으로 중복 제거한 제품 309개)을 서버가 읽습니다. 제품 정보는 근거 검색과 분리되고 제품 화면의 참고 검색 결과에만 쓰입니다. 원본(MR_project)의 근거·시드가 바뀌면 `npm run sync-data`로 갱신하고, `npm run check-data`로 확인합니다.
 - **보호 장치**(`server/guard.js`, 환경변수는 `.env.example` 참고):
   - `ACCESS_CODE` — 코드를 모르면 대화할 수 없습니다. 틀리게 8번 입력하면 15분 잠깁니다.
-  - IP별 분당·시간당·사진 한도, 서버 전체 하루 상한(`DAILY_CAP`) — **API 비용이 끝없이 나가지 않게 하는 장치**입니다. Groq(또는 Anthropic) Console에서도 사용량·지출 한도를 확인하고 설정하세요.
+  - IP별 분당·시간당·사진 한도, 서버 전체 하루 상한(`DAILY_CAP`) — **API 비용이 끝없이 나가지 않게 하는 장치**입니다. Groq Console에서도 사용량·지출 한도를 확인하고 설정하세요.
   - HTTPS 프록시 뒤에서도 출처 검사가 동작합니다(`TRUST_PROXY=1`).
   - API 키 설정 화면(`/api/settings`)은 이 컴퓨터(localhost)에서만 열립니다. 배포 서버에서는 키를 **호스팅 환경변수로만** 넣습니다.
 - **인스턴스는 1개**: 대화(세션)가 서버 메모리에 있습니다. 서버를 재시작하면 대화가 사라집니다.
-- **Render 예시**: `render.yaml` (미검증). 환경변수 `ACCESS_CODE`, `ANTHROPIC_API_KEY`, `FOODSAFETY_API_KEY`는 대시보드에서 직접 입력합니다.
-- **중지·키 교체**: 호스팅 대시보드에서 서비스를 중지하거나 환경변수를 바꾸고 다시 배포합니다. 키가 노출된 것 같으면 Groq(또는 Anthropic) Console에서 즉시 키를 폐기하세요.
+- **Render 예시**: `render.yaml` (미검증). 환경변수 `ACCESS_CODE`, `GROQ_API_KEY`, `FOODSAFETY_API_KEY`는 대시보드에서 직접 입력합니다.
+- **중지·키 교체**: 호스팅 대시보드에서 서비스를 중지하거나 환경변수를 바꾸고 다시 배포합니다. 키가 노출된 것 같으면 Groq Console에서 즉시 키를 폐기하세요.
 - **테스트**: `npm test` — 대화 흐름 26건(모의 모드) + 사진 보류 6건 + Groq 연동 11건(가짜 서버) + 배포 보호 장치 13건.
 - **공개 저장소 점검**: 이 저장소는 공개입니다. 푸시할 때마다 `scripts/publish-check.js`가 자동으로 돌아 API 키·비밀·이메일·전화번호·PC 경로, 그리고 개인 식별 문구를 찾고 있으면 푸시를 막습니다(`.git/hooks/pre-push`). 개인 식별 문구 목록은 커밋하지 않는 `.publish-denylist`에 있습니다. 수동 실행: `npm run check-publish`. 훅은 로컬 설정이라 새로 clone하면 `.git/hooks/pre-push`를 다시 만들어야 합니다.
 

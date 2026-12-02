@@ -3,18 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nuvi — 나에게 딱 맞는 영양제 추천</title>
+<title>Nuvi — 영양제 뉴비들을 위한 추천</title>
 <meta name="theme-color" content="#0B5BD3">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <div class="app">
+  <section id="cover" class="cover" aria-label="Nuvi 시작 화면">
+    <div class="stage">
+      <img src="/assets/nuvi-hero.webp?v=2" alt="Nuvi. 고글과 망토를 한 캐릭터가 엄지를 들고 있어요" width="720" height="1279">
+      <p class="tagline">영양제 뉴비들을 위한</p>
+      <button id="ctaBtn" class="btn cta" type="button">추천받기</button>
+    </div>
+  </section>
   <header class="top">
     <img class="logo" src="/assets/nuvi-avatar.png" alt="" width="38" height="38">
     <div class="title">
       <strong>Nuvi</strong>
-      <span id="subtitle">나에게 딱 맞는 영양제 추천</span>
+      <span id="subtitle">영양제 뉴비들을 위한 추천</span>
     </div>
     <span id="mode" class="mode"></span>
     <button id="keyBtn" class="ghost" type="button">API 키</button>
@@ -48,11 +55,6 @@
       <span class="t-caption">대화 이해·답변 생성·라벨 사진 인식에 써요(현재 기본). 발급: Groq Console</span>
     </div>
     <div class="field">
-      <label for="kAnthropic">Anthropic API 키 (선택) <span id="sAnthropic" class="kstat"></span></label>
-      <input id="kAnthropic" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
-      <span class="t-caption">Groq 키가 없을 때만 대신 써요. 발급: Anthropic Console</span>
-    </div>
-    <div class="field">
       <label for="kFood">식품안전나라 Open API 키 <span id="sFood" class="kstat"></span></label>
       <input id="kFood" type="password" autocomplete="off" spellcheck="false" placeholder="인증키">
       <span class="t-caption">사진에서 읽은 제품을 국내 건강기능식품 신고 정보에서 찾아요. 발급: 식품안전나라 Open API → I0030 이용 신청</span>
@@ -64,7 +66,7 @@
       <button type="button" id="keysClose" class="btn default">닫기</button>
     </div>
     <details class="t-caption"><summary>저장된 키 지우기</summary>
-      <div class="keysbtns"><button type="button" id="clearG" class="btn default">Groq 키 지우기</button><button type="button" id="clearA" class="btn default">Anthropic 키 지우기</button><button type="button" id="clearF" class="btn default">식품안전나라 키 지우기</button></div>
+      <div class="keysbtns"><button type="button" id="clearG" class="btn default">Groq 키 지우기</button><button type="button" id="clearF" class="btn default">식품안전나라 키 지우기</button></div>
     </details>
   </form>
 </dialog>

@@ -59,10 +59,14 @@ async function api(method, path, payload, retried = false) {
 }
 async function start() {
   chat.textContent = ""; surfaces.clear(); quickEl.textContent = ""; devlog.textContent = "";
-  chat.append(el("img", { class: "hero", src: "/assets/nuvi-hero.webp", alt: "Nuvi — 나에게 딱 맞는 영양제 추천. 고글과 망토를 한 캐릭터가 엄지를 들고 있어요", width: 230, height: 409 }));
   const r = await api("POST", "/api/session");
   try { const h = await api("GET", "/api/health"); const cam = document.querySelector("label.iconbtn"); if (cam) cam.hidden = !h.photo; } catch { /* 표시 실패는 무시 */ }
   sessionId = r.sessionId; setMode(r.mode); play(r.events);
+}
+// 표지 → 채팅 화면: 표지를 옆으로 밀어내고 동의 카드 첫 항목으로 포커스를 옮긴다
+function enterChat() {
+  const c = $("#cover"); c.classList.add("gone"); c.setAttribute("inert", "");
+  setTimeout(() => { c.hidden = true; const first = chat.querySelector(".surface input:not([disabled])"); if (first) first.focus({ preventScroll: true }); }, 450);
 }
 function setMode(m) { const e = $("#mode"); e.textContent = m === "llm" ? "AI 연결됨" : "모의 모드 (API 키 없음)"; e.className = "mode " + (m === "llm" ? "llm" : ""); }
 async function withTyping(fn) {
@@ -281,13 +285,12 @@ function dev(dir, title, obj) {
 // ---------- API 키 설정 ----------
 const dlg = $("#keys"), kMsg = $("#keysMsg");
 function showKeyStatus(st) {
-  const g = $("#sGroq"), a = $("#sAnthropic"), f = $("#sFood");
+  const g = $("#sGroq"), f = $("#sFood");
   g.textContent = st.groq.set ? "· 저장됨 " + st.groq.masked : "· 없음"; g.className = "kstat" + (st.groq.set ? " on" : "");
-  a.textContent = st.anthropic.set ? "· 저장됨 " + st.anthropic.masked : "· 없음"; a.className = "kstat" + (st.anthropic.set ? " on" : "");
   f.textContent = st.foodsafety.set ? "· 저장됨 " + st.foodsafety.masked : "· 없음"; f.className = "kstat" + (st.foodsafety.set ? " on" : "");
 }
 async function openKeys() {
-  kMsg.textContent = ""; $("#kGroq").value = ""; $("#kAnthropic").value = ""; $("#kFood").value = "";
+  kMsg.textContent = ""; $("#kGroq").value = ""; $("#kFood").value = "";
   try { const st = await api("GET", "/api/settings"); csrf = st.csrf || ""; showKeyStatus(st); dlg.showModal(); }
   catch (e) { alertInChat(e.message === "local_only" ? "API 키는 이 컴퓨터에서 http://localhost:8787 로 연 화면에서만 바꿀 수 있어요." : "설정을 불러오지 못했어요."); }
 }
@@ -296,19 +299,18 @@ async function saveKeys(payload, done) {
   kMsg.textContent = "저장하는 중…";
   try {
     const st = await api("POST", "/api/settings", payload);
-    showKeyStatus(st); $("#kGroq").value = ""; $("#kAnthropic").value = ""; $("#kFood").value = "";
+    showKeyStatus(st); $("#kGroq").value = ""; $("#kFood").value = "";
     kMsg.textContent = done; const h = await api("GET", "/api/health"); setMode(h.mode);
   } catch (e) { kMsg.textContent = e.message === "invalid_key_format" ? "키 형식이 올바르지 않아요(공백·한글 없이 붙여 넣어 주세요)." : "저장하지 못했어요: " + e.message; }
 }
 $("#keyBtn").addEventListener("click", openKeys);
 $("#keysClose").addEventListener("click", () => dlg.close());
 $("#keysSave").addEventListener("click", () => {
-  const g = $("#kGroq").value.trim(), a = $("#kAnthropic").value.trim(), f = $("#kFood").value.trim();
-  if (!g && !a && !f) { kMsg.textContent = "넣을 키를 입력해 주세요."; return; }
-  saveKeys({ groqKey: g || null, anthropicKey: a || null, foodsafetyKey: f || null }, "저장했어요. 바로 적용돼요. \"연결 확인\"으로 키가 맞는지 확인해 보세요.");
+  const g = $("#kGroq").value.trim(), f = $("#kFood").value.trim();
+  if (!g && !f) { kMsg.textContent = "넣을 키를 입력해 주세요."; return; }
+  saveKeys({ groqKey: g || null, foodsafetyKey: f || null }, "저장했어요. 바로 적용돼요. \"연결 확인\"으로 키가 맞는지 확인해 보세요.");
 });
 $("#clearG").addEventListener("click", () => saveKeys({ clear: ["groqKey"] }, "Groq 키를 지웠어요. 다른 AI 키가 없으면 모의 모드로 바뀌어요."));
-$("#clearA").addEventListener("click", () => saveKeys({ clear: ["anthropicKey"] }, "Anthropic 키를 지웠어요. 모의 모드로 바뀌어요."));
 $("#clearF").addEventListener("click", () => saveKeys({ clear: ["foodsafetyKey"] }, "식품안전나라 키를 지웠어요."));
 $("#keysTest").addEventListener("click", async () => {
   kMsg.textContent = "확인하는 중…";
@@ -338,6 +340,7 @@ if (SR) {
 }
 
 // ---------- 시작 ----------
+$("#ctaBtn").addEventListener("click", enterChat);
 $("#form").addEventListener("submit", (e) => { e.preventDefault(); sendText(input.value); });
 $("#photo").addEventListener("change", (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) sendPhotos(fs); });
 $("#devBtn").addEventListener("click", (e) => { const d = $("#dev"); d.hidden = !d.hidden; e.currentTarget.setAttribute("aria-pressed", String(!d.hidden)); });

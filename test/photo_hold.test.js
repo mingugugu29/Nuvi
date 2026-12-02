@@ -1,7 +1,6 @@
 // 라벨 사진 기능 보류(PHOTO_ENABLED 꺼짐) 상태 테스트. 실행: npm run test:photo-hold
 process.env.LLM_PROVIDER = "mock";
 process.env.GROQ_API_KEY = "";
-process.env.ANTHROPIC_API_KEY = "";
 process.env.FOODSAFETY_API_KEY = "";
 process.env.PHOTO_ENABLED = "";
 process.env.NUTRIMIND_TEST = "1";
