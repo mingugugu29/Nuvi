@@ -1,6 +1,6 @@
 // 배포 보호 장치 테스트: 접근 코드, HTTPS 출처, 사용량 한도, 키 설정 라우트 차단. 실행: npm run test:guard
 // 서버를 별도 프로세스로 띄워서(모의 모드, 키 없음) 실제 HTTP로 확인한다.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +32,11 @@ async function startServer(port, env) {
 }
 
 // ── 1. 접근 코드 + 출처 + 설정 라우트 ─────────────────────────────
+await t("Render에서 접근 코드가 없으면 서버가 시작하지 않는다", () => {
+  const r = spawnSync(process.execPath, ["server/index.js"], { cwd: root, env: { ...process.env, RENDER: "true", ACCESS_CODE: "" }, encoding: "utf8" });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /ACCESS_CODE is required on Render/);
+});
 let S = await startServer(18801, { ACCESS_CODE: "beta-test-code", TRUST_PROXY: "1", RATE_PER_MIN: "1000", SESSIONS_PER_HOUR: "1000" });
 try {
   await t("health는 코드 없이 열린다", async () => { const r = await req(18801, "GET", "/api/health"); assert.equal(r.status, 200); assert.equal(r.json.ok, true); });

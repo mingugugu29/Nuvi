@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { loadEnv, config, ROOT } from "./env.js";
 loadEnv();
+if (process.env.RENDER === "true" && !process.env.ACCESS_CODE?.trim()) throw new Error("ACCESS_CODE is required on Render");
 const { buildKB } = await import("./kb.js");
 const A = await import("./agent.js");
 const { llmAvailable, resetClient, testKey, provider, modelName } = await import("./llm.js");
