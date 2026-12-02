@@ -60,8 +60,13 @@ server/products.js 국내 제품 조회(I0030) + 예시 제품·예시 라벨
 - **인스턴스는 1개**: 대화(세션)가 서버 메모리에 있습니다. 서버를 재시작하면 대화가 사라집니다.
 - **Render 예시**: `render.yaml` (미검증). 환경변수 `ACCESS_CODE`, `ANTHROPIC_API_KEY`, `FOODSAFETY_API_KEY`는 대시보드에서 직접 입력합니다.
 - **중지·키 교체**: 호스팅 대시보드에서 서비스를 중지하거나 환경변수를 바꾸고 다시 배포합니다. 키가 노출된 것 같으면 Groq(또는 Anthropic) Console에서 즉시 키를 폐기하세요.
-- **테스트**: `npm test` — 대화 흐름 26건(모의 모드) + Groq 연동 9건(가짜 서버) + 배포 보호 장치 13건.
+- **테스트**: `npm test` — 대화 흐름 26건(모의 모드) + 사진 보류 6건 + Groq 연동 11건(가짜 서버) + 배포 보호 장치 13건.
 - **공개 저장소 점검**: 이 저장소는 공개입니다. 푸시할 때마다 `scripts/publish-check.js`가 자동으로 돌아 API 키·비밀·이메일·전화번호·PC 경로, 그리고 개인 식별 문구를 찾고 있으면 푸시를 막습니다(`.git/hooks/pre-push`). 개인 식별 문구 목록은 커밋하지 않는 `.publish-denylist`에 있습니다. 수동 실행: `npm run check-publish`. 훅은 로컬 설정이라 새로 clone하면 `.git/hooks/pre-push`를 다시 만들어야 합니다.
+
+## 현재 보류 중인 기능 · 아이콘
+
+- **라벨 사진 인식은 보류 중**입니다(기본 꺼짐). 화면의 카메라 버튼·사진 업로드 카드·사진 관련 안내와 동의 문구가 나타나지 않고, 먹는 성분은 직접 입력으로만 받습니다. 다시 켜려면 환경변수 `PHOTO_ENABLED=1`. 보류 상태 테스트는 `npm run test:photo-hold`.
+- **아이콘은 [Lucide](https://lucide.dev)** (ISC 라이선스, `public/LICENSE-lucide.txt`)를 `public/icons.js`에 필요한 것만 내장해 씁니다. 이모지는 쓰지 않습니다.
 
 ## 아직 아닌 것 (MVP 한계)
 

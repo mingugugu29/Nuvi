@@ -1,5 +1,6 @@
 // 클라이언트: 채팅 + A2UI v1.0 렌더러(앱 전용 카탈로그 urn:nutrimind:a2ui:catalog:v1)
 // 사용자 입력은 모두 textContent로 넣는다 (innerHTML 금지).
+import { icon } from "/icons.js";
 const $ = (s) => document.querySelector(s);
 const chat = $("#chat"), quickEl = $("#quick"), input = $("#input"), devlog = $("#devlog");
 let sessionId = null;
@@ -60,6 +61,7 @@ async function start() {
   chat.textContent = ""; surfaces.clear(); quickEl.textContent = ""; devlog.textContent = "";
   chat.append(el("img", { class: "hero", src: "/assets/nuvi-hero.webp", alt: "Nuvi — 나에게 딱 맞는 영양제 추천. 고글과 망토를 한 캐릭터가 엄지를 들고 있어요", width: 230, height: 409 }));
   const r = await api("POST", "/api/session");
+  try { const h = await api("GET", "/api/health"); const cam = document.querySelector("label.iconbtn"); if (cam) cam.hidden = !h.photo; } catch { /* 표시 실패는 무시 */ }
   sessionId = r.sessionId; setMode(r.mode); play(r.events);
 }
 function setMode(m) { const e = $("#mode"); e.textContent = m === "llm" ? "AI 연결됨" : "모의 모드 (API 키 없음)"; e.className = "mode " + (m === "llm" ? "llm" : ""); }
@@ -133,14 +135,16 @@ function applyMessage(m) {
   }
 }
 
-// ---------- 그림 요소(아이콘) ----------
-const NUTRIENT_ICONS = [[/비타민 ?D|D3/i, "☀️", "#FFF3C4"], [/비타민 ?C/i, "🍊", "#FFE3C2"], [/오메가|EPA|DHA/i, "🐟", "#D6F0FF"], [/칼슘/, "🦴", "#EDEFF5"], [/철/, "🩸", "#FFD9D9"], [/마그네슘/, "🌙", "#E3DDFF"], [/B12|비타민 ?B/i, "⚡", "#FFF0B8"], [/엽산/, "🌿", "#DDF5DD"], [/아연/, "🛡️", "#DCEBFF"], [/비타민 ?A/i, "👁️", "#FFE9CF"], [/셀레늄/, "✨", "#F1E4FF"], [/프로바이오/, "🦠", "#DFF5EA"], [/CoQ10|코엔자임/i, "❤️", "#FFE0E6"], [/루테인/, "👀", "#E4F4DA"], [/멜라토닌/, "😴", "#E3DDFF"], [/단백질|크레아틴/, "💪", "#E4EEFF"]];
+// ---------- 그림 요소(Lucide 아이콘) ----------
+// [이름 정규식, lucide 아이콘, 아이콘 색, 배경색]
+const NUTRIENT_ICONS = [[/비타민 ?D|D3/i, "sun", "#B7791F", "#FFF3C4"], [/비타민 ?C/i, "citrus", "#C2410C", "#FFE3C2"], [/오메가|EPA|DHA/i, "fish", "#0369A1", "#D6F0FF"], [/칼슘/, "bone", "#475569", "#EDEFF5"], [/철/, "droplet", "#B91C1C", "#FFD9D9"], [/마그네슘/, "moon", "#5B21B6", "#E3DDFF"], [/B12|비타민 ?B/i, "zap", "#A16207", "#FFF0B8"], [/엽산/, "leaf", "#166534", "#DDF5DD"], [/아연/, "shield", "#1D4ED8", "#DCEBFF"], [/비타민 ?A|루테인/i, "eye", "#C2410C", "#FFE9CF"], [/셀레늄/, "sparkles", "#7E22CE", "#F1E4FF"], [/프로바이오/, "bug", "#047857", "#DFF5EA"], [/CoQ10|코엔자임/i, "heart-pulse", "#BE123C", "#FFE0E6"], [/멜라토닌/, "bed", "#5B21B6", "#E3DDFF"], [/단백질|크레아틴/, "dumbbell", "#1D4ED8", "#E4EEFF"]];
 function nutrientIcon(name) {
   const hit = NUTRIENT_ICONS.find(([re]) => re.test(name || ""));
-  const [, emoji, bg] = hit || [null, "💊", "#E1EEFF"];
-  return el("span", { class: "nico", style: "background:" + bg, "aria-hidden": "true" }, emoji);
+  const [, ic, color, bg] = hit || [null, "pill", "#0B5BD3", "#E1EEFF"];
+  return el("span", { class: "nico", style: "background:" + bg + ";color:" + color, "aria-hidden": "true" }, icon(ic, 22));
 }
-const SLOT_ICONS = { "아침": "🌅", "식사 후": "🍚", "식사 전": "🥣", "공복": "💧", "자기 전": "🌙", "운동 후": "🏃", "아무 때나": "🕒" };
+const SLOT_ICONS = { "아침": "sunrise", "식사 후": "utensils", "식사 전": "utensils", "공복": "glass-water", "자기 전": "moon", "운동 후": "activity", "아무 때나": "clock" };
+const titled = (ic, text, cls) => el("b", { class: "icb " + (cls || "") }, icon(ic, 18), el("span", {}, text));
 const GRADE_TEXT = { A: "강함", B: "보통", C: "약함" };
 const GRADE_HELP = { A: "여러 임상시험·메타분석이 뒷받침해요", B: "근거가 중간이거나 연구 결과가 엇갈려요", C: "근거가 제한적이에요" };
 
@@ -188,7 +192,7 @@ function comp(sid, s, c, off) {
       const lab = s.comps[c.child];
       return el("button", { type: "button", class: "btn " + (c.variant === "primary" ? "" : "default"), disabled: off, onclick: () => sendAction(sid, c) }, lab ? val(lab.text) : "");
     }
-    case "WarningBanner": return el("div", { class: "banner " + (c.severity || "info"), role: "alert" }, el("b", {}, (c.severity === "high" ? "⚠️ " : c.severity === "mid" ? "⚡ " : "ℹ️ ") + c.title), el("p", {}, c.body));
+    case "WarningBanner": return el("div", { class: "banner " + (c.severity || "info"), role: "alert" }, el("b", { class: "icb" }, icon(c.severity === "info" ? "info" : "triangle-alert", 18), el("span", {}, c.title)), el("p", {}, c.body));
     case "NutrientCard": {
       const card = el("article", { class: "card" }, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("h3", {}, c.name)), el("span", { class: "grade " + c.evidenceLevel, tabindex: "0", title: "근거 등급 " + c.evidenceLevel + ": " + (GRADE_HELP[c.evidenceLevel] || "") }, "근거 " + c.evidenceLevel + (GRADE_TEXT[c.evidenceLevel] ? " · " + GRADE_TEXT[c.evidenceLevel] : ""))), el("div", { class: "why" }, c.reason));
       if (c.hasDose) {
@@ -200,10 +204,10 @@ function comp(sid, s, c, off) {
       card.append(el("div", { class: "src" }, "출처: " + (c.sourceIds || []).join(", ")));
       return card;
     }
-    case "TimingCard": return el("article", { class: "card" }, el("b", { class: "ctitle" }, "🕒 언제 먹으면 좋을까요"),
-      ...c.slots.map((x) => el("div", { class: "slot" }, el("div", { class: "tag" }, (SLOT_ICONS[x.slot] || "🕒") + " " + x.slot), el("div", {}, el("b", {}, x.items), el("span", {}, x.why)))),
+    case "TimingCard": return el("article", { class: "card" }, titled("clock", "언제 먹으면 좋을까요", "ctitle"),
+      ...c.slots.map((x) => el("div", { class: "slot" }, el("div", { class: "tag icb" }, icon(SLOT_ICONS[x.slot] || "clock", 14), el("span", {}, x.slot)), el("div", {}, el("b", {}, x.items), el("span", {}, x.why)))),
       ...c.notes.map((n) => el("div", { class: "note" }, "· " + n.text)));
-    case "PairCard": return el("article", { class: "card" }, el("b", { class: "ctitle" }, "🤝 같이 먹어도 될까요"),
+    case "PairCard": return el("article", { class: "card" }, titled("handshake", "같이 먹어도 될까요", "ctitle"),
       ...c.rows.map((r) => el("div", { class: "pair" }, el("div", { class: "head" }, el("b", {}, r.pair), el("span", { class: "pchip " + r.type }, r.label)), el("p", {}, r.text))),
       el("div", { class: "src" }, c.note));
     case "PhotoCapture": {
@@ -212,17 +216,17 @@ function comp(sid, s, c, off) {
       return el("div", { class: "field" }, el("label", { class: "upload" }, c.label, f), el("div", { class: "t-caption" }, c.hint || ""));
     }
     case "LabelAnalysisCard": {
-      const lab0 = "📷 ";
+      const lab0 = null;
       const t = el("div", { class: "tbl" }, el("div", { class: "h" }, "성분"), el("div", { class: "h" }, "1회분"), el("div", { class: "h" }, "하루 기준·상한"), el("div", { class: "h" }, "비교"));
       for (const r of c.rows) t.append(el("div", {}, el("b", {}, r.name)), el("div", {}, r.amount), el("div", {}, r.ref), el("div", { class: r.level === "ok" ? "good" : "bad" }, r.status));
-      return el("article", { class: "card" }, c.sample ? el("div", { class: "tag-sample" }, "예시 라벨 · 실제 제품 아님") : null, el("b", { class: "ctitle" }, lab0 + c.name), c.servingText ? el("div", { class: "t-caption" }, "섭취량 표기: " + c.servingText) : null,
+      return el("article", { class: "card" }, c.sample ? el("div", { class: "tag-sample" }, "예시 라벨 · 실제 제품 아님") : null, titled("camera", c.name, "ctitle"), c.servingText ? el("div", { class: "t-caption" }, "섭취량 표기: " + c.servingText) : null,
         el("div", { class: "t-caption" }, c.bandLabel + "의 하루 기준(식사 포함)에 1회분이 몇 %인지 참고로 보여드려요. 적정 여부 판정이 아니에요."), t,
         el("div", { class: "t-caption" }, c.domestic), c.notes ? el("div", { class: "src" }, "판독 메모: " + c.notes) : null);
     }
-    case "ProductCard": return el("article", { class: "card" }, el("div", { class: "tag-sample" }, "예시 제품 · 실제 판매 제품 아님"), el("b", { class: "ctitle" }, "🛒 " + c.name), el("div", { class: "hold" }, c.check),
+    case "ProductCard": return el("article", { class: "card" }, el("div", { class: "tag-sample" }, "예시 제품 · 실제 판매 제품 아님"), titled("shopping-cart", c.name, "ctitle"), el("div", { class: "hold" }, c.check),
       el("div", { class: "src" }, "앱이 제휴 링크로 수수료를 받을 수 있어요. 추천 순서에는 영향이 없어요."),
       el("button", { type: "button", class: "btn", onclick: () => sendAction(sid, c) }, "iHerb에서 보기 (예시)"));
-    case "RedFlagBanner": return el("div", { class: "flag", role: "alert" }, el("b", {}, "🚨 " + c.title), el("p", {}, c.body));
+    case "RedFlagBanner": return el("div", { class: "flag", role: "alert" }, el("b", { class: "icb" }, icon("siren", 20), el("span", {}, c.title)), el("p", {}, c.body));
     case "ConsultNotice": return el("div", { class: "consult" }, el("small", {}, "의사 상담 모드"), el("b", {}, c.title), el("p", {}, c.body));
     case "ConsultSummaryCard": return el("article", { class: "card" }, el("div", { class: "head" }, el("b", {}, "진료용 요약"), el("span", { class: "src" }, c.date)),
       el("dl", {}, el("dt", {}, "상태"), el("dd", {}, el("b", {}, c.status)), el("dt", {}, "영양제"), el("dd", {}, c.supp), el("dt", {}, "약"), el("dd", {}, c.drugs)));

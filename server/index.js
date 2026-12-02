@@ -36,7 +36,7 @@ const audit = (route, sid, events) => console.log(new Date().toISOString(), rout
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://x");
-    if (req.method === "GET" && url.pathname === "/api/health") return send(res, 200, { ok: true, mode: llmAvailable() ? "llm" : "mock", provider: provider(), chunks: n, foodsafety: !!config().foodsafetyKey });
+    if (req.method === "GET" && url.pathname === "/api/health") return send(res, 200, { ok: true, mode: llmAvailable() ? "llm" : "mock", provider: provider(), photo: config().photoEnabled, chunks: n, foodsafety: !!config().foodsafetyKey });
     // API 키 설정 — 키 값은 응답·로그에 남기지 않는다
     if (url.pathname.startsWith("/api/settings")) {
       if (!SET.isLocal(req)) return send(res, 403, { error: "local_only", message: "API 키는 이 컴퓨터에서 http://localhost:" + cfg.port + " 로 연 화면에서만 바꿀 수 있어요." });

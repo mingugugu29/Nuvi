@@ -3,10 +3,13 @@ import crypto from "node:crypto";
 import * as R from "./rules.js";
 import { search } from "./kb.js";
 import * as L from "./llm.js";
+import { config } from "./env.js";
 import { surface, txt, btn, pick } from "./a2ui.js";
 import { searchDomestic, SAMPLE_PRODUCTS, SAMPLE_LABELS } from "./products.js";
 
 const sessions = new Map();
+const photoOn = () => config().photoEnabled; // 라벨 사진 기능은 보류 중(PHOTO_ENABLED=1이면 켜짐)
+const PHOTO_HOLD = "라벨 사진 인식은 아직 준비 중이에요. 대신 먹고 있는 성분을 아래 카드에서 직접 골라 적어 주세요.";
 const CONSULT = ["pregnant", "lactating", "planning"];
 const TIMING = { morning: ["아침", "아침 식사와 함께 먹기 편해요"], after_meal: ["식사 후", "지방이 있는 식사 뒤에 흡수가 잘 돼요"], with_meal: ["식사 후", "식사와 함께 먹으면 위가 편해요"], bedtime: ["자기 전", "자기 30분~1시간 전이 편하다는 사람이 많아요"], empty_stomach: ["공복", "공복에 흡수가 잘 되지만 속이 불편하면 식후로"], before_meal: ["식사 전", "식사 전에 먹는 제품이 많아요(제품 표시 확인)"], anytime: ["아무 때나", "매일 같은 시간이면 돼요"], after_workout: ["운동 후", "운동 뒤에 먹는 경우가 많아요"] };
 
@@ -18,9 +21,9 @@ export function newSession() {
   ev.push(text("안녕하세요, Nuvi예요. 대화하면서 지금 몸 상태에 맞는 영양소와 제품, 먹는 시간, 같이 먹어도 되는지까지 함께 찾아 드릴게요.\n시작하기 전에 아래 내용을 확인해 주세요."));
   ev.push(...cards(surface(nid(s, "consent"), [
     txt("c_title", "시작하기 전에", "h4"),
-    txt("c_body", "· 일반 건강정보이며 의사·약사의 진단이나 처방을 대신하지 않아요.\n· 임신·수유 중이거나 약을 먹고 있다면 전문가와 꼭 상담하세요.\n· 대화 내용과 사진은 답을 만드는 데만 쓰고 앱에 저장하지 않아요. 언제든 대화를 지울 수 있어요."),
+    txt("c_body", "· 일반 건강정보이며 의사·약사의 진단이나 처방을 대신하지 않아요.\n· 임신·수유 중이거나 약을 먹고 있다면 전문가와 꼭 상담하세요.\n" + (photoOn() ? "· 대화 내용과 사진은" : "· 대화 내용은") + " 답을 만드는 데만 쓰고 앱에 저장하지 않아요. 언제든 대화를 지울 수 있어요."),
     { id: "cb_health", component: "CheckBox", label: "(필수) 건강정보(민감정보) 수집·이용에 동의해요", value: { "@path": "/consent/health" } },
-    { id: "cb_ai", component: "CheckBox", label: "(필수) 더 정확한 답을 위해 대화 내용과 라벨 사진을 외부 AI 서비스" + (L.provider() === "mock" ? "" : "(" + L.providerLabel() + ")") + "로 보내는 데 동의해요. 보내기 전에 대화의 전화번호·이메일·주민번호는 가리고, 앱은 원문과 사진을 저장하지 않아요. 사진 속 글자는 가릴 수 없으니 제품 라벨만 찍어 주세요", value: { "@path": "/consent/ai" } },
+    { id: "cb_ai", component: "CheckBox", label: "(필수) 더 정확한 답을 위해 대화 내용" + (photoOn() ? "과 라벨 사진" : "") + "을 외부 AI 서비스" + (L.provider() === "mock" ? "" : "(" + L.providerLabel() + ")") + "로 보내는 데 동의해요. 보내기 전에 대화의 전화번호·이메일·주민번호는 가리고, 앱은 원문" + (photoOn() ? "과 사진" : "") + "을 저장하지 않아요." + (photoOn() ? " 사진 속 글자는 가릴 수 없으니 제품 라벨만 찍어 주세요" : ""), value: { "@path": "/consent/ai" } },
     btn("btn_consent", "동의하고 시작하기", "acceptConsent", { health: { "@path": "/consent/health" }, ai: { "@path": "/consent/ai" } }, "동의했어요"),
   ], { consent: { health: false, ai: false } })));
   return { sessionId: s.id, events: ev, mode: L.llmAvailable() ? "llm" : "mock" };
@@ -186,7 +189,7 @@ async function next(s, userText, note) {
   }
   if (s.stage === "profile") {
     const miss = missing(s.sf);
-    if (!miss.length) { s.stage = "current"; return ev.concat([lock(), log("안전 확인", safetyLog(s)), await say(s, { instruction: "확인한 기준을 한 문장으로 말하고, 지금 따로 먹는 영양제가 있는지 물어라(사진·직접 입력 가능). 상한을 넘지 않는지 보려는 이유를 짧게.", facts: "사용자 기준: " + R.bandLabel(s.sf), fallback: R.bandLabel(s.sf) + " 기준으로 볼게요. 지금 따로 먹고 있는 영양제가 있으세요? 이미 먹는 양과 합쳐 상한을 넘지 않는지 보려고요. 라벨 사진을 보여주셔도 돼요.", userText })], [quick(["없어요", "있어요, 사진으로 보여줄게요", "직접 입력할게요"])]); }
+    if (!miss.length) { s.stage = "current"; return ev.concat([lock(), log("안전 확인", safetyLog(s)), await say(s, { instruction: "확인한 기준을 한 문장으로 말하고, 지금 따로 먹는 영양제가 있는지 물어라(" + (photoOn() ? "사진·" : "") + "직접 입력 가능). 상한을 넘지 않는지 보려는 이유를 짧게.", facts: "사용자 기준: " + R.bandLabel(s.sf), fallback: R.bandLabel(s.sf) + " 기준으로 볼게요. 지금 따로 먹고 있는 영양제가 있으세요? 이미 먹는 양과 합쳐 상한을 넘지 않는지 보려고요." + (photoOn() ? " 라벨 사진을 보여주셔도 돼요." : " 먹는 성분은 직접 입력해 주시면 돼요."), userText })], [quick(photoOn() ? ["없어요", "있어요, 사진으로 보여줄게요", "직접 입력할게요"] : ["없어요", "직접 입력할게요"])]); }
     if (!s.profileSurface) {
       // 카드 하나로 한 번에 묻는다. 같은 내용을 글로 또 묻지 않는다(오너 지적 2026-12-01)
       s.profileSurface = nid(s, "profile");
@@ -215,7 +218,7 @@ async function next(s, userText, note) {
       return recommend(s, userText);
     }
     if (s.current === "none") return recommend(s, userText);
-    return [text("지금 따로 먹는 영양제가 있으세요? 없으면 \"없어요\", 있으면 사진이나 직접 입력으로 알려 주세요."), quick(["없어요", "있어요, 사진으로 보여줄게요", "직접 입력할게요"])];
+    return [text("지금 따로 먹는 영양제가 있으세요? 없으면 \"없어요\", 있으면 " + (photoOn() ? "사진이나 " : "") + "직접 입력으로 알려 주세요."), quick(photoOn() ? ["없어요", "있어요, 사진으로 보여줄게요", "직접 입력할게요"] : ["없어요", "직접 입력할게요"])];
   }
   return [text("말씀을 잘 이해하지 못했어요. 신경 쓰이는 증상이나 궁금한 점을 다시 말해 주실래요?")];
 }
@@ -272,6 +275,7 @@ function addExisting(s, id, amt, from) {
 
 // ---------- 사진 ----------
 function photoAsk(s, mentioned) {
+  if (!photoOn()) { s.current = "manual"; return [text(PHOTO_HOLD)].concat(manualAsk(s)); }
   return [text(mentioned ? "어떤 제품인지 알면 겹치는 성분을 계산할 수 있어요. 제품 뒷면의 영양·기능정보가 잘 보이게 찍어 주세요. 직접 적어 주셔도 돼요." : "좋아요. 제품 뒷면의 영양·기능정보 부분이 잘 보이게 찍어 주세요.")].concat(cards(surface(nid(s, "photo"), [
     { id: "cam", component: "PhotoCapture", label: "라벨 사진 찍기 · 올리기", hint: L.llmAvailable() ? "제품 라벨만 찍어 주세요. 처방전·약 봉투·얼굴처럼 이름이 보이는 것은 찍지 마세요. 사진은 글자를 읽는 데만 쓰고 저장하지 않아요." : "지금은 API 키가 없어 사진 글자를 읽을 수 없어요. 아래 예시 라벨로 시험해 보세요." },
     ...["multi", "highd", "sleep"].map((k) => btn("sample_" + k, "예시: " + SAMPLE_LABELS[k].productName.replace("예시 ", ""), "sampleLabel", { labelId: k }, "예시 라벨로 해볼게요", "default")),
@@ -286,6 +290,7 @@ function manualAsk(s) {
   ], { m: { ing: [], amount: "" } }));
 }
 export async function handlePhoto(s, base64, mediaType) {
+  if (!photoOn()) return [text(PHOTO_HOLD)].concat(s.consent ? manualAsk(s) : []);
   if (!s.consent) return [text("먼저 동의 카드를 확인해 주세요.")];
   if (!L.llmAvailable()) return [text("지금은 API 키가 없어서 사진 글자를 읽을 수 없어요. 예시 라벨로 시험하시거나 직접 입력해 주세요.")].concat(photoAsk(s));
   try {
@@ -423,7 +428,7 @@ async function pairAnswer(s, c, userText) {
   return ev;
 }
 async function answer(s, intent, userText) {
-  if (intent === "thanks") return [text("천만에요. 꾸준히 챙기시는 게 제일 중요해요. 다른 제품도 사진으로 확인해 드릴 수 있어요."), quick(["다른 제품 사진 보여줄게요", "같이 먹어도 돼요?"])];
+  if (intent === "thanks") return [text("천만에요. 꾸준히 챙기시는 게 제일 중요해요." + (photoOn() ? " 다른 제품도 사진으로 확인해 드릴 수 있어요." : "")), quick(photoOn() ? ["다른 제품 사진 보여줄게요", "같이 먹어도 돼요?"] : ["같이 먹어도 돼요?", "언제 먹으면 돼요?"])];
   if (!s.recs.length) return [text("먼저 몸 상태를 알려 주시면 그에 맞춰 알려 드릴게요.")];
   if (intent === "timing") {
     if (!s.doseOK) return [text("아직 확인이 안 된 약이나 성분이 있어서 먹는 시간을 정해 드리기 어려워요. 약 이름을 알려 주시거나 약사와 먼저 확인해 주세요.")];
