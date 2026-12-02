@@ -175,6 +175,24 @@ await t("카드에서 '임신 중'을 고르고 '배가 아파요' → 임신 �
 const baseX = { symptoms: [], age: 0, ageDecade: 0, sex: "", lifeStage: "", meds: [], drugNames: [], current: "", intent: "other", pairItems: [], redFlags: [] };
 let llmCalls = 0;
 function fakeLLM(x) { llmCalls = 0; A._setLLMForTest({ available: () => true, extract: async () => { llmCalls++; return { ...baseX, ...x }; }, compose: async () => "모의 답변" }); }
+await t("자연어 질문: 프로필 전에도 영양소 자료로 답하고 대화 단계를 유지", async () => {
+  fakeLLM({ intent: "other" });
+  const s = await consented();
+  assert.match(texts(await A.handleChat(s, "비타민 D3는 어떤 역할을 해?")), /모의 답변/);
+  assert.equal(s.stage, "symptom");
+  assert.equal(llmCalls, 1);
+});
+await t("근거 없는 일반 질문은 대상을 되묻고 끝내지 않는다", async () => {
+  fakeLLM({ intent: "other" });
+  const s = await consented();
+  assert.match(texts(await A.handleChat(s, "오늘 점심 뭐 먹지?")), /어떤 영양제나 증상/);
+  assert.equal(s.stage, "symptom");
+});
+await t("대상이 없는 병용 질문은 두 가지 이름을 되묻는다", async () => {
+  fakeLLM({ intent: "pair" });
+  const s = await consented();
+  assert.match(texts(await A.handleChat(s, "같이 먹어도 괜찮아?")), /두 가지 이름/);
+});
 await t("LLM만 나이를 읽음(18) + 병용 질문 → 병용 판정 없이 미성년 중단 (Codex)", async () => {
   fakeLLM({ age: 18, intent: "pair", pairItems: ["iron", "calcium"] });
   const s = await consented();

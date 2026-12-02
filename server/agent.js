@@ -115,6 +115,11 @@ export async function handleChat(s, raw, clientModels = {}) {
   }
   if (s.sf.ageBand === "minor") { s.stage = "stopped"; s.recs = []; s.doseOK = false; return ev.concat([text("만 19세 미만은 이 앱에서 영양제를 추천하지 않아요. 보호자와 함께 소아청소년과나 약사와 상담해 주세요.")]); }
 
+  const asks = /[?？]|뭐|무엇|어떻게|왜|알려|설명|궁금|효능|효과|부작용|주의|좋아|괜찮|차이|먹는 법|복용법|섭취법/.test(t);
+  const hasNewProfile = c.symptoms?.length || c.age || c.ageBand || c.sex || c.lifeStage || c.meds?.length || c.current;
+  if (asks && c.intent === "pair" && !(c.pairItems || []).length) return ev.concat([text("어떤 영양제나 약을 함께 먹는지 알려 주실래요? 두 가지 이름을 말해 주시면 확인해 볼게요.")]);
+  if (asks && !hasNewProfile && c.intent !== "pair" && c.intent !== "yes" && c.intent !== "thanks" && (!["results", "done"].includes(s.stage) || (c.pairItems || []).length)) return ev.concat(await generalAnswer(s, c, t));
+
   if (["results", "done"].includes(s.stage)) {
     if (JSON.stringify(s.sf) !== before) { const r = await recommend(s, t); return ev.concat([text("새로 알려 주신 정보로 다시 확인했어요. 이전 결과와 제품은 쓰지 말아 주세요.")], r); }
     if (["timing", "dose", "side", "why", "thanks"].includes(c.intent)) return ev.concat(await answer(s, c.intent, t));
@@ -124,6 +129,17 @@ export async function handleChat(s, raw, clientModels = {}) {
     return ev.concat([await say(s, { instruction: "사용자의 말에 짧게 답하고, 먹는 시간·용량·주의할 점·같이 먹어도 되는지·제품을 물어볼 수 있다고 알려라.", facts: factsOf(s), fallback: "궁금한 게 있으면 편하게 물어보세요. 먹는 시간, 용량, 주의할 점, 같이 먹어도 되는지, 제품 모두 알려 드릴 수 있어요.", userText: t, query: t })], [quick(["언제 먹으면 돼요?", "같이 먹어도 돼요?", "제품도 보여주세요"])]);
   }
   return ev.concat(await next(s, t));
+}
+
+async function generalAnswer(s, c, userText) {
+  const named = (c.pairItems || []).map((id) => R.SEED.supplements.find((sp) => (sp.nutrients || []).includes(id))).filter(Boolean);
+  const query = named.map((sp) => sp.name).join(" ") + " " + userText;
+  const found = search(query, 5);
+  if (!found.length) return [text("어떤 영양제나 증상에 대해 궁금하신가요? 한 가지만 더 알려 주시면 관련 자료를 찾아 설명해 드릴게요.")];
+  const sp = named[0];
+  const details = sp && (c.intent === "side" ? sp.warnings?.ko : sp.benefits?.ko);
+  const fallback = details?.length ? sp.name + "에 대해 자료에 적힌 내용은 " + details.slice(0, 2).join(", ") + "예요. 어떤 점이 더 궁금하세요?" : "관련 자료는 있지만 질문의 대상이 분명하지 않아요. 어떤 영양제나 상황인지 조금 더 알려 주실래요?";
+  return [await say(s, { instruction: "질문에 직접 답하라. [근거]에서 확인되는 내용만 설명하고, 개인별 복용량·적합성은 판단하지 마라. 답에 필요한 정보가 부족하면 확인되는 부분을 말한 뒤 한 가지만 되물어라.", facts: factsOf(s), fallback, userText, query })];
 }
 
 function mergeCodes(local, x) {
