@@ -360,6 +360,15 @@ async function recommend(s, userText) {
   const LABEL = { anticoagulant: "항응고제", thyroid: "갑상선약", bp: "혈압약", diabetes: "당뇨약", unknown: "모름", other: "말씀하신 약", antibiotic: "항생제", statin: "스타틴", ssri: "항우울제" };
   if (s.unmatched.length) items.push({ id: "w_unmatched", component: "WarningBanner", severity: "high", title: "확인하지 못한 약: " + s.unmatched.map((m) => LABEL[m] || m).join(", "), body: "약 이름을 알 수 없으면 상호작용을 확인할 수 없어서 용량·시간표·제품은 보여드리지 않아요. 약 봉투의 이름을 알려 주시거나 약사와 확인하세요." });
   if (s.existingUnknown.length) items.push({ id: "w_unknown", component: "WarningBanner", severity: "info", title: "하루 양을 모르는 성분이 있어요", body: "양을 모르면 합쳐서 상한을 넘는지 확인할 수 없어서 용량·시간표·제품은 보류했어요." });
+  if (recs.length) items.push({ id: "overview", component: "ResultsOverview", nutrients: recs.map((id) => {
+    const sp = R.supp(id);
+    return { name: sp.name, benefits: ((sp.benefits && sp.benefits.ko) || []).slice(0, 2) };
+  }) });
+  const cautions = recs.flatMap((id) => {
+    const sp = R.supp(id);
+    return ((sp.warnings && sp.warnings.ko) || []).filter((warning) => !/소아/.test(warning)).map((warning) => ({ name: sp.name, text: warning }));
+  });
+  if (cautions.length) items.push({ id: "cautions", component: "IntakeCautionCard", cautions });
   for (const id of recs) {
     const sp = R.supp(id); const n = (sp.nutrients || [])[0]; const d = n && R.driFor(n, sf);
     const card = { id: "n_" + id, component: "NutrientCard", supplementId: id, name: sp.name, evidenceLevel: sp.evidenceLevel, reason: ((sp.benefits && sp.benefits.ko) || []).slice(0, 3).join(", "), bandLabel: R.bandLabel(sf), sourceIds: d ? ["2025 한국인 영양소 섭취기준"] : ["근거 문서 02 (기준 대조 전)"], hasDose: doseOK };
@@ -381,7 +390,7 @@ async function recommend(s, userText) {
   items.push({ id: "disclaimer", component: "Disclaimer", text: "의학적 조언이 아니며 진단·처방을 대신하지 않아요. 기준량·상한은 2025 한국인 영양소 섭취기준(성인)이에요." });
   const query = s.symptoms.map((x) => (R.SYMPTOMS.find((y) => y.id === x) || {}).name).join(" ") + " " + recs.map((id) => R.supp(id).name).join(" ");
   const ev = [lock(), log("안전 규칙 엔진 결과", { candidates: cands, blocked, atUL, doseGate: doseOK ? "통과" : "보류", unmatched: s.unmatched, rules: rules.map((r) => r.id) })];
-  ev.push(await say(s, { instruction: recs.length ? "결과 카드를 소개하는 한두 문장. 왜 이 영양소들인지 근거로 짧게 설명하고, 경고가 있으면 가장 중요한 것 하나를 먼저 말해라. 용량 숫자는 말하지 마라(카드에 있음)." : "추천할 영양소가 없는 이유를 [확정 사실]로 짧게 설명하고 상담을 권해라.", facts: factsOf(s), fallback: recs.length ? R.bandLabel(sf) + " 기준으로 살펴볼 만한 영양소예요. 경고는 안전 규칙이 넣은 거예요." : "지금 정보로는 추천할 영양소가 없어요. 아래 안내를 먼저 확인해 주세요.", userText, query }));
+  ev.push(recs.length ? text("결과를 카드로 정리했어요. 섭취 전 확인할 내용도 함께 살펴봐 주세요.") : await say(s, { instruction: "추천할 영양소가 없는 이유를 [확정 사실]로 짧게 설명하고 상담을 권해라.", facts: factsOf(s), fallback: "지금 정보로는 추천할 영양소가 없어요. 아래 안내를 먼저 확인해 주세요.", userText, query }));
   ev.push(...cards(surface(nid(s, "results"), items)));
   if (doseOK && recs.length) ev.push(text("이 성분이 들어간 제품도 보여드릴까요? 같이 먹어도 되는지, 먹는 시간도 물어보셔도 돼요."), quick(["제품도 보여주세요", "언제 먹으면 돼요?", "부작용은 없어요?"]));
   else if (s.unmatched.length) ev.push(quick(["약 봉투 보고 다시 알려줄게요", "약사한테 물어볼게요"]));

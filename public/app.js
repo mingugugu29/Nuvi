@@ -117,7 +117,7 @@ function renderQuick(items) { quickEl.textContent = ""; for (const q of items) q
 function lockSurface(id) { const s = surfaces.get(id); if (!s || !s.active) return; s.active = false; s.el.classList.add("locked"); render(id); }
 
 const CATALOG_ID = "urn:nutrimind:a2ui:catalog:v1";
-const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "CatalogCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
+const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "ResultsOverview", "IntakeCautionCard", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "CatalogCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
 function applyMessage(m) {
   dev("에이전트 → 앱", Object.keys(m).find((k) => k !== "version"), m);
   if (m.version !== "1.0") return;
@@ -193,8 +193,15 @@ function comp(sid, s, c, off) {
       return el("button", { type: "button", class: "btn " + (c.variant === "primary" ? "" : "default"), disabled: off, onclick: () => sendAction(sid, c) }, lab ? val(lab.text) : "");
     }
     case "WarningBanner": return el("div", { class: "banner " + (c.severity || "info"), role: "alert" }, el("b", { class: "icb" }, icon(c.severity === "info" ? "info" : "triangle-alert", 18), el("span", {}, c.title)), el("p", {}, c.body));
+    case "ResultsOverview": return el("section", { class: "card results-overview", "aria-label": "결과 요약" }, titled("sparkles", "살펴볼 영양소", "ctitle"),
+      ...c.nutrients.map((n) => el("div", { class: "result-row" }, el("b", {}, n.name), el("span", {}, (n.benefits || []).join(" · ")))));
+    case "IntakeCautionCard": return el("section", { class: "intake-caution", "aria-label": "섭취 전 확인" }, titled("triangle-alert", "섭취 전 확인", "ctitle"),
+      el("p", {}, "아래 항목에 해당한다면 복용 전에 의사·약사와 확인해 주세요."),
+      el("ul", {}, ...c.cautions.map((x) => el("li", {}, el("b", {}, x.name), el("span", {}, x.text)))));
     case "NutrientCard": {
-      const card = el("article", { class: "card" }, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("h3", {}, c.name)), el("span", { class: "grade " + c.evidenceLevel, tabindex: "0", title: "근거 등급 " + c.evidenceLevel + ": " + (GRADE_HELP[c.evidenceLevel] || "") }, "근거 " + c.evidenceLevel + (GRADE_TEXT[c.evidenceLevel] ? " · " + GRADE_TEXT[c.evidenceLevel] : ""))), el("div", { class: "why" }, c.reason));
+      const grade = el("details", { class: "grade-help" }, el("summary", { "aria-label": c.name + " 근거 등급 설명" }, "ⓘ"),
+        el("div", { class: "grade-tip" }, el("b", {}, "근거 " + c.evidenceLevel + " · " + (GRADE_TEXT[c.evidenceLevel] || "확인 중")), el("span", {}, GRADE_HELP[c.evidenceLevel] || "근거 설명을 확인 중이에요.")));
+      const card = el("article", { class: "card" }, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("h3", {}, c.name)), grade), el("div", { class: "why" }, c.reason));
       if (c.hasDose) {
         const dose = el("div", { class: "dose" }, el("div", { class: "lbl" }, c.bandLabel + " 기준 (2025 한국인 영양소 섭취기준)"),
           el("dl", {}, el("dt", {}, c.kind), el("dd", {}, el("b", {}, c.ref)), el("dt", {}, "상한섭취량"), el("dd", {}, c.upperLimit), el("dt", {}, "지금 섭취"), el("dd", {}, c.existing)));

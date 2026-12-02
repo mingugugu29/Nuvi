@@ -51,6 +51,9 @@ await t("기본 흐름: 카드에서 고른 뒤 말로 이어가도 다시 묻�
   assert.equal(s.stage, "current");
   const e3 = await A.handleChat(s, "없어요");
   const comps = surfacesOf(e3);
+  assert.ok(comps.some((c) => c.component === "ResultsOverview" && c.nutrients.length), "결과 요약 카드");
+  assert.ok(comps.some((c) => c.component === "IntakeCautionCard" && c.cautions.some((x) => /신장/.test(x.text))), "섭취 전 확인 카드");
+  assert.ok(!/시너지 효과|혈액 건강을 지원/.test(texts(e3)), "AI가 별도 장문 요약을 만들지 않음");
   assert.ok(comps.some((c) => c.component === "NutrientCard" && c.hasDose && /19-29세 여성/.test(c.bandLabel)), "연령대별 기준량");
   assert.ok(comps.some((c) => c.component === "TimingCard"), "먹는 시간");
   assert.ok(comps.some((c) => c.component === "PairCard"), "같이 먹어도 되는지");
