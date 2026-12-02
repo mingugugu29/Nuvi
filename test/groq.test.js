@@ -48,9 +48,19 @@ try {
     assert.ok("reasoning_effort" in calls[0].body); assert.ok(!("reasoning_effort" in calls[1].body));
     assert.equal(calls[2].body.response_format.type, "json_object");
   });
-  await t("429 → groq_rate_limited(retry-after 보존), 재시도하지 않음", async () => {
-    stub({ status: 429, headers: { "retry-after": "12" } });
-    await assert.rejects(() => G.extract("x", "profile"), (e) => e.message === "groq_rate_limited" && e.retryAfter === 12);
+  await t("429(retry-after 1초) → 한 번 기다렸다 다시 시도해 성공", async () => {
+    stub({ status: 429, headers: { "retry-after": "1" } }, answer(JSON.stringify(EX)));
+    const out = await G.extract("피곤해요", "profile");
+    assert.deepEqual(out, EX); assert.equal(calls.length, 2);
+  });
+  await t("429가 계속되면 재시도는 1번뿐 → groq_rate_limited (retry-after 보존)", async () => {
+    stub({ status: 429, headers: { "retry-after": "1" } }, { status: 429, headers: { "retry-after": "1", "x-ratelimit-remaining-tokens": "0" } });
+    await assert.rejects(() => G.extract("x", "profile"), (e) => e.message === "groq_rate_limited" && e.retryAfter === 1 && e.limits.tokensLeft === "0");
+    assert.equal(calls.length, 2);
+  });
+  await t("429(retry-after 30초)는 오래 기다리지 않고 바로 오류로 올려 agent가 안내하게 한다", async () => {
+    stub({ status: 429, headers: { "retry-after": "30" } });
+    await assert.rejects(() => G.extract("x", "profile"), (e) => e.message === "groq_rate_limited" && e.retryAfter === 30);
     assert.equal(calls.length, 1);
   });
   await t("401 → groq_auth, 네트워크 오류 → groq_network (키 값은 메시지에 없음)", async () => {
