@@ -58,12 +58,13 @@ async function api(method, path, payload, retried = false) {
 }
 async function start() {
   chat.textContent = ""; surfaces.clear(); quickEl.textContent = ""; devlog.textContent = "";
+  chat.append(el("img", { class: "hero", src: "/assets/nuvi-hero.webp", alt: "Nuvi — 나에게 딱 맞는 영양제 추천. 고글과 망토를 한 캐릭터가 엄지를 들고 있어요", width: 230, height: 409 }));
   const r = await api("POST", "/api/session");
   sessionId = r.sessionId; setMode(r.mode); play(r.events);
 }
 function setMode(m) { const e = $("#mode"); e.textContent = m === "llm" ? "AI 연결됨" : "모의 모드 (API 키 없음)"; e.className = "mode " + (m === "llm" ? "llm" : ""); }
 async function withTyping(fn) {
-  const t = el("div", { class: "typing" }, "답을 준비하고 있어요…"); chat.append(t); scroll();
+  const t = el("div", { class: "typing" }, el("img", { class: "tav", src: "/assets/nuvi-avatar.png", alt: "", width: 26, height: 26 }), "답을 준비하고 있어요…"); chat.append(t); scroll();
   try { const r = await fn(); t.remove(); setMode(r.mode); play(r.events); }
   catch (e) { t.remove(); chat.append(el("div", { class: "bubble agent" }, /[가-힣]/.test(e.message) ? e.message : "연결에 문제가 있어요. 잠시 후 다시 시도해 주세요. (" + e.message + ")")); }
   scroll();

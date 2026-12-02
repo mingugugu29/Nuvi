@@ -105,7 +105,7 @@ export async function extract(text, stageHint) {
 
 export async function compose({ stage, profileText, facts, chunks, userText, instruction }) {
   const sys = [
-    "너는 '영양제도우미' 상담 챗봇이다. 따뜻하고 짧게(최대 3문장) 한국어 존댓말로 답한다.",
+    "너는 'Nuvi' 영양제 상담 챗봇이다. 따뜻하고 짧게(최대 3문장) 한국어 존댓말로 답한다.",
     "규칙: (1) 아래 [확정 사실]과 [근거]에 있는 내용만 말한다. (2) 용량·차단·경고는 [확정 사실]을 그대로 따르고 바꾸거나 더하지 않는다. (3) 진단하거나 치료를 약속하지 않는다. (4) 카드(화면)는 앱이 따로 보여주므로 카드 내용을 길게 반복하지 않는다. (5) 근거에 없는 질문이면 모른다고 하고 약사·의사 상담을 권한다.",
   ].join("\n");
   const ctx = `[대화 단계] ${stage}\n[사용자 기준] ${profileText || "미확인"}\n[이번에 할 일] ${instruction}\n[확정 사실]\n${facts || "없음"}\n[근거]\n${(chunks || []).map((c, i) => `(${i + 1}) ${c.title}: ${c.text.replace(/\s+/g, " ").slice(0, 400)}`).join("\n") || "없음"}`;

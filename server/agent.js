@@ -15,7 +15,7 @@ export function newSession() {
   const s = { id: crypto.randomUUID(), touched: Date.now(), stage: "consent", consent: false, sf: {}, symptoms: [], current: null, existing: {}, existingFrom: {}, existingUnknown: [], existingNames: [], held: [], recs: [], doseOK: false, unmatched: [], seq: 0, pendingLabel: null, profileSurface: null };
   sessions.set(s.id, s);
   const ev = [];
-  ev.push(text("안녕하세요, 영양제도우미예요. 대화하면서 지금 몸 상태에 맞는 영양소와 제품, 먹는 시간, 같이 먹어도 되는지까지 함께 찾아 드릴게요.\n시작하기 전에 아래 내용을 확인해 주세요."));
+  ev.push(text("안녕하세요, Nuvi예요. 대화하면서 지금 몸 상태에 맞는 영양소와 제품, 먹는 시간, 같이 먹어도 되는지까지 함께 찾아 드릴게요.\n시작하기 전에 아래 내용을 확인해 주세요."));
   ev.push(...cards(surface(nid(s, "consent"), [
     txt("c_title", "시작하기 전에", "h4"),
     txt("c_body", "· 일반 건강정보이며 의사·약사의 진단이나 처방을 대신하지 않아요.\n· 임신·수유 중이거나 약을 먹고 있다면 전문가와 꼭 상담하세요.\n· 대화 내용과 사진은 답을 만드는 데만 쓰고 앱에 저장하지 않아요. 언제든 대화를 지울 수 있어요."),

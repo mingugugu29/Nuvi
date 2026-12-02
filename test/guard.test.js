@@ -56,6 +56,10 @@ try {
     const r = await req(18801, "GET", "/api/settings", { headers: { "X-Forwarded-For": "203.0.113.5" } }); assert.equal(r.status, 403);
     const r2 = await req(18801, "POST", "/api/settings", { headers: { "X-Forwarded-For": "203.0.113.5" }, body: { anthropicKey: "x" } }); assert.equal(r2.status, 403);
   });
+  await t("브랜드 이미지(히어로·아바타)가 올바른 형식으로 제공된다", async () => {
+    const a = await req(18801, "GET", "/assets/nuvi-hero.webp"); assert.equal(a.status, 200); assert.equal(a.headers["content-type"], "image/webp");
+    const b = await req(18801, "GET", "/assets/nuvi-avatar.png"); assert.equal(b.status, 200); assert.equal(b.headers["content-type"], "image/png");
+  });
   await t("정적 화면과 보안 헤더", async () => { const r = await req(18801, "GET", "/"); assert.equal(r.status, 200); assert.equal(r.headers["x-content-type-options"], "nosniff"); });
   await t("로그에 접근 코드가 남지 않는다", () => { assert.ok(!S.out().includes("beta-test-code")); });
 } finally { S.child.kill(); }

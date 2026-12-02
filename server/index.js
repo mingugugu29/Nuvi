@@ -21,7 +21,7 @@ const cfg = config();
 // 오래된 대화는 주기적으로 지운다 (메모리·개인정보 보관 최소화)
 setInterval(() => A.sweepSessions({ ttlMs: G.limits().sessionTtlMs, max: G.limits().sessionMax }), 5 * 60 * 1000).unref();
 const PUB = path.join(ROOT, "public");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon" };
 
 function send(res, code, obj) { res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...G.SEC_HEADERS }); res.end(JSON.stringify(obj)); }
 async function body(req, limit = 12 * 1024 * 1024) {
@@ -93,7 +93,7 @@ const server = http.createServer(async (req, res) => {
     // 정적 파일
     const p = path.normalize(path.join(PUB, url.pathname === "/" ? "index.html" : url.pathname));
     if (!p.startsWith(PUB) || !fs.existsSync(p)) { res.writeHead(404); return res.end("not found"); }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream", ...G.SEC_HEADERS });
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream", ...(url.pathname.startsWith("/assets/") ? { "Cache-Control": "public, max-age=86400" } : {}), ...G.SEC_HEADERS });
     fs.createReadStream(p).pipe(res);
   } catch (e) {
     console.error("error", e.message);
@@ -102,6 +102,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(cfg.port, () => {
-  console.log(`영양제도우미 MVP: http://localhost:${cfg.port}`);
+  console.log(`Nuvi(영양제 추천) MVP: http://localhost:${cfg.port}`);
   console.log(`모드: ${llmAvailable() ? "LLM " + provider() + " (" + modelName() + ")" : "모의 (GROQ_API_KEY·ANTHROPIC_API_KEY 없음)"} · 지식 청크 ${n}개 · 국내 제품 DB 키 ${cfg.foodsafetyKey ? "있음" : "없음"}`);
 });
