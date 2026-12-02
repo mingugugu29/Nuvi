@@ -453,9 +453,16 @@ async function products(s, userText) {
     if (ex >= d.ref) { items.push(txt("ne_" + id, d.name + ": 지금 먹는 것으로 이미 기준량 이상이라 생략했어요.", "caption")); continue; }
     items.push({ id: "p_" + id, component: "ProductCard", productId: "sample_" + n, name: p.name, check: "예시 판정 · 지금 " + ex + " + 1회분 " + p.per + " = " + total + " " + d.unit + (d.ul != null ? " (상한 " + d.ul + " 이내)" : " (한국 상한 미설정)") + " — 실제 제품은 라벨 검수 후 판정", action: { event: { name: "openProduct", context: { productId: "sample_" + n }, userMessage: p.name + " 볼래요" } } });
   }
+  const eligible = s.recs.filter((id) => items.some((item) => item.id === "p_" + id));
+  const catalog = [...new Map(eligible.flatMap((id) => search(R.supp(id).name, 2, true)).map((p) => [p.productId, p])).values()].slice(0, 4);
+  if (catalog.length) {
+    items.push(txt("catalog_title", "iHerb 제품 정보 검색 결과", "h4"));
+    items.push(txt("catalog_note", "엑셀에서 가져온 참고 정보예요. 실제 제품의 성분·용량과 현재 드시는 약을 확인하기 전에는 적합성을 판단할 수 없어요.", "caption"));
+    for (const p of catalog) items.push({ id: "catalog_" + p.productId, component: "CatalogCard", name: p.title, detail: p.text, url: p.url });
+  }
   s.stage = "done";
   const any = items.some((x) => x.component === "ProductCard");
-  return [lock(), log("제품 매칭 (성분 일치 + 합산 ≤ 상한, 수수료 미사용)", { checks, catalog: "예시 데이터 (실제 카탈로그는 R3)" }), text(any ? "성분과 용량 기준으로 골랐어요. 결제는 iHerb에서 해요." : "지금 드시는 것으로 기준량이 이미 채워져서 추가로 살 제품은 없어 보여요.")].concat(cards(surface(nid(s, "products"), items)), [quick(["언제 먹으면 돼요?", "같이 먹어도 돼요?", "고마워요"])]);
+  return [lock(), log("제품 매칭 (예시 판정 + 실제 카탈로그 참고 검색)", { checks, catalogIds: catalog.map((p) => p.productId) }), text(any ? "예시 제품은 용량 계산을 보여드리고, 실제 제품은 참고용 검색 결과로 따로 보여드려요." : "지금 드시는 것으로 기준량이 이미 채워져서 추가로 살 제품은 없어 보여요.")].concat(cards(surface(nid(s, "products"), items)), [quick(["언제 먹으면 돼요?", "같이 먹어도 돼요?", "고마워요"])]);
 }
 
 // ---------- 안전 분기 ----------

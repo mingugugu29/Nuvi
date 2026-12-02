@@ -23,6 +23,12 @@ async function consented() {
 
 console.log("KB 청크:", chunks);
 await t("RAG 검색: 와파린 오메가 → 상호작용 문서가 나온다", () => { const r = search("와파린 오메가-3 출혈", 5); assert.ok(r.some((x) => /상호작용/.test(x.source) || /와파린/.test(x.text))); });
+await t("iHerb RAG: 제품 검색은 근거 문서와 분리되고 제품 링크가 있다", () => {
+  const catalog = search("비타민D3", 5, true);
+  assert.ok(catalog.length && catalog.every((x) => x.source === "iherb_catalog.json"));
+  assert.ok(catalog.some((x) => /^https:\/\/kr\.iherb\.com\/pr\//.test(x.url)));
+  assert.ok(search("비타민D3", 5).every((x) => x.source !== "iherb_catalog.json"));
+});
 await t("A2UI 형식: createSurface/updateComponents에 version 1.0, root Column, Button child+action.event", () => {
   const r = A.newSession(); const msgs = r.events.filter((e) => e.type === "a2ui").map((e) => e.message);
   assert.equal(msgs[0].version, "1.0"); assert.ok(msgs[0].createSurface.catalogId);
@@ -82,6 +88,14 @@ async function toResults() {
   assert.equal(s.stage, "results"); assert.equal(s.doseOK, true);
   return s;
 }
+await t("제품 화면: 실제 제품은 참고 카드와 iHerb 링크로 표시된다", async () => {
+  const s = await toResults();
+  const ev = await A.handleAction(s, { name: "showProducts", context: {} });
+  const cards = surfacesOf(ev).filter((c) => c.component === "CatalogCard");
+  assert.ok(cards.length);
+  assert.ok(cards.every((c) => /^https:\/\/kr\.iherb\.com\/pr\//.test(c.url)));
+  assert.match(JSON.stringify(surfacesOf(ev)), /적합성을 판단할 수 없어요/);
+});
 await t("결과 뒤 '혈압약 먹어요' → 재판정: 용량·제품 보류", async () => {
   const s = await toResults();
   const ev = await A.handleChat(s, "아 그리고 혈압약 먹어요");
