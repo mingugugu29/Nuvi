@@ -56,6 +56,9 @@ await t("기본 흐름: 카드에서 고른 뒤 말로 이어가도 다시 묻�
   assert.ok(!/시너지 효과|혈액 건강을 지원/.test(texts(e3)), "AI가 별도 장문 요약을 만들지 않음");
   assert.ok(comps.some((c) => c.component === "NutrientCard" && c.hasDose && /19-29세 여성/.test(c.bandLabel)), "연령대별 기준량");
   assert.ok(comps.some((c) => c.component === "TimingCard"), "먹는 시간");
+  const timing = comps.find((c) => c.component === "TimingCard");
+  assert.ok(timing.slots.some((x) => /마그네슘/.test(x.items) && x.slot === "시간 선택 가능"), "마그네슘에 취침 전 시간을 지정하지 않음");
+  assert.ok(!JSON.stringify(timing).includes("30분~1시간"), "근거 없는 시간 범위를 표시하지 않음");
   assert.ok(comps.some((c) => c.component === "PairCard"), "같이 먹어도 되는지");
   const e4 = await A.handleChat(s, "제품도 보여주세요");
   assert.ok(surfacesOf(e4).some((c) => c.component === "ProductCard"), "제품");
@@ -91,13 +94,30 @@ async function toResults() {
   assert.equal(s.stage, "results"); assert.equal(s.doseOK, true);
   return s;
 }
-await t("제품 화면: 실제 제품은 참고 카드와 iHerb 링크로 표시된다", async () => {
+await t("제품 화면: 엑셀 단일 성분 제품만 상한 검사 후 iHerb 링크로 표시한다", async () => {
   const s = await toResults();
   const ev = await A.handleAction(s, { name: "showProducts", context: {} });
-  const cards = surfacesOf(ev).filter((c) => c.component === "CatalogCard");
+  const cards = surfacesOf(ev).filter((c) => c.component === "ProductCard");
   assert.ok(cards.length);
   assert.ok(cards.every((c) => /^https:\/\/kr\.iherb\.com\/pr\//.test(c.url)));
-  assert.match(JSON.stringify(surfacesOf(ev)), /적합성을 판단할 수 없어요/);
+  assert.ok(cards.every((c) => /엑셀 추정 하루량/.test(c.check)));
+  assert.ok(!cards.some((c) => /\/70316$/.test(c.url)), "상한 초과 고함량 D 제품 제외");
+  assert.ok(!cards.some((c) => /\/16567$/.test(c.url)), "하루 추정량 400mg 마그네슘 제외");
+});
+await t("제품 매칭: 모르는 단위·혼합물·미설정 상한은 자동 연결하지 않는다", async () => {
+  const { matchCatalog } = await import("../server/products.js");
+  const sf = { sex: "F", ageBand: "30-49" };
+  assert.equal(matchCatalog("vitamin_b12", sf, {}).length, 0);
+  assert.equal(matchCatalog("omega_3", sf, {}).length, 0);
+  assert.ok(matchCatalog("iron", sf, {}).some((p) => p.id === "10481"));
+  assert.equal(matchCatalog("vitamin_d", sf, { vitamin_d: 100 }).length, 0);
+});
+await t("복용 약이 있으면 실제 iHerb 제품 자동 연결을 보류한다", async () => {
+  const s = await toResults();
+  s.sf.meds = ["thyroid"];
+  const ev = await A.handleAction(s, { name: "showProducts", context: {} });
+  assert.match(texts(ev), /제품 자동 연결은 보류/);
+  assert.ok(!surfacesOf(ev).some((c) => c.component === "ProductCard"));
 });
 await t("결과 뒤 '혈압약 먹어요' → 재판정: 용량·제품 보류", async () => {
   const s = await toResults();

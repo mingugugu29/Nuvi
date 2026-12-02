@@ -5,13 +5,13 @@ import { search } from "./kb.js";
 import * as L from "./llm.js";
 import { config } from "./env.js";
 import { surface, txt, btn, pick } from "./a2ui.js";
-import { searchDomestic, SAMPLE_PRODUCTS, SAMPLE_LABELS } from "./products.js";
+import { searchDomestic, matchCatalog, SAMPLE_LABELS } from "./products.js";
 
 const sessions = new Map();
 const photoOn = () => config().photoEnabled; // 라벨 사진 기능은 보류 중(PHOTO_ENABLED=1이면 켜짐)
 const PHOTO_HOLD = "라벨 사진 인식은 아직 준비 중이에요. 대신 먹고 있는 성분을 아래 카드에서 직접 골라 적어 주세요.";
 const CONSULT = ["pregnant", "lactating", "planning"];
-const TIMING = { morning: ["아침", "아침 식사와 함께 먹기 편해요"], after_meal: ["식사 후", "지방이 있는 식사 뒤에 흡수가 잘 돼요"], with_meal: ["식사 후", "식사와 함께 먹으면 위가 편해요"], bedtime: ["자기 전", "자기 30분~1시간 전이 편하다는 사람이 많아요"], empty_stomach: ["공복", "공복에 흡수가 잘 되지만 속이 불편하면 식후로"], before_meal: ["식사 전", "식사 전에 먹는 제품이 많아요(제품 표시 확인)"], anytime: ["아무 때나", "매일 같은 시간이면 돼요"], after_workout: ["운동 후", "운동 뒤에 먹는 경우가 많아요"] };
+const TIMING = { morning: ["아침", "아침 식사와 함께 먹기 편해요"], after_meal: ["식사 후", "지방이 있는 식사 뒤에 흡수가 잘 돼요"], with_meal: ["식사 후", "식사와 함께 먹으면 위가 편해요"], bedtime: ["자기 전", "제품 표시의 복용 시간을 확인해 주세요"], empty_stomach: ["공복", "공복에 흡수가 잘 되지만 속이 불편하면 식후로"], before_meal: ["식사 전", "식사 전에 먹는 제품이 많아요(제품 표시 확인)"], anytime: ["시간 선택 가능", "정해진 복용 시간은 확인되지 않았어요. 제품 표시를 따라 주세요"], after_workout: ["운동 후", "운동 뒤에 먹는 경우가 많아요"] };
 
 // ---------- 세션 ----------
 export function newSession() {
@@ -281,7 +281,6 @@ export async function handleAction(s, action, clientModels = {}) {
   }
   if (name === "rejectLabel") { s.pendingLabel = null; return ev.concat([text("알겠어요. 성분과 양을 직접 적어 주세요.")], manualAsk(s, true)); }
   if (name === "showProducts") return ev.concat(await products(s, ""));
-  if (name === "openProduct") return ev.concat([log("FR-28 제휴 링크는 서버 카탈로그에서만 발급", { productId: ctx.productId }), text("실제 서비스에서는 여기서 iHerb 제품 페이지가 열리고, 결제는 iHerb에서 해요. (MVP라 실제 링크는 아직 없어요)")]);
   return ev;
 }
 function addExisting(s, id, amt, from) {
@@ -418,7 +417,7 @@ function timingCard(s, rules) {
   if (s.existingNames.length) (slots["아침"] = slots["아침"] || { slot: "아침", items: [], why: TIMING.morning[1] }).items.push(...s.existingNames.filter((n) => !/양 모름/.test(n)));
   const notes = rules.filter((r) => /separate/.test(r.action)).map((r) => ({ text: r.text }));
   if (s.held.length) notes.push({ text: s.held.join(", ") + "은(는) 주의 성분이 있어 상담 전까지 시간표에 넣지 않았어요" });
-  notes.push({ text: "매일 같은 시간에 먹는 게 가장 중요해요." });
+  notes.push({ text: "제품 표시의 복용법과 복용 중인 약의 간격을 먼저 확인해 주세요." });
   return { id: "timing", component: "TimingCard", slots: Object.values(slots).map((x) => ({ slot: x.slot, items: x.items.join(" · "), why: x.why })), notes };
 }
 function pairCard(s, recs, extra = []) {
@@ -466,28 +465,22 @@ async function answer(s, intent, userText) {
 async function products(s, userText) {
   if (!["results", "done"].includes(s.stage) || CONSULT.includes(s.sf.lifeStage) || s.sf.ageBand === "minor") return [text("지금은 제품을 보여드릴 수 없어요.")];
   if (!s.doseOK) return [text("아직 안전 확인이 끝나지 않아서 제품은 보여드리기 어려워요. 위 안내를 먼저 확인해 주세요.")];
+  if ((s.sf.meds || []).some((m) => m !== "none")) return [text("복용 중인 약이 있어 실제 제품 자동 연결은 보류했어요. 제품 성분표를 약사와 함께 확인해 주세요.")];
   if (!s.recs.length) return [text("지금은 추천할 영양소가 없어서 보여드릴 제품도 없어요.")];
-  const items = [txt("p_title", "조건에 맞는 제품 (예시)", "h4"), txt("p_rule", "지금 먹는 양 + 1회분이 " + R.bandLabel(s.sf) + " 상한 이내인 것만 골랐어요. 수수료는 순서에 쓰지 않아요.", "caption")];
+  const items = [txt("p_title", "iHerb 제품 후보", "h4"), txt("p_rule", "엑셀의 단일 성분 제품 중 하루 추정량과 지금 입력한 보충제 양의 합이 상한 이내인 제품만 표시해요. 식사량·질환·실제 라벨은 반영되지 않아 구매 전 확인이 필요해요.", "caption")];
   const checks = [];
   for (const id of s.recs) {
-    const n = (R.supp(id).nutrients || [])[0]; const d = n && R.driFor(n, s.sf); const p = n && SAMPLE_PRODUCTS[n];
-    if (!p || !d) { items.push(txt("np_" + id, R.supp(id).name + ": 기준 확인 전이라 제품 연결을 보류했어요.", "caption")); continue; }
-    const ex = s.existing[n] || 0; const total = ex + p.per; const ok = d.ul == null || total <= d.ul;
-    checks.push({ nutrient: n, existing: ex, perServing: p.per, total, ul: d.ul, pass: ok });
-    if (!ok) { items.push(txt("nx_" + id, d.name + ": 지금 먹는 양과 합치면 상한을 넘어서 보여드리지 않아요.", "caption")); continue; }
-    if (ex >= d.ref) { items.push(txt("ne_" + id, d.name + ": 지금 먹는 것으로 이미 기준량 이상이라 생략했어요.", "caption")); continue; }
-    items.push({ id: "p_" + id, component: "ProductCard", productId: "sample_" + n, name: p.name, check: "예시 판정 · 지금 " + ex + " + 1회분 " + p.per + " = " + total + " " + d.unit + (d.ul != null ? " (상한 " + d.ul + " 이내)" : " (한국 상한 미설정)") + " — 실제 제품은 라벨 검수 후 판정", action: { event: { name: "openProduct", context: { productId: "sample_" + n }, userMessage: p.name + " 볼래요" } } });
-  }
-  const eligible = s.recs.filter((id) => items.some((item) => item.id === "p_" + id));
-  const catalog = [...new Map(eligible.flatMap((id) => search(R.supp(id).name, 2, true)).map((p) => [p.productId, p])).values()].slice(0, 4);
-  if (catalog.length) {
-    items.push(txt("catalog_title", "iHerb 제품 정보 검색 결과", "h4"));
-    items.push(txt("catalog_note", "엑셀에서 가져온 참고 정보예요. 실제 제품의 성분·용량과 현재 드시는 약을 확인하기 전에는 적합성을 판단할 수 없어요.", "caption"));
-    for (const p of catalog) items.push({ id: "catalog_" + p.productId, component: "CatalogCard", name: p.title, detail: p.text, url: p.url });
+    const n = (R.supp(id).nutrients || [])[0];
+    const found = n ? matchCatalog(n, s.sf, s.existing) : [];
+    if (!found.length) { items.push(txt("np_" + id, R.supp(id).name + ": 함량·상한을 확인할 수 있는 단일 성분 제품이 없어 연결하지 않았어요.", "caption")); continue; }
+    for (const p of found) {
+      checks.push({ nutrient: n, productId: p.id, daily: p.amount, total: p.total, ul: p.ul });
+      items.push({ id: "p_" + p.id, component: "ProductCard", name: p.name, url: p.url, serving: p.serving, check: "엑셀 추정 하루량 " + p.amount + " " + p.unit + " · 입력한 보충제와 합계 " + p.total + " " + p.unit + " / 상한 " + p.ul + " " + p.unit });
+    }
   }
   s.stage = "done";
   const any = items.some((x) => x.component === "ProductCard");
-  return [lock(), log("제품 매칭 (예시 판정 + 실제 카탈로그 참고 검색)", { checks, catalogIds: catalog.map((p) => p.productId) }), text(any ? "예시 제품은 용량 계산을 보여드리고, 실제 제품은 참고용 검색 결과로 따로 보여드려요." : "지금 드시는 것으로 기준량이 이미 채워져서 추가로 살 제품은 없어 보여요.")].concat(cards(surface(nid(s, "products"), items)), [quick(["언제 먹으면 돼요?", "같이 먹어도 돼요?", "고마워요"])]);
+  return [lock(), log("iHerb 성분표 단일 성분 제품 매칭", { checks }), text(any ? "엑셀 성분표에서 조건을 확인할 수 있는 제품을 골랐어요. 구매 전 iHerb의 현재 라벨을 다시 확인해 주세요." : "지금 정보로는 조건을 확인할 수 있는 iHerb 제품이 없어요.")].concat(cards(surface(nid(s, "products"), items)), [quick(["언제 먹으면 돼요?", "같이 먹어도 돼요?", "고마워요"])]);
 }
 
 // ---------- 안전 분기 ----------

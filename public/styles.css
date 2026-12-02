@@ -15,7 +15,6 @@ html,body{margin:0;height:100%;background:linear-gradient(180deg,#E6F0FF 0%,#D4E
 .userimg{align-self:flex-end;width:160px;height:160px;object-fit:cover;border-radius:14px;border:1px solid var(--line2)}
 .surface{align-self:stretch;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--surface);border:1px solid var(--accent);border-radius:16px}
 .surface.locked{border-color:var(--line)}
-.surface .meta{font:10px ui-monospace,monospace;color:#6B7872}
 .t-h4{font-size:15px;font-weight:700}.t-body{font-size:13px;line-height:1.7;color:#33403A;white-space:pre-line}.t-caption{font-size:12px;line-height:1.6;color:var(--muted);white-space:pre-line}
 .check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:13px;line-height:1.55;cursor:pointer}.check input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--accent)}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}legend{font-size:13px;font-weight:700;margin-bottom:6px;padding:0}
@@ -24,6 +23,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 .field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;font-weight:700}.field input{min-height:42px;padding:0 12px;font:inherit;font-size:14px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink)}
 .btn{min-height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:0;background:var(--accent);color:#fff}.btn.default{background:var(--surface);color:var(--ink);border:1px solid var(--line2)}
+.product-link{display:flex;align-items:center;justify-content:center;text-decoration:none}
 button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .banner{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;border:1px solid}.banner b{font-size:14px}.banner p{margin:0;font-size:13px;line-height:1.6}
 .banner.high{background:var(--highBg);color:var(--high);border-color:var(--highLine)}.banner.mid{background:var(--midBg);color:var(--mid);border-color:var(--midLine)}.banner.info{background:var(--infoBg);color:var(--info);border-color:var(--infoLine)}.banner.ok{background:var(--accentSoft);color:var(--accentInk);border-color:#B5CFF5}

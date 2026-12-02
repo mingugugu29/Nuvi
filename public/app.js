@@ -82,7 +82,7 @@ function sendAction(sid, comp) {
   const action = { version: "1.0", action: { name: ev.name, surfaceId: sid, sourceComponentId: comp.id, timestamp: new Date().toISOString(), userMessage: ev.userMessage, context: resolve(ev.context || {}, s.model) } };
   dev("앱 → 에이전트", "action", action);
   if (ev.userMessage) chat.append(el("div", { class: "bubble user" }, ev.userMessage));
-  if (ev.name !== "openProduct") lockSurface(sid);
+  lockSurface(sid);
   quickEl.textContent = "";
   withTyping(() => api("POST", "/api/action", { sessionId, action, dataModels: dataModels() }));
 }
@@ -117,7 +117,7 @@ function renderQuick(items) { quickEl.textContent = ""; for (const q of items) q
 function lockSurface(id) { const s = surfaces.get(id); if (!s || !s.active) return; s.active = false; s.el.classList.add("locked"); render(id); }
 
 const CATALOG_ID = "urn:nutrimind:a2ui:catalog:v1";
-const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "ResultsOverview", "IntakeCautionCard", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "CatalogCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
+const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "ResultsOverview", "IntakeCautionCard", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
 function applyMessage(m) {
   dev("에이전트 → 앱", Object.keys(m).find((k) => k !== "version"), m);
   if (m.version !== "1.0") return;
@@ -153,7 +153,6 @@ function render(sid) {
   const s = surfaces.get(sid); const root = s.comps.root; if (!root) return;
   const off = !s.active;
   s.el.textContent = "";
-  s.el.append(el("div", { class: "meta" }, "A2UI · " + sid + (off ? "" : " · 입력 가능")));
   for (const cid of root.children) { const c = s.comps[cid]; if (c && KNOWN.includes(c.component)) s.el.append(comp(sid, s, c, off)); else if (c) comp(sid, s, c, off); }
 }
 function comp(sid, s, c, off) {
@@ -230,13 +229,11 @@ function comp(sid, s, c, off) {
         el("div", { class: "t-caption" }, c.bandLabel + "의 하루 기준(식사 포함)에 1회분이 몇 %인지 참고로 보여드려요. 적정 여부 판정이 아니에요."), t,
         el("div", { class: "t-caption" }, c.domestic), c.notes ? el("div", { class: "src" }, "판독 메모: " + c.notes) : null);
     }
-    case "ProductCard": return el("article", { class: "card" }, el("div", { class: "tag-sample" }, "예시 제품 · 실제 판매 제품 아님"), titled("shopping-cart", c.name, "ctitle"), el("div", { class: "hold" }, c.check),
-      el("div", { class: "src" }, "앱이 제휴 링크로 수수료를 받을 수 있어요. 추천 순서에는 영향이 없어요."),
-      el("button", { type: "button", class: "btn", onclick: () => sendAction(sid, c) }, "iHerb에서 보기 (예시)"));
-    case "CatalogCard": {
+    case "ProductCard": {
       const url = /^https:\/\/kr\.iherb\.com\/pr\/[a-z0-9-]+\/\d+\/?$/i.test(c.url || "") ? c.url : null;
-      return el("article", { class: "card" }, titled("shopping-cart", c.name, "ctitle"), el("div", { class: "t-caption" }, c.detail),
-        url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener noreferrer" }, "iHerb 제품 페이지 보기") : null);
+      return el("article", { class: "card" }, titled("shopping-cart", c.name, "ctitle"), el("div", { class: "t-caption" }, "엑셀 1회분: " + c.serving), el("div", { class: "hold" }, c.check),
+        el("div", { class: "src" }, "엑셀의 하루 섭취량은 사용법에서 추정한 값이에요. 실제 라벨·복용 약·건강 상태를 확인해 주세요."),
+        url ? el("a", { class: "btn product-link", href: url, target: "_blank", rel: "noopener noreferrer" }, "iHerb에서 확인하기") : null);
     }
     case "RedFlagBanner": return el("div", { class: "flag", role: "alert" }, el("b", { class: "icb" }, icon("siren", 20), el("span", {}, c.title)), el("p", {}, c.body));
     case "ConsultNotice": return el("div", { class: "consult" }, el("small", {}, "의사 상담 모드"), el("b", {}, c.title), el("p", {}, c.body));
