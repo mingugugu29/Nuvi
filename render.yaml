@@ -17,11 +17,15 @@ services:
         value: "1"
       - key: ACCESS_CODE
         sync: false
+      - key: GROQ_API_KEY
+        sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: FOODSAFETY_API_KEY
         sync: false
-      - key: LLM_MODEL
-        value: claude-sonnet-5-5   # 비용 절감용 시작값. 품질이 부족하면 대시보드에서 바꾸세요
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_VISION_MODEL
+        value: qwen/qwen3.8-27b
       - key: DAILY_CAP
         value: "300"

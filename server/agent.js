@@ -20,7 +20,7 @@ export function newSession() {
     txt("c_title", "시작하기 전에", "h4"),
     txt("c_body", "· 일반 건강정보이며 의사·약사의 진단이나 처방을 대신하지 않아요.\n· 임신·수유 중이거나 약을 먹고 있다면 전문가와 꼭 상담하세요.\n· 대화 내용과 사진은 답을 만드는 데만 쓰고 앱에 저장하지 않아요. 언제든 대화를 지울 수 있어요."),
     { id: "cb_health", component: "CheckBox", label: "(필수) 건강정보(민감정보) 수집·이용에 동의해요", value: { "@path": "/consent/health" } },
-    { id: "cb_ai", component: "CheckBox", label: "(필수) 더 정확한 답을 위해 대화 내용과 라벨 사진을 외부 AI 서비스(Anthropic, 국외)로 보내는 데 동의해요. 보내기 전에 대화의 전화번호·이메일·주민번호는 가리고, 앱은 원문과 사진을 저장하지 않아요. 사진 속 글자는 가릴 수 없으니 제품 라벨만 찍어 주세요", value: { "@path": "/consent/ai" } },
+    { id: "cb_ai", component: "CheckBox", label: "(필수) 더 정확한 답을 위해 대화 내용과 라벨 사진을 외부 AI 서비스" + (L.provider() === "mock" ? "" : "(" + L.providerLabel() + ")") + "로 보내는 데 동의해요. 보내기 전에 대화의 전화번호·이메일·주민번호는 가리고, 앱은 원문과 사진을 저장하지 않아요. 사진 속 글자는 가릴 수 없으니 제품 라벨만 찍어 주세요", value: { "@path": "/consent/ai" } },
     btn("btn_consent", "동의하고 시작하기", "acceptConsent", { health: { "@path": "/consent/health" }, ai: { "@path": "/consent/ai" } }, "동의했어요"),
   ], { consent: { health: false, ai: false } })));
   return { sessionId: s.id, events: ev, mode: L.llmAvailable() ? "llm" : "mock" };

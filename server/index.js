@@ -12,7 +12,7 @@ import { loadEnv, config, ROOT } from "./env.js";
 loadEnv();
 const { buildKB } = await import("./kb.js");
 const A = await import("./agent.js");
-const { llmAvailable, resetClient, testKey } = await import("./llm.js");
+const { llmAvailable, resetClient, testKey, provider, modelName } = await import("./llm.js");
 const SET = await import("./settings.js");
 const G = await import("./guard.js");
 
@@ -36,7 +36,7 @@ const audit = (route, sid, events) => console.log(new Date().toISOString(), rout
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://x");
-    if (req.method === "GET" && url.pathname === "/api/health") return send(res, 200, { ok: true, mode: llmAvailable() ? "llm" : "mock", chunks: n, foodsafety: !!config().foodsafetyKey });
+    if (req.method === "GET" && url.pathname === "/api/health") return send(res, 200, { ok: true, mode: llmAvailable() ? "llm" : "mock", provider: provider(), chunks: n, foodsafety: !!config().foodsafetyKey });
     // API 키 설정 — 키 값은 응답·로그에 남기지 않는다
     if (url.pathname.startsWith("/api/settings")) {
       if (!SET.isLocal(req)) return send(res, 403, { error: "local_only", message: "API 키는 이 컴퓨터에서 http://localhost:" + cfg.port + " 로 연 화면에서만 바꿀 수 있어요." });
@@ -44,12 +44,12 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST" && !SET.sameOriginWrite(req)) return send(res, 403, { error: "csrf" });
       if (req.method === "POST" && url.pathname === "/api/settings") {
         const b = await body(req, 10 * 1024);
-        try { const st = SET.save(b); resetClient(); console.log(new Date().toISOString(), "settings updated", "anthropic:", st.anthropic.set, "foodsafety:", st.foodsafety.set); return send(res, 200, { ...st, canEdit: true }); }
+        try { const st = SET.save(b); resetClient(); console.log(new Date().toISOString(), "settings updated", "groq:", st.groq.set, "anthropic:", st.anthropic.set, "foodsafety:", st.foodsafety.set); return send(res, 200, { ...st, canEdit: true }); }
         catch (e) { return send(res, 400, { error: e.message }); }
       }
       if (req.method === "POST" && url.pathname === "/api/settings/test") {
-        const [a, f] = await Promise.all([llmAvailable() ? testKey() : Promise.resolve({ ok: false, reason: "키가 없어요" }), SET.testFoodsafety()]);
-        return send(res, 200, { anthropic: a, foodsafety: f });
+        const [a, f] = await Promise.all([llmAvailable() ? testKey() : Promise.resolve({ ok: false, reason: "AI 키가 없어요" }), SET.testFoodsafety()]);
+        return send(res, 200, { llm: { ...a, provider: provider() }, foodsafety: f });
       }
       return send(res, 404, { error: "not_found" });
     }
@@ -103,5 +103,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(cfg.port, () => {
   console.log(`영양제도우미 MVP: http://localhost:${cfg.port}`);
-  console.log(`모드: ${llmAvailable() ? "LLM (" + cfg.model + ")" : "모의 (ANTHROPIC_API_KEY 없음)"} · 지식 청크 ${n}개 · 국내 제품 DB 키 ${cfg.foodsafetyKey ? "있음" : "없음"}`);
+  console.log(`모드: ${llmAvailable() ? "LLM " + provider() + " (" + modelName() + ")" : "모의 (GROQ_API_KEY·ANTHROPIC_API_KEY 없음)"} · 지식 청크 ${n}개 · 국내 제품 DB 키 ${cfg.foodsafetyKey ? "있음" : "없음"}`);
 });

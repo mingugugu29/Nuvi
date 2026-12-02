@@ -38,9 +38,14 @@
     <h2 id="keysTitle">API 키 설정</h2>
     <p class="t-caption">키는 이 컴퓨터의 서버(.env 파일)에만 저장되고 화면에는 다시 보여주지 않아요. 비워 두면 기존 키를 그대로 써요.</p>
     <div class="field">
-      <label for="kAnthropic">Anthropic API 키 <span id="sAnthropic" class="kstat"></span></label>
+      <label for="kGroq">Groq API 키 <span id="sGroq" class="kstat"></span></label>
+      <input id="kGroq" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_...">
+      <span class="t-caption">대화 이해·답변 생성·라벨 사진 인식에 써요(현재 기본). 발급: Groq Console</span>
+    </div>
+    <div class="field">
+      <label for="kAnthropic">Anthropic API 키 (선택) <span id="sAnthropic" class="kstat"></span></label>
       <input id="kAnthropic" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
-      <span class="t-caption">대화 이해·답변 생성·라벨 사진 인식에 써요. 발급: Anthropic Console</span>
+      <span class="t-caption">Groq 키가 없을 때만 대신 써요. 발급: Anthropic Console</span>
     </div>
     <div class="field">
       <label for="kFood">식품안전나라 Open API 키 <span id="sFood" class="kstat"></span></label>
@@ -54,7 +59,7 @@
       <button type="button" id="keysClose" class="btn default">닫기</button>
     </div>
     <details class="t-caption"><summary>저장된 키 지우기</summary>
-      <div class="keysbtns"><button type="button" id="clearA" class="btn default">Anthropic 키 지우기</button><button type="button" id="clearF" class="btn default">식품안전나라 키 지우기</button></div>
+      <div class="keysbtns"><button type="button" id="clearG" class="btn default">Groq 키 지우기</button><button type="button" id="clearA" class="btn default">Anthropic 키 지우기</button><button type="button" id="clearF" class="btn default">식품안전나라 키 지우기</button></div>
     </details>
   </form>
 </dialog>

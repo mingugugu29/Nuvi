@@ -4,7 +4,7 @@ import path from "node:path";
 import { ROOT, config } from "./env.js";
 
 const ENV_FILE = path.join(ROOT, ".env");
-const KEYS = { anthropicKey: "ANTHROPIC_API_KEY", foodsafetyKey: "FOODSAFETY_API_KEY" };
+const KEYS = { groqKey: "GROQ_API_KEY", anthropicKey: "ANTHROPIC_API_KEY", foodsafetyKey: "FOODSAFETY_API_KEY" };
 
 import crypto from "node:crypto";
 export const CSRF_TOKEN = crypto.randomBytes(24).toString("hex");
@@ -24,7 +24,7 @@ export const mask = (v) => (!v ? "" : v.length <= 10 ? "••••" : v.slice(
 
 export function status() {
   const c = config();
-  return { anthropic: { set: !!c.anthropicKey, masked: mask(c.anthropicKey) }, foodsafety: { set: !!c.foodsafetyKey, masked: mask(c.foodsafetyKey) }, model: c.model };
+  return { groq: { set: !!c.groqKey, masked: mask(c.groqKey) }, anthropic: { set: !!c.anthropicKey, masked: mask(c.anthropicKey) }, foodsafety: { set: !!c.foodsafetyKey, masked: mask(c.foodsafetyKey) }, model: c.model };
 }
 
 // 이 컴퓨터(localhost)에서 연 화면에서만 키를 바꿀 수 있다. 터널·외부 주소로 들어온 요청은 거부.

@@ -22,7 +22,7 @@ function req(port, method, p, { headers = {}, body } = {}) {
 }
 
 async function startServer(port, env) {
-  const child = spawn(process.execPath, ["server/index.js"], { cwd: root, env: { ...process.env, ANTHROPIC_API_KEY: "", FOODSAFETY_API_KEY: "", PORT: String(port), ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(process.execPath, ["server/index.js"], { cwd: root, env: { ...process.env, LLM_PROVIDER: "mock", GROQ_API_KEY: "", ANTHROPIC_API_KEY: "", FOODSAFETY_API_KEY: "", PORT: String(port), ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let out = ""; child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (out += d));
   for (let i = 0; i < 60; i++) {
     await new Promise((r) => setTimeout(r, 250));

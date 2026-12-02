@@ -1,4 +1,6 @@
 // 모의 모드(API 키 없음) 대화 흐름 테스트. 실행: npm test
+process.env.LLM_PROVIDER = "mock";
+process.env.GROQ_API_KEY = "";
 process.env.ANTHROPIC_API_KEY = "";
 process.env.FOODSAFETY_API_KEY = "";
 process.env.NUTRIMIND_TEST = "1";

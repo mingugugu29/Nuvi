@@ -235,12 +235,13 @@ function dev(dir, title, obj) {
 // ---------- API 키 설정 ----------
 const dlg = $("#keys"), kMsg = $("#keysMsg");
 function showKeyStatus(st) {
-  const a = $("#sAnthropic"), f = $("#sFood");
+  const g = $("#sGroq"), a = $("#sAnthropic"), f = $("#sFood");
+  g.textContent = st.groq.set ? "· 저장됨 " + st.groq.masked : "· 없음"; g.className = "kstat" + (st.groq.set ? " on" : "");
   a.textContent = st.anthropic.set ? "· 저장됨 " + st.anthropic.masked : "· 없음"; a.className = "kstat" + (st.anthropic.set ? " on" : "");
   f.textContent = st.foodsafety.set ? "· 저장됨 " + st.foodsafety.masked : "· 없음"; f.className = "kstat" + (st.foodsafety.set ? " on" : "");
 }
 async function openKeys() {
-  kMsg.textContent = ""; $("#kAnthropic").value = ""; $("#kFood").value = "";
+  kMsg.textContent = ""; $("#kGroq").value = ""; $("#kAnthropic").value = ""; $("#kFood").value = "";
   try { const st = await api("GET", "/api/settings"); csrf = st.csrf || ""; showKeyStatus(st); dlg.showModal(); }
   catch (e) { alertInChat(e.message === "local_only" ? "API 키는 이 컴퓨터에서 http://localhost:8787 로 연 화면에서만 바꿀 수 있어요." : "설정을 불러오지 못했어요."); }
 }
@@ -249,24 +250,25 @@ async function saveKeys(payload, done) {
   kMsg.textContent = "저장하는 중…";
   try {
     const st = await api("POST", "/api/settings", payload);
-    showKeyStatus(st); $("#kAnthropic").value = ""; $("#kFood").value = "";
+    showKeyStatus(st); $("#kGroq").value = ""; $("#kAnthropic").value = ""; $("#kFood").value = "";
     kMsg.textContent = done; const h = await api("GET", "/api/health"); setMode(h.mode);
   } catch (e) { kMsg.textContent = e.message === "invalid_key_format" ? "키 형식이 올바르지 않아요(공백·한글 없이 붙여 넣어 주세요)." : "저장하지 못했어요: " + e.message; }
 }
 $("#keyBtn").addEventListener("click", openKeys);
 $("#keysClose").addEventListener("click", () => dlg.close());
 $("#keysSave").addEventListener("click", () => {
-  const a = $("#kAnthropic").value.trim(), f = $("#kFood").value.trim();
-  if (!a && !f) { kMsg.textContent = "넣을 키를 입력해 주세요."; return; }
-  saveKeys({ anthropicKey: a || null, foodsafetyKey: f || null }, "저장했어요. 바로 적용돼요. \"연결 확인\"으로 키가 맞는지 확인해 보세요.");
+  const g = $("#kGroq").value.trim(), a = $("#kAnthropic").value.trim(), f = $("#kFood").value.trim();
+  if (!g && !a && !f) { kMsg.textContent = "넣을 키를 입력해 주세요."; return; }
+  saveKeys({ groqKey: g || null, anthropicKey: a || null, foodsafetyKey: f || null }, "저장했어요. 바로 적용돼요. \"연결 확인\"으로 키가 맞는지 확인해 보세요.");
 });
+$("#clearG").addEventListener("click", () => saveKeys({ clear: ["groqKey"] }, "Groq 키를 지웠어요. 다른 AI 키가 없으면 모의 모드로 바뀌어요."));
 $("#clearA").addEventListener("click", () => saveKeys({ clear: ["anthropicKey"] }, "Anthropic 키를 지웠어요. 모의 모드로 바뀌어요."));
 $("#clearF").addEventListener("click", () => saveKeys({ clear: ["foodsafetyKey"] }, "식품안전나라 키를 지웠어요."));
 $("#keysTest").addEventListener("click", async () => {
   kMsg.textContent = "확인하는 중…";
   try {
     const r = await api("POST", "/api/settings/test", {});
-    kMsg.textContent = "Anthropic: " + (r.anthropic.ok ? "연결됨 (" + r.anthropic.model + ")" : r.anthropic.reason) + " · 식품안전나라: " + (r.foodsafety.ok ? "연결됨" : r.foodsafety.reason);
+    kMsg.textContent = "AI(" + (r.llm.provider || "-") + "): " + (r.llm.ok ? "연결됨 (" + (r.llm.model || "") + ")" + (r.llm.reason ? " · " + r.llm.reason : "") : r.llm.reason) + " · 식품안전나라: " + (r.foodsafety.ok ? "연결됨" : r.foodsafety.reason);
   } catch (e) { kMsg.textContent = "확인하지 못했어요: " + e.message; }
 });
 

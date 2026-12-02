@@ -15,10 +15,11 @@ const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8", maxB
 const ALLOW_EMAILS = [/noreply@anthropic\.com$/i, /@users\.noreply\.github\.com$/i, /^a\.b@c\.com$/i, /@example\.(com|test|org)$/i];
 const ALLOW_PHONES = ["010-1234-5678", "0101234567"];
 const ALLOW_SSN = ["990101-5123456"];
-const PLACEHOLDER = /^(x+|\.{3,}|<.*>|your[_-]?.*|여기에.*|변경.*|example.*|test.*|beta-test-code|iso)$/i;
+const PLACEHOLDER = /^(x+|\.{3,}|<.*>|your[_-]?.*|여기에.*|변경.*|example.*|test.*|beta-test-code|iso|.*(not_real|fake|dummy|placeholder|changeme).*)$/i;
 
 const RULES = [
   { name: "Anthropic 키", re: /sk-ant-[A-Za-z0-9_-]{10,}/g, ok: (m) => /x{6,}|\.{3}/.test(m) },
+  { name: "Groq 키", re: /gsk_[A-Za-z0-9]{20,}/g },
   { name: "Google API 키", re: /AIza[0-9A-Za-z_-]{20,}/g },
   { name: "GitHub 토큰", re: /(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/g },
   { name: "개인 키(PEM)", re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g },

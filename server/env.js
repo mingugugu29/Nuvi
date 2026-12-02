@@ -20,8 +20,12 @@ export function loadEnv() {
 
 export const config = () => ({
   anthropicKey: process.env.ANTHROPIC_API_KEY || "",
+  groqKey: process.env.GROQ_API_KEY || "",
   foodsafetyKey: process.env.FOODSAFETY_API_KEY || "",
-  model: process.env.LLM_MODEL || "claude-opus-5-5",
+  llmProvider: process.env.LLM_PROVIDER || "",
+  model: process.env.LLM_MODEL || "claude-opus-5-5",            // Anthropic 사용 시
+  groqModel: process.env.GROQ_MODEL || "openai/gpt-oss-120b",     // Groq 텍스트(구조화 추출·답변)
+  groqVisionModel: process.env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b", // Groq 이미지(라벨 사진, 프리뷰 모델)
   port: Number(process.env.PORT || 8787),
 });
 
