@@ -276,8 +276,9 @@ function comp(sid, s, c, off) {
         ...[...groups].map(([name, notes]) => el("div", { class: "caution-group" }, el("b", {}, name), el("ul", {}, ...notes.map((note) => el("li", {}, note))))));
     }
     case "NutrientCard": {
-      const grade = el("details", { class: "grade-help" }, el("summary", { "aria-label": c.name + " 근거 등급 설명" }, "ⓘ"),
-        el("div", { class: "grade-tip" }, el("b", {}, "근거 " + c.evidenceLevel + " · " + (GRADE_TEXT[c.evidenceLevel] || "확인 중")), el("span", {}, GRADE_HELP[c.evidenceLevel] || "근거 설명을 확인 중이에요.")));
+      // ⓘ를 누르면 출처를 보여준다(카드 아래쪽 출처 줄은 두지 않는다)
+      const grade = el("details", { class: "grade-help" }, el("summary", { "aria-label": c.name + " 출처 보기" }, "ⓘ"),
+        el("div", { class: "grade-tip" }, el("b", {}, "출처"), el("span", {}, (c.sourceIds || []).join(" · ") || "출처를 확인 중이에요.")));
       const card = el("article", { class: "card" + (c.pick ? " pick" : "") }, c.pick ? el("span", { class: "pick-tag" }, "가장 먼저 추천") : null, el("div", { class: "head" }, el("div", { class: "ttl" }, nutrientIcon(c.name), el("div", { class: "ttlText" }, el("h3", {}, c.name), (c.mainFunction || (c.otherFunctions || []).length) ? el("p", { class: "func" }, [c.mainFunction, ...(c.otherFunctions || [])].filter(Boolean).join(" · ")) : null)), grade), el("div", { class: "why" }, c.reason));
       if (c.hasDose) {
         const dose = el("div", { class: "dose" }, el("div", { class: "lbl" }, c.bandLabel + " 기준 (2025 한국인 영양소 섭취기준)"),
@@ -285,7 +286,6 @@ function comp(sid, s, c, off) {
         if (c.bandNote) dose.append(el("div", { class: "t-caption" }, c.bandNote));
         card.append(dose);
       } else card.append(el("div", { class: "hold" }, c.noStandard ? "이 성분은 한국인 영양소 섭취기준에 없어요. 제품 표시의 섭취량을 따르세요." : "용량은 위 확인이 끝난 뒤 알려드려요."));
-      card.append(el("div", { class: "src" }, "출처: " + (c.sourceIds || []).join(", ")));
       return card;
     }
     case "TimingCard": return el("article", { class: "card" }, titled("clock", "언제 먹으면 좋을까요", "ctitle"),
@@ -293,7 +293,7 @@ function comp(sid, s, c, off) {
       ...c.notes.map((n) => el("div", { class: "note" }, "· " + n.text)));
     case "PairCard": return el("article", { class: "card" }, titled("handshake", "같이 먹어도 될까요", "ctitle"),
       ...c.rows.map((r) => el("div", { class: "pair" }, el("div", { class: "head" }, el("b", {}, r.pair), el("span", { class: "pchip " + r.type }, r.label)), el("p", {}, r.text))),
-      el("div", { class: "src" }, c.note));
+      c.note ? el("div", { class: "src" }, c.note) : null);
     case "PhotoCapture": {
       const f = el("input", { type: "file", accept: "image/*", multiple: true, class: "sr", disabled: off });
       f.addEventListener("change", () => { const fs = [...f.files]; if (fs.length) { lockSurface(sid); sendPhotos(fs); } });

@@ -95,7 +95,7 @@ export function pairCheck(items, { explicit = false } = {}) {
     const k = [a.id, b.id].sort().join("|"); if (seen.has(k)) continue; seen.add(k);
     const name = (x) => PAIR_NAMES[x.id] || x.id;
     if (a.id === "drug_unknown" || b.id === "drug_unknown") rows.push({ pair: name(a) + " + " + name(b), type: "unknown", label: "확인 필요", text: "약 이름을 알 수 없어 상호작용을 확인할 수 없어요. 약사에게 확인하세요." });
-    else if (PAIRS[k]) rows.push({ pair: name(a) + " + " + name(b), type: PAIRS[k].type, label: "예시: " + { synergy: "함께 좋아요", separate: "시간 띄우기", caution: "주의", avoid: "피하세요" }[PAIRS[k].type], text: PAIRS[k].text + " (검수 전 초안)" });
+    else if (PAIRS[k]) rows.push({ pair: name(a) + " + " + name(b), type: PAIRS[k].type, label: "예시: " + { synergy: "함께 좋아요", separate: "시간 띄우기", caution: "주의", avoid: "피하세요" }[PAIRS[k].type], text: PAIRS[k].text + "" });
     else if (explicit || !(a.from && a.from === b.from)) rows.push({ pair: name(a) + " + " + name(b), type: "unknown", label: "정보 없음", text: "확인된 상호작용 정보가 없어요. 안전하다는 뜻은 아니에요." });
   }
   const ORDER = { avoid: 0, duplicate: 1, separate: 2, caution: 3, unknown: 4, synergy: 5 };

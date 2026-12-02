@@ -454,7 +454,7 @@ function pairCard(s, recs, extra = []) {
   if (items.length < 2) return null;
   const rows = R.pairCheck(items);
   if (!rows.length) return null;
-  return { id: "pairs", component: "PairCard", rows, note: "판정은 근거 문서 03 초안(전문가 검수 전)이에요. 정식 서비스에서는 검수된 조합만 판정하고 나머지는 \"정보 없음\"으로 보여요(PRD FR-39)." };
+  return { id: "pairs", component: "PairCard", rows };
 }
 async function pairAnswer(s, c, userText) {
   const ev = [];
@@ -472,7 +472,7 @@ async function pairAnswer(s, c, userText) {
   const head = { avoid: "함께 먹으면 안 되는 조합이 있어요.", duplicate: "같은 성분이 겹쳐요.", separate: "같이 먹어도 되지만 시간을 띄우는 게 좋아요.", caution: "보통 양은 괜찮지만 주의할 점이 있어요.", synergy: "함께 먹어도 좋은 조합이에요(검수 전 초안 기준).", unknown: "확인된 정보가 없어요. 안전하다는 뜻은 아니니 약사와 확인하세요." }[worst];
   ev.push(log("병용 판정", { items: list.map((x) => x.id), results: rows.map((r) => r.type) }));
   ev.push(await say(s, { instruction: "조합 판정 결과를 한두 문장으로 전해라. 판정을 바꾸지 마라.", facts: rows.map((r) => r.pair + ": " + r.label + " — " + r.text).join("\n"), fallback: head, userText, query: list.map((x) => R.PAIR_NAMES[x.id] || x.id).join(" ") + " 상호작용 같이" }));
-  ev.push(...cards(surface(nid(s, "pair"), [{ id: "pairs", component: "PairCard", rows, note: "판정은 근거 문서 03 초안(전문가 검수 전)이에요. 표에 없는 조합은 \"정보 없음\"으로만 보여요." }])));
+  ev.push(...cards(surface(nid(s, "pair"), [{ id: "pairs", component: "PairCard", rows }])));
   if (["results", "done"].includes(s.stage) && ev.some((e) => e.type === "text" && /다시 확인할게요/.test(e.text))) ev.push(...(await recommend(s, userText)));
   return ev;
 }
