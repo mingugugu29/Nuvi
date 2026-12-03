@@ -17,13 +17,13 @@ services:
         value: "1"
       - key: ACCESS_CODE
         sync: false
-      - key: GROQ_API_KEY
+      - key: DEEPSEEK_API_KEY
         sync: false
+      - key: LLM_PROVIDER
+        value: deepseek
+      - key: DEEPSEEK_MODEL
+        value: deepseek-flash
       - key: FOODSAFETY_API_KEY
         sync: false
-      - key: GROQ_MODEL
-        value: openai/gpt-oss-120b
-      - key: GROQ_VISION_MODEL
-        value: qwen/qwen3.8-27b
       - key: DAILY_CAP
         value: "300"

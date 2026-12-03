@@ -4,16 +4,16 @@
 > **키·개인정보는 이 저장소에 없습니다.** 키는 오너가 `.env` 또는 호스팅 환경변수로 직접 넣습니다. 채팅에 키를 붙여 넣지 마세요.
 
 ## 무엇인가
-대화하면서 영양소·먹는 시간·같이 먹어도 되는지·제품까지 알려주는 **RAG + A2UI 챗봇**(Node 서버 + 웹 화면, 의존성 거의 없음). 안전 판단(상한량·약물 상호작용·병용·응급·미성년·임신)은 **규칙 엔진(`server/rules.js`)** 이 하고, LLM(Groq)은 **말 이해와 말투**만 맡습니다.
+대화하면서 영양소·먹는 시간·같이 먹어도 되는지·제품까지 알려주는 **RAG + A2UI 챗봇**(Node 서버 + 웹 화면, 의존성 거의 없음). 안전 판단(상한량·약물 상호작용·병용·응급·미성년·임신)은 **규칙 엔진(`server/rules.js`)** 이 하고, LLM(DeepSeek)은 **말 이해와 말투**만 맡습니다.
 
 ## 현재 상태
-- 동작: 동의 → 증상 → 프로필 카드 → 현재 복용(직접 입력) → 영양소 카드·시간표·병용·제품(예시). 모의 모드(키 없음)와 Groq 모드 둘 다 동작.
-- 테스트: `npm test` **57건 통과**(대화 흐름 26, 사진 보류 6, Groq 연동 11 — 가짜 서버, 배포 보호 14).
+- 동작: 동의 → 증상 → 프로필 카드 → 현재 복용(직접 입력) → 영양소 카드·시간표·병용·제품(예시). 모의 모드(키 없음)와 DeepSeek 모드(Groq도 선택 가능) 동작.
+- 테스트: `npm test` **57건 통과**(대화 흐름 26, 사진 보류 6, Groq·DeepSeek 연동 — 가짜 서버, 배포 보호 14).
 - GitHub: https://github.com/mingugugu29/Nuvi (공개, 포트폴리오용). 푸시 전 `scripts/publish-check.js`가 키·개인정보를 점검(훅 `.git/hooks/pre-push`, 새로 clone하면 다시 만들어야 함. 개인 식별 문구 목록 `.publish-denylist`는 저장소에 없음).
 - 로컬 실행: `npm install` → `.env.example`을 `.env`로 복사 → `npm start` → http://localhost:8787 (화면 "API 키" 버튼으로 키 저장 가능, localhost에서만).
 
 ## 결정된 것 (바꾸려면 오너 확인)
-- **LLM = Groq**(`openai/gpt-oss-120b` 텍스트, `qwen/qwen3.8-27b` 이미지·프리뷰). Anthropic 연동은 제거함(Groq 전용).
+- **LLM = DeepSeek**(`deepseek-flash`, `LLM_PROVIDER=deepseek`). Groq(`openai/gpt-oss-120b` 텍스트, `qwen/qwen3.8-27b` 이미지·프리뷰)는 대안이며 사진 인식은 Groq만 가능. Anthropic 연동은 제거함. `LLM_PROVIDER`를 비우면 Groq 키가 있을 때 Groq가 먼저 선택됨.
 - **라벨 사진 인식은 보류**(`PHOTO_ENABLED` 꺼짐). 카메라·업로드·관련 문구 숨김, 직접 입력만. 코드는 남아 있음.
 - **배포 = 접근 코드가 있는 비공개 베타 URL**(일반 공개 아님). 출시 게이트(전문가 검수·법규·개인정보 처리방침·Codex 검증) 미충족이므로.
 - 앱 이름 **Nuvi**, 파란 브랜드 팔레트·마스코트, 아이콘은 **Lucide**(이모지 사용 안 함).
@@ -21,14 +21,14 @@
 - 근거 수치는 **한국 기준(2025 한국인 영양소 섭취기준)** 우선. 데이터는 `data/`에 번들(`npm run sync-data`).
 
 ## 남은 일 (오늘 17:00 목표: 비공개 베타 배포)
-1. **오너가 할 일**: Render 가입(GitHub 연결), 접근 코드 정하기, 호스팅 환경변수 입력(`GROQ_API_KEY`, `ACCESS_CODE`, `FOODSAFETY_API_KEY`, `TRUST_PROXY=1`). 키는 오너가 직접 입력.
+1. **오너가 할 일**: Render 가입(GitHub 연결), 접근 코드 정하기, 호스팅 환경변수 입력(`DEEPSEEK_API_KEY`, `LLM_PROVIDER=deepseek`, `ACCESS_CODE`, `FOODSAFETY_API_KEY`, `TRUST_PROXY=1`). 키는 오너가 직접 입력.
 2. `render.yaml`로 배포(**미검증** — 첫 배포 때 오류 확인). 인스턴스는 **1개**(세션이 서버 메모리).
 3. 배포본 검증: 접근 코드 없을 때 차단, 사용량 한도, `/api/settings` 외부 403, 대화 흐름, 모바일.
 4. Codex 검증 요청(Orca 터미널 세션에서 워커로 시작해야 함) — 지금까지 **미실시**.
 5. 마감: 고지 문구("검수 전·의학 정보 아님") 점검, README 배포 섹션 보완.
 
 ## 아직 확인 못 한 것·주의
-- **Groq 한도**: 분당·하루 토큰 한도가 낮을 수 있음(문서에 상충하는 수치). 한도에 걸리면 서버가 규칙·고정 문구로 대체하고, 429면 20초 이내만 기다려 1번 재시도.
+- **Groq 쓸 때 한도**: 분당·하루 토큰 한도가 낮을 수 있음(문서에 상충하는 수치). 한도에 걸리면 서버가 규칙·고정 문구로 대체하고, 429면 20초 이내만 기다려 1번 재시도.
 - 이미지 모델은 프리뷰라 사라질 수 있음(`GROQ_VISION_MODEL`로 교체). 사진 기능을 다시 켤 때 실제 라벨로 재검증 필요.
 - 식약처 **I0030 제품명 검색 파라미터는 실제 응답으로 미확인**(키는 `.env`에 있음).
 - 상호작용·병용 표는 **전문가(약사·영양사) 검수 전 초안**. 행별 원문 출처 대조 일부만 완료(NIH 사이트는 자동 접근 차단, KDRI 책자 기준으로 대조).
@@ -36,4 +36,4 @@
 - 공개 저장소이므로: 새 문서를 `docs/`에 추가할 때 이름·이메일·키·PC 경로가 없는지 직접 읽어 확인.
 
 ## 파일 지도
-`server/agent.js` 대화 흐름 · `server/rules.js` 안전 규칙 · `server/llm*.js` LLM(Groq/모의) · `server/guard.js` 접근 코드·한도 · `server/kb.js` 근거 검색 · `public/app.js` 화면(A2UI 렌더러) · `data/` 근거 데이터 · `docs/` 기획·설계 · `test/` 테스트.
+`server/agent.js` 대화 흐름 · `server/rules.js` 안전 규칙 · `server/llm*.js` LLM(DeepSeek/Groq/모의) · `server/guard.js` 접근 코드·한도 · `server/kb.js` 근거 검색 · `public/app.js` 화면(A2UI 렌더러) · `data/` 근거 데이터 · `docs/` 기획·설계 · `test/` 테스트.
