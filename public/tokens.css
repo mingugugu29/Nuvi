@@ -1,0 +1,52 @@
+/* Nuvi 디자인 토큰 — Figma "Nuvi Design System"(변수 Primitives · Color · Radius · Spacing)과 1:1 대응.
+   원값(--p-*)은 화면에서 직접 쓰지 않고, 시맨틱 토큰이 참조한다. 자세한 대응표: docs/DESIGN_SYSTEM.md */
+:root{
+  /* Primitives (Figma: Primitives) */
+  --p-blue-25:#F8FBFF;--p-blue-50:#EEF5FF;--p-blue-100:#E1EEFF;--p-blue-150:#D3E3F9;--p-blue-200:#B6CFF0;
+  --p-blue-600:#0B5BD3;--p-blue-700:#084D9C;--p-blue-900:#0B1F3F;
+  --p-slate-600:#4F6280;--p-slate-800:#33403A;--p-white:#FFFFFF;
+  --p-cyan-400:#33C2FD;--p-sky-300:#86D4FE;
+  --p-red-50:#FDECEA;--p-red-200:#F2B8B0;--p-red-900:#8F1D14;
+  --p-amber-50:#FFF4E0;--p-amber-200:#F0D29A;--p-amber-900:#7A4300;
+  --p-indigo-50:#E8EEFD;--p-indigo-200:#C3D0F7;--p-indigo-900:#1E3A8A;
+
+  /* Color · Semantic (Figma: Color) */
+  --bg-app:var(--p-blue-50);--bg-surface:var(--p-white);--bg-soft:var(--p-blue-100);--bg-subtle:var(--p-blue-25);
+  --text-primary:var(--p-blue-900);--text-secondary:var(--p-slate-600);--text-body:var(--p-slate-800);--text-on-accent:var(--p-white);--text-accent:var(--p-blue-700);
+  --accent-default:var(--p-blue-600);--accent-ink:var(--p-blue-700);--accent-cyan:var(--p-cyan-400);--accent-sky:var(--p-sky-300);
+  --border-default:var(--p-blue-150);--border-strong:var(--p-blue-200);
+  --status-high-bg:var(--p-red-50);--status-high-fg:var(--p-red-900);--status-high-border:var(--p-red-200);
+  --status-mid-bg:var(--p-amber-50);--status-mid-fg:var(--p-amber-900);--status-mid-border:var(--p-amber-200);
+  --status-info-bg:var(--p-indigo-50);--status-info-fg:var(--p-indigo-900);--status-info-border:var(--p-indigo-200);
+
+  /* Radius (Figma: Radius) */
+  --radius-sm:8px;--radius-md:10px;--radius-lg:12px;--radius-xl:14px;--radius-2xl:16px;--radius-full:999px;
+
+  /* Spacing (Figma: Spacing) */
+  --space-1:4px;--space-2:6px;--space-3:8px;--space-4:10px;--space-5:12px;--space-6:14px;--space-7:16px;--space-8:20px;
+
+  /* Elevation (Figma: Effect styles) */
+  --shadow-card:0 2px 10px rgba(11,91,211,.07);--shadow-surface:0 2px 14px rgba(11,91,211,.10);
+
+  /* Typography (Figma: Text styles, Noto Sans KR) */
+  --font-sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+
+  /* 기존 CSS가 쓰던 이름 — 시맨틱 토큰의 별칭(호환용) */
+  --bg:var(--bg-app);--surface:var(--bg-surface);--ink:var(--text-primary);--muted:var(--text-secondary);
+  --line:var(--border-default);--line2:var(--border-strong);
+  --accent:var(--accent-default);--accentInk:var(--accent-ink);--accentSoft:var(--bg-soft);
+  --cyan:var(--accent-cyan);--sky:var(--accent-sky);
+  --high:var(--status-high-fg);--highBg:var(--status-high-bg);--highLine:var(--status-high-border);
+  --mid:var(--status-mid-fg);--midBg:var(--status-mid-bg);--midLine:var(--status-mid-border);
+  --info:var(--status-info-fg);--infoBg:var(--status-info-bg);--infoLine:var(--status-info-border);
+}
+
+/* 텍스트 스타일 (Figma: display/title · heading/h3·h4 · body/default·small · caption · label · button) */
+.ts-title{font:700 22px/1.35 var(--font-sans)}
+.ts-h3{font:700 17px/1.4 var(--font-sans)}
+.ts-h4{font:700 15px/1.45 var(--font-sans)}
+.ts-body{font:400 14px/1.6 var(--font-sans)}
+.ts-small{font:400 13px/1.65 var(--font-sans)}
+.ts-caption{font:400 12px/1.6 var(--font-sans)}
+.ts-label{font:700 11px/1.4 var(--font-sans)}
+.ts-button{font:700 14px/1.2 var(--font-sans)}
