@@ -87,6 +87,61 @@ await t("기본 흐름: 카드에서 고른 뒤 말로 이어가도 다시 묻�
   assert.ok(comps.some((c) => c.component === "PairCard"), "같이 먹어도 되는지");
   const e4 = await A.handleChat(s, "제품도 보여주세요");
   assert.ok(surfacesOf(e4).some((c) => c.component === "ProductCard"), "제품");
+  const chosen = comps.find((c) => c.component === "NutrientCard" && c.hasDose && c.nutrientId === "vitamin_d");
+  if (chosen) {
+    const scoped = await A.handleAction(s, { name: "showProducts", context: { supplementId: chosen.supplementId } });
+    assert.ok(surfacesOf(scoped).filter((c) => c.component === "ProductCard").every((c) => c.nutrientId === chosen.nutrientId), "영양소별 제품만 표시");
+  }
+});
+await t("제품을 먼저 본 뒤 다른 영양소도 이어서 볼 수 있다", async () => {
+  const s = await consented(); s.stage = "current"; s.sf = { ageBand: "19-29", sex: "F", lifeStage: "none", meds: ["none"] }; s.symptoms = ["fatigue", "sleep_issues"];
+  await A.handleChat(s, "없어요");
+  const first = s.recs[0];
+  const product = await A.handleAction(s, { name: "showProducts", context: { supplementId: first } });
+  assert.match(JSON.stringify(product.filter((e) => e.type === "quick")), /다른 후보도 볼래요/);
+  const more = await A.handleChat(s, "다른 후보도 볼래요");
+  assert.ok(surfacesOf(more).filter((c) => c.component === "NutrientCard").length > 1);
+});
+await t("'없어요'는 AI가 다르게 추출해도 다시 묻지 않는다", async () => {
+  const s = await consented(); s.stage = "current"; s.sf = { ageBand: "19-29", sex: "F", lifeStage: "none", meds: ["none"] }; s.symptoms = ["fatigue"];
+  A._setLLMForTest({ available: () => true, extract: async () => ({ current: "some", intent: "other" }), compose: async () => "결과를 확인해 주세요." });
+  try { const ev = await A.handleChat(s, "없어요"); assert.equal(s.current, "none"); assert.equal(s.stage, "results"); assert.ok(surfacesOf(ev).some((c) => c.component === "NutrientCard")); }
+  finally { A._setLLMForTest({ available: () => false }); }
+});
+await t("새 증상이 기존 추천과 겹치면 추가 영양제를 권하지 않는다", async () => {
+  const s = await consented(); s.stage = "current"; s.sf = { ageBand: "19-29", sex: "F", lifeStage: "none", meds: ["none"] }; s.symptoms = ["fatigue"];
+  await A.handleChat(s, "없어요");
+  const first = s.recs[0];
+  const ev = await A.handleChat(s, "잠을 잘 못 자요");
+  assert.equal(s.recs[0], first);
+  assert.match(texts(ev), /새 영양제를 추가로 권하지 않아요/);
+  assert.equal(surfacesOf(ev).filter((c) => c.component === "NutrientCard").length, 0);
+});
+await t("제품 이후 다른 증상은 그 증상 후보를 먼저 보여주고, 더 보기도 그 후보만 보여준다", async () => {
+  const s = await consented(); s.stage = "current"; s.sf = { ageBand: "19-29", sex: "F", lifeStage: "none", meds: ["none"] }; s.symptoms = ["fatigue"];
+  await A.handleChat(s, "없어요");
+  await A.handleAction(s, { name: "showProducts", context: { supplementId: s.recs[0] } });
+  const ev = await A.handleChat(s, "소화가 안 돼요");
+  assert.equal(s.recs[0], "supp_008");
+  assert.ok(surfacesOf(ev).some((c) => c.component === "NutrientCard" && c.supplementId === "supp_008"));
+  const more = await A.handleChat(s, "다른 후보도 볼래요");
+  assert.ok(surfacesOf(more).filter((c) => c.component === "NutrientCard").every((c) => ["supp_008", "supp_003"].includes(c.supplementId)));
+});
+await t("운동 피로는 목표를 구분해 묻고, 근육 경련에는 마그네슘을 살펴본다", async () => {
+  const s = await consented(); s.stage = "current"; s.sf = { ageBand: "19-29", sex: "F", lifeStage: "none", meds: ["none"] }; s.symptoms = ["fatigue"];
+  await A.handleChat(s, "없어요");
+  const ask = await A.handleChat(s, "운동하는데 피곤해");
+  assert.match(texts(ask), /운동량·식사·수분·휴식/);
+  assert.match(texts(ask), /아르기닌은 운동 성과·회복 근거가 약해/);
+  const ev = await A.handleChat(s, "운동 후 근육이 자주 뭉쳐요");
+  assert.ok(surfacesOf(ev).some((c) => c.component === "NutrientCard" && c.supplementId === "supp_003" && /근육/.test(c.mainFunction)));
+});
+await t("근력 운동 목표에는 운동 후보를 보여주고 이전 증상 후보를 반복하지 않는다", async () => {
+  const s = await consented(); s.stage = "current"; s.sf = { ageBand: "19-29", sex: "F", lifeStage: "none", meds: ["none"] }; s.symptoms = ["fatigue"];
+  await A.handleChat(s, "없어요");
+  const ev = await A.handleChat(s, "근력·고강도 운동이 목표예요");
+  assert.equal(s.recs[0], "supp_013");
+  assert.ok(surfacesOf(ev).some((c) => c.component === "NutrientCard" && c.supplementId === "supp_013"));
 });
 await t("약물: 쿠마딘 → 와파린군, 이름 모르는 혈압약 → 용량·시간표·제품 보류", async () => {
   const s = await consented();
