@@ -97,6 +97,21 @@ await t("동의 전: 일반 대화는 막고, 응급 증상은 바로 안내", a
   assert.match(texts(await A.handleChat(s, "피곤해요")), /동의/);
   const ev = await A.handleChat(s, "가슴이 아프고 숨이 막혀요"); assert.ok(surfacesOf(ev).some((c) => c.component === "RedFlagBanner"));
 });
+await t("말로 일부만 알려 주면 입력된 항목과 남은 항목을 함께 안내하고 카드에도 반영한다", async () => {
+  const s = await consented();
+  const e1 = await A.handleChat(s, "요즘 너무 피곤하고 잠을 잘 못 자요");
+  const pid = lastSurfaceId(e1, "profile"); assert.ok(pid, "프로필 카드");
+  const e2 = await A.handleChat(s, "20살");
+  const msg = texts(e2);
+  assert.match(msg, /나이\(19-29세\)/, "입력된 나이를 알려 줌: " + msg);
+  assert.match(msg, /입력은 끝났어요/);
+  assert.match(msg, /남은 성별, 임신·수유 여부, 먹는 약/, "남은 항목 안내: " + msg);
+  const e3 = await A.handleChat(s, "여성");
+  const msg3 = texts(e3);
+  assert.match(msg3, /나이\(19-29세\), 성별\(여성\)/, msg3);
+  assert.match(msg3, /남은 임신·수유 여부, 먹는 약/, msg3);
+  assert.ok(JSON.stringify(e3).includes('"/p/sex"'), "카드 성별 칸 갱신 이벤트");
+});
 await t("기본 흐름: 카드에서 고른 뒤 말로 이어가도 다시 묻지 않는다 (오너 지적)", async () => {
   const s = await consented();
   const e1 = await A.handleChat(s, "요즘 너무 피곤하고 잠을 잘 못 자요");

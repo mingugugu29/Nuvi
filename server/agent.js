@@ -25,6 +25,7 @@ export function newSession() {
     { id: "cb_health", component: "CheckBox", label: "(필수) 건강정보(민감정보) 수집·이용에 동의해요", value: { "@path": "/consent/health" } },
     { id: "cb_ai", component: "CheckBox", label: "(필수) 더 정확한 답을 위해 대화 내용" + (photoOn() ? "과 라벨 사진" : "") + "을 외부 AI 서비스로 보내는 데 동의해요. 보내기 전에 대화의 전화번호·이메일·주민번호는 가리고, 앱은 원문" + (photoOn() ? "과 사진" : "") + "을 저장하지 않아요." + (photoOn() ? " 사진 속 글자는 가릴 수 없으니 제품 라벨만 찍어 주세요" : ""), value: { "@path": "/consent/ai" } },
     { id: "cb_analytics", component: "CheckBox", label: "(필수) 서비스 개선을 위해 익명 이용 통계(버튼 누름 횟수 등)를 모으는 데 동의해요. 대화 내용·증상·약 이름은 포함되지 않아요.", value: { "@path": "/consent/analytics" } },
+    { id: "c_privacy", component: "Link", text: "개인정보 처리방침 보기", href: "/privacy.html" },
     btn("btn_consent", "동의하고 시작하기", "acceptConsent", { health: { "@path": "/consent/health" }, ai: { "@path": "/consent/ai" }, analytics: { "@path": "/consent/analytics" } }, "동의했어요"),
   ], { consent: { health: false, ai: false, analytics: false } })));
   return { sessionId: s.id, events: ev, mode: L.llmAvailable() ? "llm" : "mock" };
@@ -222,6 +223,19 @@ function missing(sf) {
   return m;
 }
 const MISS_LABEL = { age: "나이", sex: "성별", life: "임신·수유 여부", meds: "먹는 약" };
+const LIFE_LABEL = { none: "해당 없음", pregnant: "임신 중", lactating: "수유 중", planning: "임신 계획 중" };
+const MEDS_LABEL = { none: "없음", anticoagulant: "항응고제", thyroid: "갑상선약", bp: "혈압약", diabetes: "당뇨약", unknown: "모름" };
+// 말로 알려 준 값이 카드에 이미 반영됐다는 것과, 아직 남은 항목을 함께 알려 준다.
+function profileProgress(sf, miss) {
+  const done = [];
+  if (!miss.includes("age") && sf.ageBand) done.push("나이(" + R.bandLabel({ ageBand: sf.ageBand }) + ")");
+  if (sf.sex) done.push("성별(" + (sf.sex === "F" ? "여성" : "남성") + ")");
+  if (sf.lifeStage && LIFE_LABEL[sf.lifeStage]) done.push("임신·수유(" + LIFE_LABEL[sf.lifeStage] + ")");
+  if (sf.meds && sf.meds.length) done.push("먹는 약(" + sf.meds.map((m) => MEDS_LABEL[m] || m).join(", ") + ")");
+  const left = miss.map((m) => MISS_LABEL[m]).join(", ");
+  if (!done.length) return "아직 " + left + "이(가) 비어 있어요. 위 카드에서 고르시거나 말로 알려 주세요.";
+  return done.join(", ") + " 입력은 끝났어요. 카드에도 반영해 두었어요. 남은 " + left + "도 위 카드에서 고르시거나 말로 알려 주세요.";
+}
 
 function profileCard(s) {
   s.profileSurface = nid(s, "profile");
@@ -253,7 +267,7 @@ async function next(s, userText, note) {
       return ev;
     }
     if (s.sf.ageBand === "ask") { s.sf.ageBand = null; return [text("60·70대는 65세를 기준으로 기준량이 달라져요. 만 나이를 숫자로 알려 주실래요?"), quick(["62살이에요", "68살이에요", "72살이에요"])]; }
-    return [text("아직 " + miss.map((m) => MISS_LABEL[m]).join(", ") + "이(가) 비어 있어요. 위 카드에서 고르시거나 말로 알려 주세요.")];
+    return [text(profileProgress(s.sf, miss))];
   }
   if (s.stage === "current") {
     if (s.current === "photo" || s.current === "some") return photoAsk(s, s.current === "some");

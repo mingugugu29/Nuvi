@@ -141,7 +141,7 @@ function renderQuick(items) { quickEl.textContent = ""; for (const q of items) q
 function lockSurface(id, force = false) { const s = surfaces.get(id); if (!s || !s.active) return; if (id.startsWith("profile_") && !force) { s.sendDataModel = false; return; } s.active = false; s.el.classList.add("locked"); render(id); }
 
 const CATALOG_ID = "urn:nutrimind:a2ui:catalog:v1";
-const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "ResultsOverview", "IntakeCautionCard", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer"];
+const KNOWN = ["Column", "Text", "CheckBox", "ChoicePicker", "TextField", "Button", "WarningBanner", "ResultsOverview", "IntakeCautionCard", "NutrientCard", "TimingCard", "PairCard", "PhotoCapture", "LabelAnalysisCard", "ProductCard", "RedFlagBanner", "ConsultNotice", "ConsultSummaryCard", "Disclaimer", "Link"];
 function applyMessage(m) {
   dev("에이전트 → 앱", Object.keys(m).find((k) => k !== "version"), m);
   if (m.version !== "1.0") return;
@@ -350,6 +350,7 @@ function comp(sid, s, c, off) {
     case "ConsultSummaryCard": return el("article", { class: "card" }, el("div", { class: "head" }, el("b", {}, "진료용 요약"), el("span", { class: "src" }, c.date)),
       el("dl", {}, el("dt", {}, "상태"), el("dd", {}, el("b", {}, c.status)), el("dt", {}, "영양제"), el("dd", {}, c.supp), el("dt", {}, "약"), el("dd", {}, c.drugs)));
     case "Disclaimer": return el("div", { class: "disc" }, c.text);
+    case "Link": { const ok = /^\/[a-z0-9._-]+$/i.test(c.href || ""); return ok ? el("a", { class: "consent-link", href: c.href, target: "_blank", rel: "noopener noreferrer" }, c.text) : el("span"); } // 같은 사이트의 페이지로만 연결
     default: dev("앱", "카탈로그에 없는 컴포넌트는 그리지 않음", { component: c.component }); return document.createTextNode("");
   }
 }
