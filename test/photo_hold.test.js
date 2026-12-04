@@ -15,7 +15,7 @@ const quicks = (ev) => ev.filter((e) => e.type === "quick").flatMap((e) => e.ite
 const comps = (ev) => ev.filter((e) => e.type === "a2ui" && e.message.updateComponents).flatMap((e) => e.message.updateComponents.components);
 async function consented() {
   const r = A.newSession(); const s = A.getSession(r.sessionId);
-  await A.handleAction(s, { name: "acceptConsent", surfaceId: "consent_1", context: { health: true, ai: true } });
+  await A.handleAction(s, { name: "acceptConsent", surfaceId: "consent_1", context: { health: true, ai: true, analytics: true } });
   return { s, first: r };
 }
 

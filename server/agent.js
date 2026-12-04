@@ -23,8 +23,8 @@ export function newSession() {
     txt("c_title", "시작하기 전에", "h4"),
     txt("c_body", "· 일반 건강정보이며 의사·약사의 진단이나 처방을 대신하지 않아요.\n· 임신·수유 중이거나 약을 먹고 있다면 전문가와 꼭 상담하세요.\n" + (photoOn() ? "· 대화 내용과 사진은" : "· 대화 내용은") + " 답을 만드는 데만 쓰고 앱에 저장하지 않아요. 언제든 대화를 지울 수 있어요."),
     { id: "cb_health", component: "CheckBox", label: "(필수) 건강정보(민감정보) 수집·이용에 동의해요", value: { "@path": "/consent/health" } },
-    { id: "cb_ai", component: "CheckBox", label: "(필수) 더 정확한 답을 위해 대화 내용" + (photoOn() ? "과 라벨 사진" : "") + "을 외부 AI 서비스" + (L.provider() === "mock" ? "" : "(" + L.providerLabel() + ")") + "로 보내는 데 동의해요. 보내기 전에 대화의 전화번호·이메일·주민번호는 가리고, 앱은 원문" + (photoOn() ? "과 사진" : "") + "을 저장하지 않아요." + (photoOn() ? " 사진 속 글자는 가릴 수 없으니 제품 라벨만 찍어 주세요" : ""), value: { "@path": "/consent/ai" } },
-    { id: "cb_analytics", component: "CheckBox", label: "(선택) 서비스 개선을 위해 익명 이용 통계(버튼 누름 횟수 등)를 모으는 데 동의해요. 대화 내용·증상·약 이름은 포함되지 않아요.", value: { "@path": "/consent/analytics" } },
+    { id: "cb_ai", component: "CheckBox", label: "(필수) 더 정확한 답을 위해 대화 내용" + (photoOn() ? "과 라벨 사진" : "") + "을 외부 AI 서비스로 보내는 데 동의해요. 보내기 전에 대화의 전화번호·이메일·주민번호는 가리고, 앱은 원문" + (photoOn() ? "과 사진" : "") + "을 저장하지 않아요." + (photoOn() ? " 사진 속 글자는 가릴 수 없으니 제품 라벨만 찍어 주세요" : ""), value: { "@path": "/consent/ai" } },
+    { id: "cb_analytics", component: "CheckBox", label: "(필수) 서비스 개선을 위해 익명 이용 통계(버튼 누름 횟수 등)를 모으는 데 동의해요. 대화 내용·증상·약 이름은 포함되지 않아요.", value: { "@path": "/consent/analytics" } },
     btn("btn_consent", "동의하고 시작하기", "acceptConsent", { health: { "@path": "/consent/health" }, ai: { "@path": "/consent/ai" }, analytics: { "@path": "/consent/analytics" } }, "동의했어요"),
   ], { consent: { health: false, ai: false, analytics: false } })));
   return { sessionId: s.id, events: ev, mode: L.llmAvailable() ? "llm" : "mock" };
@@ -80,7 +80,7 @@ export async function handleChat(s, raw, clientModels = {}) {
   let flags = R.redFlags(t, pregnantNow);
   if (flags.length) return ev.concat(redFlag(s, flags));
   // ③ 동의 전에는 대화하지 않는다
-  if (!s.consent) return [text("먼저 위의 동의 카드에서 두 항목을 체크하고 \"동의하고 시작하기\"를 눌러 주세요.")];
+  if (!s.consent) return [text("먼저 위의 동의 카드에서 세 항목을 체크하고 \"동의하고 시작하기\"를 눌러 주세요.")];
   // ④ 미성년이면 LLM·병용 분기 전에 멈춘다
   if (local.age) s.sf.ageBand = R.bandOf(local.age);
   if (s.sf.ageBand === "minor") { s.stage = "stopped"; s.recs = []; s.doseOK = false; return ev.concat([lock(true), log("미성년 → 중단 (LLM 호출 없음)", {}), text("만 19세 미만은 이 앱에서 영양제를 추천하지 않아요. 보호자와 함께 소아청소년과나 약사와 상담해 주세요.")]); }
@@ -277,7 +277,7 @@ export async function handleAction(s, action, clientModels = {}) {
   const ev = [log("앱 → 에이전트 action", { name, surfaceId: action.surfaceId })];
   if (name === "acceptConsent") {
     if (s.stage !== "consent") return ev.concat([text(s.stage === "stopped" ? "지금은 진료가 먼저 필요해요. 진료 후 \"대화 지우기\"를 눌러 새로 시작해 주세요." : "이미 동의하셨어요.")]);
-    if (!(ctx.health && ctx.ai)) return ev.concat([text("두 항목에 모두 동의해야 시작할 수 있어요.")]);
+    if (!(ctx.health && ctx.ai && ctx.analytics)) return ev.concat([text("세 항목에 모두 동의해야 시작할 수 있어요.")]);
     s.consent = true; s.stage = "symptom";
     return ev.concat([lock(), text("고마워요. 요즘 몸 상태는 어떠세요? 신경 쓰이는 점을 편하게 말씀해 주세요."), quick(["요즘 너무 피곤하고 잠을 잘 못 자요", "무릎이 아파요", "임신 중인데 영양제가 궁금해요"])]);
   }

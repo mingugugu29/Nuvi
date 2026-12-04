@@ -18,7 +18,7 @@ const texts = (ev) => ev.filter((e) => e.type === "text").map((e) => e.text).joi
 const lastSurfaceId = (ev, prefix) => { const c = ev.filter((e) => e.type === "a2ui" && e.message.createSurface).map((e) => e.message.createSurface.surfaceId).filter((id) => id.startsWith(prefix)); return c[c.length - 1]; };
 async function consented() {
   const r = A.newSession(); const s = A.getSession(r.sessionId);
-  await A.handleAction(s, { name: "acceptConsent", surfaceId: "consent_1", context: { health: true, ai: true } });
+  await A.handleAction(s, { name: "acceptConsent", surfaceId: "consent_1", context: { health: true, ai: true, analytics: true } });
   return s;
 }
 
@@ -304,7 +304,7 @@ await t("응급 중단 뒤: 동의 재전송·병용 질문으로 풀리지 않�
   const s = await consented();
   await A.handleChat(s, "가슴이 아파요");
   assert.equal(s.stage, "stopped");
-  await A.handleAction(s, { name: "acceptConsent", context: { health: true, ai: true } });
+  await A.handleAction(s, { name: "acceptConsent", context: { health: true, ai: true, analytics: true } });
   assert.equal(s.stage, "stopped");
   const ev = await A.handleChat(s, "철분이랑 칼슘 같이 먹어도 돼요?");
   assert.ok(!surfacesOf(ev).some((c) => c.component === "PairCard"));

@@ -87,13 +87,13 @@ function sendText(text) {
   withTyping(() => api("POST", "/api/chat", { sessionId, text: t, dataModels: dataModels() }));
 }
 // 필수 동의 두 개를 모두 체크해야 "동의하고 시작하기"가 눌린다.
-function consentReady(s, c) { const cx = resolve(c.action.event.context || {}, s.model); return !!(cx.health && cx.ai); }
+function consentReady(s, c) { const cx = resolve(c.action.event.context || {}, s.model); return !!(cx.health && cx.ai && cx.analytics); }
 function syncGate(s) { const b = s.el.querySelector("button[data-gate]"); const btn = Object.values(s.comps).find((x) => x.component === "Button" && x.action?.event?.name === "acceptConsent"); if (b && btn && s.active) b.disabled = !consentReady(s, btn); }
 function sendAction(sid, comp) {
   const s = surfaces.get(sid); if (!s || (!s.active && comp.action.event.name !== "showProducts")) return;
   const ev = comp.action.event;
   if (s.submitting) return;
-  if (ev.name === "acceptConsent") { const cx = resolve(ev.context || {}, s.model); if (!(cx.health && cx.ai)) return; if (cx.analytics) { grantAnalytics(); track("consent_accept"); } }
+  if (ev.name === "acceptConsent") { const cx = resolve(ev.context || {}, s.model); if (!(cx.health && cx.ai && cx.analytics)) return; grantAnalytics(); track("consent_accept"); }
   else if (ev.name === "submitProfile") track("profile_submit");
   else if (ev.name === "showProducts") track("product_view", { supplement_id: ev.context?.supplementId });
   const action = { version: "1.0", action: { name: ev.name, surfaceId: sid, sourceComponentId: comp.id, timestamp: new Date().toISOString(), userMessage: ev.userMessage, context: resolve(ev.context || {}, s.model) } };
