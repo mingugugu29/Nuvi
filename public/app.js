@@ -6,6 +6,10 @@ const chat = $("#chat"), quickEl = $("#quick"), input = $("#input"), devlog = $(
 let sessionId = null;
 const surfaces = new Map(); // surfaceId → { comps, model, active, el, sendDataModel }
 const basket = new Map(); // 영양소 ID → 담은 실제 제품 ID
+// 이용 통계(GTM dataLayer). 대화 원문·증상·약 이름·프로필 값은 절대 담지 않는다: 이벤트 이름과 내부 코드(제품·영양소 ID)만 보낸다.
+// 동의 기본값은 index.html에서 거부이고, 동의 카드의 (선택) 항목을 체크해야 granted 로 바뀐다.
+function track(event, params = {}) { (window.dataLayer = window.dataLayer || []).push({ event, ...params }); }
+function grantAnalytics() { if (typeof window.gtag === "function") window.gtag("consent", "update", { analytics_storage: "granted" }); }
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -78,6 +82,7 @@ async function withTyping(fn) {
 }
 function sendText(text) {
   const t = String(text || "").trim(); if (!t) return;
+  track("chat_message"); // 내용은 보내지 않는다
   chat.append(el("div", { class: "bubble user" }, t)); input.value = ""; quickEl.textContent = "";
   withTyping(() => api("POST", "/api/chat", { sessionId, text: t, dataModels: dataModels() }));
 }
@@ -88,7 +93,9 @@ function sendAction(sid, comp) {
   const s = surfaces.get(sid); if (!s || (!s.active && comp.action.event.name !== "showProducts")) return;
   const ev = comp.action.event;
   if (s.submitting) return;
-  if (ev.name === "acceptConsent") { const cx = resolve(ev.context || {}, s.model); if (!(cx.health && cx.ai)) return; }
+  if (ev.name === "acceptConsent") { const cx = resolve(ev.context || {}, s.model); if (!(cx.health && cx.ai)) return; if (cx.analytics) { grantAnalytics(); track("consent_accept"); } }
+  else if (ev.name === "submitProfile") track("profile_submit");
+  else if (ev.name === "showProducts") track("product_view", { supplement_id: ev.context?.supplementId });
   const action = { version: "1.0", action: { name: ev.name, surfaceId: sid, sourceComponentId: comp.id, timestamp: new Date().toISOString(), userMessage: ev.userMessage, context: resolve(ev.context || {}, s.model) } };
   dev("앱 → 에이전트", "action", action);
   if (ev.userMessage) chat.append(el("div", { class: "bubble user" }, ev.userMessage));
@@ -327,9 +334,9 @@ function comp(sid, s, c, off) {
           el("div", { class: "product-why" }, el("b", {}, "추천한 이유"), el("span", {}, c.reason)), el("div", { class: "hold" }, c.check),
           el("div", { class: "src" }, "엑셀의 하루 섭취량은 사용법에서 추정한 값이에요. 실제 라벨·복용 약·건강 상태를 확인해 주세요."));
       const toggle = el("button", { class: "btn " + (selected ? "default" : ""), type: "button", "aria-label": c.name + (selected ? " 담기 취소" : " 담기"), "aria-pressed": String(selected) }, selected ? "담기 취소" : basket.has(c.nutrientId) ? "이 제품으로 바꾸기" : "이 제품 담기");
-      toggle.addEventListener("click", () => { if (selected) basket.delete(c.nutrientId); else basket.set(c.nutrientId, c.productId); for (const [id] of surfaces) if (id.startsWith("products_")) render(id); });
+      toggle.addEventListener("click", () => { if (selected) basket.delete(c.nutrientId); else { basket.set(c.nutrientId, c.productId); track("product_add", { product_id: c.productId, nutrient_id: c.nutrientId }); } for (const [id] of surfaces) if (id.startsWith("products_")) render(id); });
       card.append(toggle);
-      if (url) card.append(el("a", { class: "btn product-link" + (c.compact ? " default" : ""), href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": c.name + " iHerb에서 확인하기" }, c.compact ? "제품 보기" : "iHerb에서 확인하기"));
+      if (url) card.append(el("a", { class: "btn product-link" + (c.compact ? " default" : ""), href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": c.name + " iHerb에서 확인하기", onclick: () => track("iherb_click", { product_id: c.productId, nutrient_id: c.nutrientId }) }, c.compact ? "제품 보기" : "iHerb에서 확인하기"));
       if (selected && !c.compact) card.append(productIntake(c));
       return card;
     }
@@ -419,11 +426,11 @@ if (SR) {
 }
 
 // ---------- 시작 ----------
-$("#ctaBtn").addEventListener("click", enterChat);
+$("#ctaBtn").addEventListener("click", () => { track("start_click"); enterChat(); });
 $("#form").addEventListener("submit", (e) => { e.preventDefault(); sendText(input.value); });
 $("#photo").addEventListener("change", (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) sendPhotos(fs); });
 $("#devBtn").addEventListener("click", (e) => { const d = $("#dev"); d.hidden = !d.hidden; e.currentTarget.setAttribute("aria-pressed", String(!d.hidden)); });
 $("#menu nav").addEventListener("click", (e) => { if (e.target.closest("button")) $("#menu").open = false; });
 document.addEventListener("click", (e) => { if (!e.target.closest("#menu")) $("#menu").open = false; });
-$("#resetBtn").addEventListener("click", async () => { if (sessionId) await api("DELETE", "/api/session", { sessionId }).catch(() => {}); start(); });
+$("#resetBtn").addEventListener("click", async () => { track("chat_reset"); if (sessionId) await api("DELETE", "/api/session", { sessionId }).catch(() => {}); start(); });
 start().catch((e) => chat.append(el("div", { class: "bubble agent" }, "서버에 연결하지 못했어요: " + e.message)));
