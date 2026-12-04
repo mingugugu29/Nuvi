@@ -86,14 +86,13 @@ function sendText(text) {
   chat.append(el("div", { class: "bubble user" }, t)); input.value = ""; quickEl.textContent = "";
   withTyping(() => api("POST", "/api/chat", { sessionId, text: t, dataModels: dataModels() }));
 }
-// 필수 동의 두 개를 모두 체크해야 "동의하고 시작하기"가 눌린다.
-function consentReady(s, c) { const cx = resolve(c.action.event.context || {}, s.model); return !!(cx.health && cx.ai && cx.analytics); }
-function syncGate(s) { const b = s.el.querySelector("button[data-gate]"); const btn = Object.values(s.comps).find((x) => x.component === "Button" && x.action?.event?.name === "acceptConsent"); if (b && btn && s.active) b.disabled = !consentReady(s, btn); }
+// "모두 동의하고 시작하기": 누르면 세 동의 항목을 모두 체크한 것으로 보고 바로 시작한다. 체크 상태는 카드에 그대로 보인다.
+function agreeAll(s) { for (const k of ["health", "ai", "analytics"]) setPath(s.model, "/consent/" + k, true); }
 function sendAction(sid, comp) {
   const s = surfaces.get(sid); if (!s || (!s.active && comp.action.event.name !== "showProducts")) return;
   const ev = comp.action.event;
   if (s.submitting) return;
-  if (ev.name === "acceptConsent") { const cx = resolve(ev.context || {}, s.model); if (!(cx.health && cx.ai && cx.analytics)) return; grantAnalytics(); track("consent_accept"); }
+  if (ev.name === "acceptConsent") { agreeAll(s); grantAnalytics(); track("consent_accept"); }
   else if (ev.name === "submitProfile") track("profile_submit");
   else if (ev.name === "showProducts") track("product_view", { supplement_id: ev.context?.supplementId });
   const action = { version: "1.0", action: { name: ev.name, surfaceId: sid, sourceComponentId: comp.id, timestamp: new Date().toISOString(), userMessage: ev.userMessage, context: resolve(ev.context || {}, s.model) } };
@@ -248,7 +247,7 @@ function comp(sid, s, c, off) {
     case "CheckBox": {
       const box = el("input", { type: "checkbox", disabled: off });
       box.checked = !!val(c.value);
-      box.addEventListener("change", () => { setPath(s.model, c.value["@path"], box.checked); syncGate(s); });
+      box.addEventListener("change", () => { setPath(s.model, c.value["@path"], box.checked); });
       return el("label", { class: "check" }, box, el("span", {}, c.label));
     }
     case "ChoicePicker": {
@@ -275,10 +274,7 @@ function comp(sid, s, c, off) {
     }
     case "Button": {
       const lab = s.comps[c.child];
-      const gated = c.action.event.name === "acceptConsent";
-      const btn = el("button", { type: "button", class: "btn " + (c.variant === "primary" ? "" : "default"), disabled: off || (gated && !consentReady(s, c)), onclick: () => sendAction(sid, c) }, lab ? val(lab.text) : "");
-      if (gated) btn.dataset.gate = "1";
-      return btn;
+      return el("button", { type: "button", class: "btn " + (c.variant === "primary" ? "" : "default"), disabled: off, onclick: () => sendAction(sid, c) }, lab ? val(lab.text) : "");
     }
     case "WarningBanner": return el("div", { class: "banner " + (c.severity || "info"), role: "alert" }, el("b", { class: "icb" }, icon(c.severity === "info" ? "info" : "triangle-alert", 18), el("span", {}, c.title)), el("p", {}, c.body));
     case "ResultsOverview": return el("section", { class: "card results-overview", "aria-label": "결과 요약" }, titled("sparkles", "살펴볼 영양소", "ctitle"),
@@ -438,5 +434,15 @@ $("#photo").addEventListener("change", (e) => { const fs = [...e.target.files]; 
 $("#devBtn").addEventListener("click", (e) => { const d = $("#dev"); d.hidden = !d.hidden; e.currentTarget.setAttribute("aria-pressed", String(!d.hidden)); });
 $("#menu nav").addEventListener("click", (e) => { if (e.target.closest("button")) $("#menu").open = false; });
 document.addEventListener("click", (e) => { if (!e.target.closest("#menu")) $("#menu").open = false; });
+// 로고를 누르면 대화를 지우고 맨 처음 표지(추천받기) 화면으로 돌아간다
+$("#homeBtn").addEventListener("click", async () => {
+  const c = $("#cover"); if (!c.hidden) return; // 이미 표지면 할 일 없음
+  track("home_click");
+  if (sessionId) await api("DELETE", "/api/session", { sessionId }).catch(() => {});
+  sessionId = null; start().catch(() => {});
+  $("#menu").open = false; c.hidden = false; c.removeAttribute("inert");
+  void c.offsetWidth; setTimeout(() => c.classList.remove("gone"), 30); // 숨김 해제 직후 한 박자 뒤에 밀려 들어오게 한다
+  setTimeout(() => $("#ctaBtn").focus({ preventScroll: true }), 460);
+});
 $("#resetBtn").addEventListener("click", async () => { track("chat_reset"); if (sessionId) await api("DELETE", "/api/session", { sessionId }).catch(() => {}); start(); });
 start().catch((e) => chat.append(el("div", { class: "bubble agent" }, "서버에 연결하지 못했어요: " + e.message)));
