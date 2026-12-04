@@ -154,6 +154,11 @@ function applyMessage(m) {
     const s = surfaces.get(m.updateComponents.surfaceId); if (!s) return;
     for (const c of m.updateComponents.components) s.comps[c.id] = c;
     render(m.updateComponents.surfaceId);
+  } else if (m.updateDataModel) {
+    const u = m.updateDataModel;
+    const s = surfaces.get(u.surfaceId); if (!s) return;
+    setPath(s.model, u.path, u.value);
+    render(u.surfaceId);
   } else if (m.deleteSurface) {
     const s = surfaces.get(m.deleteSurface.surfaceId); if (s) { s.el.remove(); surfaces.delete(m.deleteSurface.surfaceId); }
   }

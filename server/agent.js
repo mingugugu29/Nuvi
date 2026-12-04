@@ -104,6 +104,11 @@ export async function handleChat(s, raw, clientModels = {}) {
   if (c.intent === "pair" && (c.pairItems || []).length && !c.lifeStage) return ev.concat(await pairAnswer(s, c, t));
   const before = JSON.stringify(s.sf);
   mergeProfile(s, c, t);
+  if (s.profileSurface) {
+    const sf = s.sf;
+    const values = { age: sf.ageBand && sf.ageBand !== "ask" ? [sf.ageBand] : [], sex: sf.sex ? [sf.sex] : [], life: sf.lifeStage ? [sf.lifeStage] : [], meds: sf.meds || [] };
+    for (const [key, value] of Object.entries(values)) ev.push(...cards([{ version: "1.0", updateDataModel: { surfaceId: s.profileSurface, path: "/p/" + key, value } }]));
+  }
   if (/종합s*비타민|멀티비타민/.test(t)) s.multivitamin = true;
   const newSymptoms = (c.symptoms || []).filter((id) => !s.symptoms.includes(id));
   if (c.symptoms) s.symptoms = [...new Set(s.symptoms.concat(c.symptoms))];

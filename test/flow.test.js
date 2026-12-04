@@ -7,6 +7,8 @@ process.env.NUTRIMIND_TEST = "1";
 const { buildKB, search } = await import("../server/kb.js");
 const A = await import("../server/agent.js");
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
 
 const chunks = buildKB();
 let pass = 0, fail = 0;
@@ -21,6 +23,46 @@ async function consented() {
 }
 
 console.log("KB 청크:", chunks);
+await t("말로 답한 프로필은 기존 카드에 반영되고 다음 채팅에도 유지된다", async () => {
+  const s = await consented();
+  await A.handleChat(s, "피곤해요");
+  const id = s.profileSurface;
+  const model = { p: { age: [], sex: [], life: [], meds: [], medName: "직접 적은 약 이름" } };
+  const surfaces = new Map([[id, { model }]]);
+  const rendered = [];
+  const source = fs.readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
+  const context = vm.createContext({ surfaces, render: (sid) => rendered.push(sid), dev: () => {}, CATALOG_ID: "urn:nutrimind:a2ui:catalog:v1" });
+  vm.runInContext(source.slice(source.indexOf("function setPath("), source.indexOf("function resolve(")) + source.slice(source.indexOf("function applyMessage("), source.indexOf("// ---------- 그림 요소")), context);
+  async function chat(message) {
+    const events = await A.handleChat(s, message, { [id]: structuredClone(model) });
+    const updates = events.filter((e) => e.type === "a2ui" && e.message.updateDataModel);
+    assert.ok(updates.length, "기존 카드 데이터 갱신 메시지");
+    for (const e of updates) { assert.equal(e.message.updateDataModel.surfaceId, id); context.message = e.message; vm.runInContext("applyMessage(message)", context); }
+    assert.equal(s.profileSurface, id, "카드를 새로 만들지 않는다");
+    return events;
+  }
+  await chat("20살");
+  assert.deepEqual(model.p.age, ["19-29"]);
+  await chat("여성이에요");
+  assert.deepEqual(model.p.age, ["19-29"]);
+  assert.deepEqual(model.p.sex, ["F"]);
+  await chat("임신 아니에요");
+  assert.deepEqual(model.p.life, ["none"]);
+  await chat("혈압약 먹어요");
+  assert.deepEqual(model.p.meds, ["bp"]);
+  assert.equal(model.p.medName, "직접 적은 약 이름", "텍스트 입력값 보존");
+  assert.equal(s.stage, "current");
+  assert.ok(rendered.every((sid) => sid === id));
+});
+await t("말로 나이를 바꿔도 카드의 수동 선택은 유지된다", async () => {
+  const s = await consented();
+  await A.handleChat(s, "피곤해요");
+  const events = await A.handleChat(s, "35살", { [s.profileSurface]: { p: { age: ["19-29"], sex: ["F"], life: [], meds: ["none"] } } });
+  const updates = events.filter((e) => e.message?.updateDataModel).map((e) => e.message.updateDataModel);
+  assert.deepEqual(updates.find((u) => u.path === "/p/age").value, ["30-49"]);
+  assert.deepEqual(updates.find((u) => u.path === "/p/sex").value, ["F"]);
+  assert.deepEqual(updates.find((u) => u.path === "/p/meds").value, ["none"]);
+});
 await t("RAG 검색: 와파린 오메가 → 상호작용 문서가 나온다", () => { const r = search("와파린 오메가-3 출혈", 5); assert.ok(r.some((x) => /상호작용/.test(x.source) || /와파린/.test(x.text))); });
 await t("비타민 C 시간표에 지용성 설명이 섞이지 않는다", async () => {
   const s = await consented();
