@@ -112,13 +112,22 @@ dl{margin:0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 8px;fo
 .app{position:relative;overflow:hidden}
 .cover{position:absolute;inset:0;z-index:10;background:linear-gradient(180deg,#E6F0FF 0%,#CFE3FD 100%);display:flex;justify-content:center;transition:transform .45s cubic-bezier(.4,0,.2,1)}
 .cover.gone{transform:translateX(-100%)}
-.stage{position:relative;height:100%;max-width:100%;aspect-ratio:720/1279;container-type:size}
-.stage img{display:block;width:100%;height:100%;object-fit:cover}
-.tagline{position:absolute;left:0;right:0;top:19.6%;margin:0;text-align:center;font-weight:800;font-size:3.7cqh;letter-spacing:-.03em;color:#0B4FC4;line-height:1.2}
-.tagline::after{content:"✦";position:absolute;margin-left:6px;top:-.5em;font-size:.7em;color:#86D4FE}
-.cta{position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);width:min(76%,300px);min-height:54px;font-size:18px;border-radius:27px;box-shadow:0 8px 20px rgba(11,91,211,.32)}
+.stage{position:relative;height:100%;max-width:100%;aspect-ratio:720/1279;container-type:size;overflow:hidden}
+.stage img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:50% 75%;animation:heroFloat 4.8s ease-in-out infinite}
+.tagline{position:absolute;left:0;right:0;top:19.6%;margin:0;text-align:center;font-weight:800;font-size:3.7cqh;letter-spacing:-.03em;color:#0B4FC4;line-height:1.2;animation:tagIn .9s .15s cubic-bezier(.2,.8,.2,1) both,tagBob 3.6s 1.1s ease-in-out infinite}
+.tagline::after{content:"✦";position:absolute;margin-left:6px;top:-.5em;font-size:.7em;color:#86D4FE;animation:twinkle 2.2s ease-in-out infinite}
+/* 추천받기: 캐릭터 엄지 위에서 "눌러 봐!"라고 말하는 알약 말풍선 */
+.cta{position:absolute;left:62%;top:43.5%;width:34%;min-height:0;height:6.4cqh;padding:0;font-size:2.7cqh;line-height:1;white-space:nowrap;border-radius:999px;box-shadow:0 .8cqh 2cqh rgba(11,91,211,.34);animation:ctaIn .6s .7s cubic-bezier(.3,1.5,.5,1) both,ctaBounce 1.9s 1.4s ease-in-out infinite}
+.cta::after{content:"";position:absolute;left:58%;bottom:-.9cqh;width:1.8cqh;height:1.8cqh;background:inherit;border-radius:0 0 .5cqh 0;transform:translateX(-50%) rotate(45deg)}
 .cta:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.cover{transition:none}}
+.cta:active{animation-play-state:paused;filter:brightness(.94)}
+@keyframes heroFloat{0%,100%{transform:scale(1.035) translateY(0)}50%{transform:scale(1.035) translateY(-1.1%)}}
+@keyframes tagIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes tagBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1) rotate(0)}50%{opacity:.35;transform:scale(.7) rotate(25deg)}}
+@keyframes ctaIn{from{opacity:0;transform:translateY(10px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes ctaBounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-1.1cqh)}}
+@media (prefers-reduced-motion:reduce){.cover{transition:none}.stage img,.tagline,.tagline::after,.cta{animation:none}}
 .slot .tag{justify-self:start}
 .field select{min-height:42px;padding:0 10px;font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink)}
 .card .ttlText{display:flex;flex-direction:column;gap:2px;min-width:0}.card .ttlText h3{margin:0}.card .func{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
