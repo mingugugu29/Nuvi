@@ -24,8 +24,21 @@
 <div class="app">
   <section id="cover" class="cover" aria-label="Nuvi 시작 화면">
     <div class="stage">
-      <img src="/assets/nuvi-hero.webp?v=2" alt="Nuvi. 고글과 망토를 한 캐릭터가 엄지를 들고 있어요" width="720" height="1279">
-      <p class="tagline">영양제 뉴비들을 위한</p>
+      <!-- 표지 그림은 배경판 + 부위별 층(글자·망토·몸·팔·움직임선). 부위만 따로 움직인다 -->
+      <div class="art" role="img" aria-label="Nuvi. 고글과 망토를 한 캐릭터가 엄지를 들고 있어요">
+        <img class="bg" src="/assets/hero/bg.webp?v=5" alt="" width="720" height="1279">
+        <img class="ly ly-L_N" src="/assets/hero/L_N.webp?v=5" alt="" width="134" height="108">
+        <img class="ly ly-L_u" src="/assets/hero/L_u.webp?v=5" alt="" width="97" height="82">
+        <img class="ly ly-L_v" src="/assets/hero/L_v.webp?v=5" alt="" width="95" height="79">
+        <img class="ly ly-L_i" src="/assets/hero/L_i.webp?v=5" alt="" width="64" height="128">
+        <img class="ly ly-l1" src="/assets/hero/l1.webp?v=5" alt="" width="23" height="42">
+        <img class="ly ly-l2" src="/assets/hero/l2.webp?v=5" alt="" width="35" height="38">
+        <img class="ly ly-l3" src="/assets/hero/l3.webp?v=5" alt="" width="40" height="25">
+        <img class="ly ly-cape" src="/assets/hero/cape.webp?v=5" alt="" width="165" height="184">
+        <img class="ly ly-body" src="/assets/hero/body.webp?v=5" alt="" width="316" height="495">
+        <img class="ly ly-arm" src="/assets/hero/arm.webp?v=5" alt="" width="103" height="171">
+      </div>
+      <p class="tagline" aria-label="영양제 뉴비들을 위한"><span aria-hidden="true"><i style="--i:0">영</i><i style="--i:1">양</i><i style="--i:2">제</i><i class="sp" style="--i:3"> </i><i style="--i:4">뉴</i><i style="--i:5">비</i><i style="--i:6">들</i><i style="--i:7">을</i><i class="sp" style="--i:8"> </i><i style="--i:9">위</i><i style="--i:10">한</i></span></p>
       <button id="ctaBtn" class="btn cta" type="button">추천받기</button>
     </div>
   </section>
