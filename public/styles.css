@@ -126,7 +126,7 @@ dl{margin:0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 8px;fo
 .ly-l3{left:78.750%;top:55.043%;width:5.556%;height:1.955%}
 .ly-cape{left:12.917%;top:61.532%;width:22.917%;height:14.386%;transform-origin:86% 26%}
 .ly-body{left:26.250%;top:45.426%;width:43.889%;height:38.702%}
-.ly-arm{left:68.472%;top:56.685%;width:12.917%;height:13.370%;transform-origin:2.2% 70%}
+.ly-arm{left:68.472%;top:56.685%;width:12.917%;height:13.370%;transform-origin:2.2% 70%;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14%);mask-image:linear-gradient(to right,transparent 0,#000 14%)}
 .tagline{position:absolute;left:0;right:0;top:19.6%;margin:0;text-align:center;font-weight:800;font-size:3.7cqh;letter-spacing:-.03em;color:#0B4FC4;line-height:1.2}
 .tagline i{display:inline-block;font-style:normal;animation:letterIn .6s calc(.15s + var(--i)*.05s) cubic-bezier(.2,.8,.2,1) both,letterJump 2.8s calc(1.3s + var(--i)*.09s) ease-in-out infinite}
 .tagline i.sp{width:.32em}
@@ -154,10 +154,10 @@ dl{margin:0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 8px;fo
 }
 @keyframes pointArm{
   0%,56%,100%{transform:none}
-  10%{transform:translate(-3%,3%) rotate(6deg)}
-  24%{transform:translate(8%,-9%) rotate(-8deg) scale(1.03)}
-  36%{transform:translate(7%,-8%) rotate(-7deg) scale(1.03)}
-  46%{transform:translate(1%,-1%) rotate(2deg)}
+  10%{transform:rotate(3deg)}
+  24%{transform:translate(1.5%,-2%) rotate(-6deg)}
+  36%{transform:translate(1.2%,-1.6%) rotate(-5deg)}
+  46%{transform:rotate(1deg)}
 }
 @keyframes linePop{
   0%,56%,100%{transform:none;opacity:1}
