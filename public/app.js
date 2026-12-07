@@ -21,6 +21,13 @@ function el(tag, attrs = {}, ...kids) {
   return e;
 }
 const scroll = () => { chat.scrollTop = chat.scrollHeight; };
+// 새 답변이 길어도 맨 아래로 내리지 않고, 새 답변이 시작되는 곳이 보이게 맞춘다 (2차 수정 1: 응답 시작점을 놓치는 문제)
+function scrollToNew(oldKids) {
+  const first = [...chat.children].find((k) => !oldKids.has(k));
+  if (!first) { scroll(); return; }
+  const top = first.getBoundingClientRect().top - chat.getBoundingClientRect().top + chat.scrollTop - 8;
+  chat.scrollTop = Math.max(0, top);
+}
 
 // ---------- 데이터 바인딩 ----------
 const getPath = (o, p) => p.split("/").filter(Boolean).reduce((a, k) => (a == null ? undefined : a[k]), o);
@@ -77,8 +84,7 @@ function setMode(m) { const e = $("#mode"); e.textContent = m === "llm" ? "AI �
 async function withTyping(fn) {
   const t = el("div", { class: "typing" }, el("img", { class: "tav", src: "/assets/nuvi-avatar.png", alt: "", width: 26, height: 26 }), "답을 준비하고 있어요…"); chat.append(t); scroll();
   try { const r = await fn(); t.remove(); setMode(r.mode); play(r.events); }
-  catch (e) { t.remove(); chat.append(el("div", { class: "bubble agent" }, /[가-힣]/.test(e.message) ? e.message : "연결에 문제가 있어요. 잠시 후 다시 시도해 주세요. (" + e.message + ")")); }
-  scroll();
+  catch (e) { t.remove(); chat.append(el("div", { class: "bubble agent" }, /[가-힣]/.test(e.message) ? e.message : "연결에 문제가 있어요. 잠시 후 다시 시도해 주세요. (" + e.message + ")")); scroll(); }
 }
 function sendText(text) {
   const t = String(text || "").trim(); if (!t) return;
@@ -125,6 +131,7 @@ function shrink(file) {
 
 // ---------- 이벤트 재생 ----------
 function play(events) {
+  const oldKids = new Set(chat.children);
   for (const e of events) {
     if (e.type === "text") chat.append(el("div", { class: "arow" }, el("img", { class: "av", src: "/assets/nuvi-avatar.png", alt: "", width: 32, height: 32 }), el("div", { class: "bubble agent" }, e.text)));
     else if (e.type === "quick") renderQuick(e.items);
@@ -134,7 +141,7 @@ function play(events) {
     else if (e.type === "a2ui") applyMessage(e.message);
   }
   input.placeholder = "편하게 말해 주세요 (예: 요즘 너무 피곤해요)";
-  scroll();
+  scrollToNew(oldKids);
 }
 function renderQuick(items) { quickEl.textContent = ""; for (const q of items) quickEl.append(el("button", { type: "button", onclick: () => sendText(q) }, q)); }
 function lockSurface(id, force = false) { const s = surfaces.get(id); if (!s || !s.active) return; if (id.startsWith("profile_") && !force) { s.sendDataModel = false; return; } s.active = false; s.el.classList.add("locked"); render(id); }
@@ -185,7 +192,8 @@ function nutrientIcon(name) {
 const SLOT_ICONS = { "아침": "sunrise", "식사 후": "utensils", "식사 전": "utensils", "공복": "glass-water", "자기 전": "moon", "운동 후": "activity", "아무 때나": "clock" };
 const titled = (ic, text, cls) => el("b", { class: "icb " + (cls || "") }, icon(ic, 18), el("span", {}, text));
 
-const GRADE_TEXT = { A: "강함", B: "보통", C: "약함" };
+const BASKET_NOTE = "담기는 구매나 장바구니가 아니에요. 담은 제품의 하루 추정량을 섭취량 비교에만 써요.";
+const GRADE_TEXT ={ A: "강함", B: "보통", C: "약함" };
 const GRADE_HELP = { A: "여러 임상시험·메타분석이 뒷받침해요", B: "근거가 중간이거나 연구 결과가 엇갈려요", C: "근거가 제한적이에요" };
 function productIntake(c) {
   if (!c || !Number.isFinite(c.refAmount) || c.refAmount <= 0) return null;
@@ -231,6 +239,7 @@ function render(sid) {
         s.el.append(el("section", { class: "product-compare", "aria-label": cards[0].nutrientName + " 제품 비교" },
           el("div", { class: "compare-intro" }, el("b", {}, cards[0].nutrientName + " · 두 제품 비교"), el("p", {}, cards[0].reason)),
           el("div", { class: "compare-grid" }, ...cards.map((item, i) => comp(sid, s, { ...item, compact: true, choiceLabel: i ? "B" : "A" }, off))),
+          el("div", { class: "t-caption basket-note" }, BASKET_NOTE),
           el("div", { class: "compare-summary" }, a.amount === b.amount ? "하루 추정량은 같아요. 포장 수량을 비교해 보세요." : "하루 추정량이 달라요. 기존 보충제와 합친 양을 확인해 주세요."),
           el("table", { class: "compare-table" }, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "비교"), el("th", { scope: "col" }, "A"), el("th", { scope: "col" }, "B"))),
             el("tbody", {}, row("하루 추정량", a.amount + " " + a.unit, b.amount + " " + b.unit), row("1회분", a.serving, b.serving), row("포장 수량", a.packageCount, b.packageCount))),
@@ -291,7 +300,7 @@ function comp(sid, s, c, off) {
     case "NutrientCard": {
       const source = el("details", { class: "source-details" }, el("summary", {}, "출처 보기"),
         el("div", { class: "source-body" }, (c.sourceIds || []).join(" · ") || "출처를 확인 중이에요."));
-      const card = el("details", { class: "card nutrient-detail", open: c.pick }, el("summary", {}, nutrientIcon(c.name), el("span", { class: "ttlText" }, el("strong", {}, c.name), el("small", {}, c.mainFunction || "자세히 보기"))));
+      const card = el("details", { class: "card nutrient-detail", open: c.pick }, el("summary", {}, nutrientIcon(c.name), el("span", { class: "ttlText" }, el("em", { class: "kind-tag nutrient" }, "영양소 설명"), el("strong", {}, c.name), el("small", {}, c.mainFunction || "자세히 보기"))));
       if (c.pick) card.append(el("span", { class: "pick-tag" }, "가장 먼저 추천"));
       if (c.reason) card.append(el("div", { class: "why" }, c.reason));
       if (c.hasDose) {
@@ -331,11 +340,13 @@ function comp(sid, s, c, off) {
       photo.addEventListener("error", () => { photo.replaceWith(el("div", { class: "product-photo missing" }, "제품 이미지 준비 중")); });
       const card = c.compact
         ? el("article", { class: "card product-compact" + (selected ? " selected" : "") }, el("span", { class: "compare-label" }, "후보 " + c.choiceLabel), photo, el("div", { class: "product-brand" }, c.brand), el("h3", {}, c.packageCount), el("div", { class: "product-dose" }, "하루 " + c.amount + " " + c.unit))
-        : el("article", { class: "card" }, photo, el("h3", { class: "product-title" }, c.name), el("div", { class: "t-caption" }, "엑셀 1회분: " + c.serving),
+        : el("article", { class: "card" }, el("em", { class: "kind-tag product" }, "실제 제품 · " + (c.nutrientName || "")), photo, el("h3", { class: "product-title" }, c.name), el("div", { class: "t-caption" }, "엑셀 1회분: " + c.serving),
           el("div", { class: "product-why" }, el("b", {}, "추천한 이유"), el("span", {}, c.reason)), el("div", { class: "hold" }, c.check),
           el("div", { class: "src" }, "엑셀의 하루 섭취량은 사용법에서 추정한 값이에요. 실제 라벨·복용 약·건강 상태를 확인해 주세요."));
-      const toggle = el("button", { class: "btn " + (selected ? "default" : ""), type: "button", "aria-label": c.name + (selected ? " 담기 취소" : " 담기"), "aria-pressed": String(selected) }, selected ? "담기 취소" : basket.has(c.nutrientId) ? "이 제품으로 바꾸기" : "이 제품 담기");
+      // '담기'는 구매·장바구니가 아니라 섭취량 비교에 쓸 제품을 고르는 일이다 (2차 수정 2)
+      const toggle = el("button", { class: "btn " + (selected ? "default" : ""), type: "button", "aria-label": c.name + (selected ? " 섭취량 계산에서 빼기" : " 섭취량 계산에 담기"), "aria-pressed": String(selected) }, selected ? "담기 취소" : basket.has(c.nutrientId) ? "이 제품으로 바꾸기" : "섭취량 계산에 담기");
       toggle.addEventListener("click", () => { if (selected) basket.delete(c.nutrientId); else { basket.set(c.nutrientId, c.productId); track("product_add", { product_id: c.productId, nutrient_id: c.nutrientId }); } for (const [id] of surfaces) if (id.startsWith("products_")) render(id); });
+      if (!c.compact) card.append(el("div", { class: "t-caption basket-note" }, BASKET_NOTE));
       card.append(toggle);
       if (url) card.append(el("a", { class: "btn product-link" + (c.compact ? " default" : ""), href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": c.name + " iHerb에서 확인하기", onclick: () => track("iherb_click", { product_id: c.productId, nutrient_id: c.nutrientId }) }, c.compact ? "제품 보기" : "iHerb에서 확인하기"));
       if (selected && !c.compact) card.append(productIntake(c));
