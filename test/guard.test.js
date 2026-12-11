@@ -91,5 +91,23 @@ try {
   });
 } finally { S.child.kill(); }
 
+// 다른 사이트 안에 띄우기: 기본은 금지, FRAME_ANCESTORS에 적은 사이트만 허용
+S = await startServer(18805, { FRAME_ANCESTORS: "https://mingugugu29.github.io http://127.0.0.1:5180 javascript:alert(1)" });
+try {
+  await t("FRAME_ANCESTORS: 적은 사이트만 frame-ancestors로 허용, 이상한 값은 버린다", async () => {
+    const r = await req(18805, "GET", "/");
+    assert.equal(r.headers["x-frame-options"], undefined);
+    assert.equal(r.headers["content-security-policy"], "frame-ancestors 'self' https://mingugugu29.github.io http://127.0.0.1:5180");
+  });
+} finally { S.child.kill(); }
+S = await startServer(18806, {});
+try {
+  await t("FRAME_ANCESTORS 없으면 다른 사이트 안에 띄우기 금지(DENY)", async () => {
+    const r = await req(18806, "GET", "/api/health");
+    assert.equal(r.headers["x-frame-options"], "DENY");
+    assert.equal(r.headers["content-security-policy"], undefined);
+  });
+} finally { S.child.kill(); }
+
 console.log(`\n결과: ${pass} 통과, ${fail} 실패`);
 process.exit(fail ? 1 : 0);

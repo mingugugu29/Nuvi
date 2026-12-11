@@ -62,6 +62,18 @@ server/products.js 국내 제품 조회(I0030) + iHerb 단일 성분 제품 매�
 - **테스트**: `npm test` — 대화 흐름 26건(모의 모드) + 사진 보류 6건 + Groq·DeepSeek 연동(가짜 서버) + 배포 보호 장치 13건.
 - **공개 저장소 점검**: 이 저장소는 공개입니다. 푸시할 때마다 `scripts/publish-check.js`가 자동으로 돌아 API 키·비밀·이메일·전화번호·PC 경로, 그리고 개인 식별 문구를 찾고 있으면 푸시를 막습니다(`.git/hooks/pre-push`). 개인 식별 문구 목록은 커밋하지 않는 `.publish-denylist`에 있습니다. 수동 실행: `npm run check-publish`. 훅은 로컬 설정이라 새로 clone하면 `.git/hooks/pre-push`를 다시 만들어야 합니다.
 
+## 포트폴리오 시연용 배포 (모의 모드)
+
+포트폴리오 사이트(portfolio_star)의 폰 화면 안에서 Nuvi를 직접 눌러 볼 수 있게 하는 **별도 서비스**입니다. 위 비공개 베타와 섞지 않습니다.
+
+- **AI 키를 넣지 않습니다.** `LLM_PROVIDER=mock`이면 외부 AI를 부르지 않고 규칙과 고정 문구로만 답합니다(대화 흐름은 같고 말투만 단순합니다). 그래서 비용이 들지 않고, 접근 코드 없이 열어 둡니다.
+- **다른 사이트 안에 띄우기**는 기본 금지입니다(`X-Frame-Options: DENY`). `FRAME_ANCESTORS`에 적은 사이트만 화면 안에 띄울 수 있습니다(`Content-Security-Policy: frame-ancestors`).
+- Render에서 **New → Web Service → 이 저장소** 선택 후:
+  - Build `npm ci`, Start `npm start`, 인스턴스 1개, Free
+  - 환경변수: `LLM_PROVIDER=mock`, `FRAME_ANCESTORS=https://mingugugu29.github.io`, `TRUST_PROXY=1`, `DAILY_CAP=300`, `NODE_VERSION=22`
+  - `ACCESS_CODE`, `DEEPSEEK_API_KEY`, `GROQ_API_KEY`는 **넣지 않습니다.** (키를 넣으면 공개 페이지에서 누구나 오너 비용으로 대화하게 됩니다)
+- Free 플랜은 한동안 안 쓰면 잠들어서, 첫 접속에 30초~1분 걸릴 수 있습니다.
+
 ## 현재 보류 중인 기능 · 아이콘
 
 - **라벨 사진 인식은 보류 중**입니다(기본 꺼짐). 화면의 카메라 버튼·사진 업로드 카드·사진 관련 안내와 동의 문구가 나타나지 않고, 먹는 성분은 직접 입력으로만 받습니다. 다시 켜려면 환경변수 `PHOTO_ENABLED=1`. 보류 상태 테스트는 `npm run test:photo-hold`.

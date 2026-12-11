@@ -96,4 +96,12 @@ export function rate(ip, kind, now = Date.now()) {
 }
 
 // 보안 헤더 (CSP는 인라인 스타일 사용 여부 확인 전이라 이번 범위에서 제외)
-export const SEC_HEADERS = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY" };
+// 기본은 다른 사이트 안에 띄우기 금지(X-Frame-Options: DENY).
+// FRAME_ANCESTORS 에 출처를 적으면(공백·쉼표 구분, 예: https://mingugugu29.github.io) 그 사이트 안에서만 띄울 수 있다.
+//   포트폴리오 시연용(모의 모드) 배포에서만 쓴다. 실제 AI 키가 붙은 배포에는 넣지 않는다.
+export function secHeaders() {
+  const base = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
+  const list = String(process.env.FRAME_ANCESTORS || "").split(/[\s,]+/).filter((s) => /^https?:\/\/[^\s;'"]+$/.test(s));
+  if (!list.length) return { ...base, "X-Frame-Options": "DENY" };
+  return { ...base, "Content-Security-Policy": `frame-ancestors 'self' ${list.join(" ")}` };
+}

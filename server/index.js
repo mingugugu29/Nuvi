@@ -23,7 +23,7 @@ setInterval(() => A.sweepSessions({ ttlMs: G.limits().sessionTtlMs, max: G.limit
 const PUB = path.join(ROOT, "public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon" };
 
-function send(res, code, obj) { res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...G.SEC_HEADERS }); res.end(JSON.stringify(obj)); }
+function send(res, code, obj) { res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...G.secHeaders() }); res.end(JSON.stringify(obj)); }
 async function body(req, limit = 12 * 1024 * 1024) {
   return new Promise((ok, fail) => {
     let size = 0; const parts = [];
@@ -93,7 +93,7 @@ const server = http.createServer(async (req, res) => {
     // 정적 파일
     const p = path.normalize(path.join(PUB, url.pathname === "/" ? "index.html" : url.pathname));
     if (!p.startsWith(PUB) || !fs.existsSync(p)) { res.writeHead(404); return res.end("not found"); }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream", ...(url.pathname.startsWith("/assets/") ? { "Cache-Control": "public, max-age=86400" } : {}), ...G.SEC_HEADERS });
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream", ...(url.pathname.startsWith("/assets/") ? { "Cache-Control": "public, max-age=86400" } : {}), ...G.secHeaders() });
     fs.createReadStream(p).pipe(res);
   } catch (e) {
     console.error("error", e.message);
